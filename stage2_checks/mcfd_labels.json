@@ -1,0 +1,2036 @@
+{
+ "_note": "Written at 2026-11-28T16:34Z UTC, before any detector, pose or posture model ran on these clips. Both annotations are public and were made by others: OmniFall's segments for each camera are copied as published, and MCFD's own periods are moved from the reference camera to each camera with the report's frame delays. Seconds from clip start at 30 fps.",
+ "checks_before_any_model": [
+  "OpenCV reads every frame of every file, and at 30 fps the frame counts give the report's camera delays exactly (Figure 3).",
+  "Frames at the same indices of chute18 cameras 5 and 6 show camera 6 running about 24 frames behind camera 5 (the actor reaches the mattress at about frame 679 on camera 5 and 703 on camera 6), as the report's delays say. OmniFall gives cameras 5 and 6 the same times in chute18 and chute21, so its camera 6 segments there run about 0.8 s early. They are used as published: a state counts only where both annotations agree, so the early segments shorten camera 6's spans instead of mislabeling them.",
+  "At the midpoint of every span where both annotations agree, all eight views show the actor seated (chute18: a small wooden armchair; chute21: a round tub armchair in mid-room) or lying on their back on a two-seat sofa with their knees bent (chute14). In chute18 camera 2 the actor sits at the right edge of the frame, partly cut off."
+ ],
+ "dataset": {
+  "name": "Multiple Cameras Fall Dataset (MCFD)",
+  "citation": "E. Auvinet, C. Rougier, J. Meunier, A. St-Arnaud, J. Rousseau, \"Multiple cameras fall dataset\", Technical report 1350, DIRO - Universite de Montreal, July 2010",
+  "page": "https://www.iro.umontreal.ca/~labimage/Dataset/",
+  "scenarios": {
+   "chute14": "https://www.iro.umontreal.ca/~labimage/Dataset/chute-zip/chute14.zip",
+   "chute18": "https://www.iro.umontreal.ca/~labimage/Dataset/chute-zip/chute18.zip",
+   "chute21": "https://www.iro.umontreal.ca/~labimage/Dataset/chute-zip/chute21.zip"
+  },
+  "setting": "One actor in a 9.0 x 4.7 m room with a 2.8 m ceiling, filmed by eight wide-angle Gadspot GS-4600 IP cameras mounted high on the walls and in the corners (report, Figure 1). 720x480 MPEG-4. A mattress protects the falls.",
+  "frame_rate": "The AVI headers declare 120 fps. The cameras recorded 30 fps: both annotations use 30 fps, and at 30 fps the frame counts give the report's camera delays exactly. timer_check.py reads each file unchanged and gives the pipeline frame times at 30 fps.",
+  "license": "No license is stated; the page asks users to cite the technical report. The videos stay on this machine."
+ },
+ "annotations": {
+  "omnifall": {
+   "source": "https://huggingface.co/datasets/simplexsigil2/omnifall/blob/main/labels/mcfd.csv",
+   "sha256": "9199b1874462ad58a23a4611a1d3510b7abb4da69477ff60dc3cc18336a033c7",
+   "license": "CC BY-NC-SA 4.0 (OmniFall: A Unified Staged-to-Wild Benchmark for Human Fall Detection, arXiv:2505.19889)",
+   "definitions": "https://huggingface.co/datasets/simplexsigil2/omnifall/blob/main/LABELS.md: sit_down lasts until the person stops adjusting; sitting starts at rest; stand_up starts with the first frame of rising and includes getting from lying to sitting."
+  },
+  "mcfd": {
+   "source": "Technical report 1350, section 4.3, with the erratum of 28 November 2025 (https://www.iro.umontreal.ca/~labimage/Dataset/Erratum-MCF.pdf)",
+   "codes": {
+    "1": "walking or standing",
+    "2": "falling",
+    "3": "lying on the ground",
+    "4": "crouching",
+    "5": "moving down",
+    "6": "moving up",
+    "7": "sitting",
+    "8": "lying on a sofa",
+    "9": "moving horizontally"
+   },
+   "reference": {
+    "chute14": {
+     "camera": 6,
+     "delays": [
+      49,
+      36,
+      38,
+      0,
+      29,
+      29,
+      7,
+      14
+     ],
+     "periods": [
+      [
+       372,
+       590,
+       1
+      ],
+      [
+       591,
+       620,
+       5
+      ],
+      [
+       621,
+       929,
+       8
+      ],
+      [
+       930,
+       969,
+       6
+      ],
+      [
+       970,
+       1019,
+       6
+      ],
+      [
+       1020,
+       1060,
+       2
+      ],
+      [
+       1061,
+       1115,
+       3
+      ]
+     ]
+    },
+    "chute18": {
+     "camera": 6,
+     "delays": [
+      99,
+      105,
+      86,
+      0,
+      84,
+      108,
+      109,
+      77
+     ],
+     "periods": [
+      [
+       301,
+       480,
+       1
+      ],
+      [
+       481,
+       520,
+       5
+      ],
+      [
+       521,
+       655,
+       7
+      ],
+      [
+       656,
+       684,
+       6
+      ],
+      [
+       685,
+       710,
+       2
+      ],
+      [
+       711,
+       740,
+       3
+      ]
+     ]
+    },
+    "chute21": {
+     "camera": 8,
+     "delays": [
+      20,
+      30,
+      22,
+      3,
+      8,
+      33,
+      32,
+      0
+     ],
+     "periods": [
+      [
+       408,
+       537,
+       1
+      ],
+      [
+       538,
+       608,
+       5
+      ],
+      [
+       609,
+       794,
+       7
+      ],
+      [
+       795,
+       863,
+       6
+      ],
+      [
+       864,
+       901,
+       2
+      ],
+      [
+       902,
+       1040,
+       3
+      ]
+     ]
+    }
+   },
+   "conversion": "Frame f on the reference camera is frame f + delay(camera) - delay(reference) on another camera; a period [first, last] becomes [first/30, (last+1)/30] seconds."
+  }
+ },
+ "clips": {
+  "chute14/cam1": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam1.avi",
+   "sha256": "8f0c05ea3b06e9f4dd22a236816ea510b295081159564005ea93ae77b3188614",
+   "frames": 1499,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 49.967,
+   "omnifall": [
+    [
+     "walk",
+     14.052666666666664,
+     20.15266666666667
+    ],
+    [
+     "fall",
+     20.18466666666667,
+     21.320666666666668
+    ],
+    [
+     "lying",
+     21.352666666666668,
+     28.278476666666663
+    ],
+    [
+     "stand_up",
+     28.278666666666663,
+     34.584666666666664
+    ],
+    [
+     "fall",
+     34.620666666666665,
+     35.75266666666666
+    ],
+    [
+     "fallen",
+     35.784666666666666,
+     38.82066666666667
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     13.067,
+     20.367
+    ],
+    [
+     "moving down",
+     20.367,
+     21.367
+    ],
+    [
+     "lying on a sofa",
+     21.367,
+     31.667
+    ],
+    [
+     "moving up",
+     31.667,
+     33.0
+    ],
+    [
+     "moving up",
+     33.0,
+     34.667
+    ],
+    [
+     "falling",
+     34.667,
+     36.033
+    ],
+    [
+     "lying on the ground",
+     36.033,
+     37.867
+    ]
+   ]
+  },
+  "chute14/cam2": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam2.avi",
+   "sha256": "32cd4884889a47697be563075a199988032e3701fc6bba13c13fbf21d2109c66",
+   "frames": 1486,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 49.533,
+   "omnifall": [
+    [
+     "walk",
+     13.619333333333332,
+     19.71933333333333
+    ],
+    [
+     "fall",
+     19.75133333333333,
+     20.88733333333333
+    ],
+    [
+     "lying",
+     20.91933333333333,
+     27.845143333333333
+    ],
+    [
+     "stand_up",
+     27.845333333333333,
+     34.15133333333333
+    ],
+    [
+     "fall",
+     34.187333333333335,
+     35.31933333333333
+    ],
+    [
+     "fallen",
+     35.351333333333336,
+     38.38733333333334
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     12.633,
+     19.933
+    ],
+    [
+     "moving down",
+     19.933,
+     20.933
+    ],
+    [
+     "lying on a sofa",
+     20.933,
+     31.233
+    ],
+    [
+     "moving up",
+     31.233,
+     32.567
+    ],
+    [
+     "moving up",
+     32.567,
+     34.233
+    ],
+    [
+     "falling",
+     34.233,
+     35.6
+    ],
+    [
+     "lying on the ground",
+     35.6,
+     37.433
+    ]
+   ]
+  },
+  "chute14/cam3": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam3.avi",
+   "sha256": "d60f9ce30695881c07ebef3d9c3a9b974e5d78ad2268b48948c73067fdb5f6df",
+   "frames": 1488,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 49.6,
+   "omnifall": [
+    [
+     "walk",
+     13.686,
+     19.786
+    ],
+    [
+     "fall",
+     19.818,
+     20.954
+    ],
+    [
+     "lying",
+     20.986,
+     27.91181
+    ],
+    [
+     "stand_up",
+     27.912,
+     34.218
+    ],
+    [
+     "fall",
+     34.254,
+     35.386
+    ],
+    [
+     "fallen",
+     35.418,
+     38.454
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     12.7,
+     20.0
+    ],
+    [
+     "moving down",
+     20.0,
+     21.0
+    ],
+    [
+     "lying on a sofa",
+     21.0,
+     31.3
+    ],
+    [
+     "moving up",
+     31.3,
+     32.633
+    ],
+    [
+     "moving up",
+     32.633,
+     34.3
+    ],
+    [
+     "falling",
+     34.3,
+     35.667
+    ],
+    [
+     "lying on the ground",
+     35.667,
+     37.5
+    ]
+   ]
+  },
+  "chute14/cam4": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam4.avi",
+   "sha256": "0bd6fc84a5b73e67c43e70714cf21d5f2dee15e3a6ac523ec8f3ad11f31d9b9d",
+   "frames": 1450,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 48.333,
+   "omnifall": [
+    [
+     "walk",
+     12.419333333333332,
+     18.519333333333336
+    ],
+    [
+     "fall",
+     18.551333333333336,
+     19.68733333333333
+    ],
+    [
+     "lying",
+     19.71933333333333,
+     26.645143333333333
+    ],
+    [
+     "stand_up",
+     26.645333333333333,
+     32.95133333333333
+    ],
+    [
+     "fall",
+     32.98733333333333,
+     34.11933333333333
+    ],
+    [
+     "fallen",
+     34.15133333333333,
+     37.187333333333335
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     11.433,
+     18.733
+    ],
+    [
+     "moving down",
+     18.733,
+     19.733
+    ],
+    [
+     "lying on a sofa",
+     19.733,
+     30.033
+    ],
+    [
+     "moving up",
+     30.033,
+     31.367
+    ],
+    [
+     "moving up",
+     31.367,
+     33.033
+    ],
+    [
+     "falling",
+     33.033,
+     34.4
+    ],
+    [
+     "lying on the ground",
+     34.4,
+     36.233
+    ]
+   ]
+  },
+  "chute14/cam5": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam5.avi",
+   "sha256": "f3a1d267d1bd4d907650651f0cfb346fefdab9c285f32580cd3bde4ec845e0ec",
+   "frames": 1479,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 49.3,
+   "omnifall": [
+    [
+     "walk",
+     13.386,
+     19.486
+    ],
+    [
+     "fall",
+     19.518,
+     20.654
+    ],
+    [
+     "lying",
+     20.686,
+     27.61181
+    ],
+    [
+     "stand_up",
+     27.612,
+     33.918
+    ],
+    [
+     "fall",
+     33.954,
+     35.086
+    ],
+    [
+     "fallen",
+     35.118,
+     38.154
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     12.4,
+     19.7
+    ],
+    [
+     "moving down",
+     19.7,
+     20.7
+    ],
+    [
+     "lying on a sofa",
+     20.7,
+     31.0
+    ],
+    [
+     "moving up",
+     31.0,
+     32.333
+    ],
+    [
+     "moving up",
+     32.333,
+     34.0
+    ],
+    [
+     "falling",
+     34.0,
+     35.367
+    ],
+    [
+     "lying on the ground",
+     35.367,
+     37.2
+    ]
+   ]
+  },
+  "chute14/cam6": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam6.avi",
+   "sha256": "07ff70d8d64eb714447d1e007c24ad48a43950d8c4936c9132de19f2c1babf46",
+   "frames": 1479,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 49.3,
+   "omnifall": [
+    [
+     "walk",
+     13.386,
+     19.486
+    ],
+    [
+     "fall",
+     19.518,
+     20.654
+    ],
+    [
+     "lying",
+     20.686,
+     27.61181
+    ],
+    [
+     "stand_up",
+     27.612,
+     33.918
+    ],
+    [
+     "fall",
+     33.954,
+     35.086
+    ],
+    [
+     "fallen",
+     35.118,
+     38.154
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     12.4,
+     19.7
+    ],
+    [
+     "moving down",
+     19.7,
+     20.7
+    ],
+    [
+     "lying on a sofa",
+     20.7,
+     31.0
+    ],
+    [
+     "moving up",
+     31.0,
+     32.333
+    ],
+    [
+     "moving up",
+     32.333,
+     34.0
+    ],
+    [
+     "falling",
+     34.0,
+     35.367
+    ],
+    [
+     "lying on the ground",
+     35.367,
+     37.2
+    ]
+   ]
+  },
+  "chute14/cam7": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam7.avi",
+   "sha256": "79c805a2f23c90cf620ad00db45708ede90e93b5a16b6d53347b39d2ab5509ef",
+   "frames": 1457,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 48.567,
+   "omnifall": [
+    [
+     "walk",
+     12.652666666666669,
+     18.752666666666663
+    ],
+    [
+     "fall",
+     18.784666666666663,
+     19.920666666666666
+    ],
+    [
+     "lying",
+     19.952666666666666,
+     26.878476666666664
+    ],
+    [
+     "stand_up",
+     26.878666666666664,
+     33.184666666666665
+    ],
+    [
+     "fall",
+     33.220666666666666,
+     34.352666666666664
+    ],
+    [
+     "fallen",
+     34.38466666666667,
+     37.42066666666667
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     11.667,
+     18.967
+    ],
+    [
+     "moving down",
+     18.967,
+     19.967
+    ],
+    [
+     "lying on a sofa",
+     19.967,
+     30.267
+    ],
+    [
+     "moving up",
+     30.267,
+     31.6
+    ],
+    [
+     "moving up",
+     31.6,
+     33.267
+    ],
+    [
+     "falling",
+     33.267,
+     34.633
+    ],
+    [
+     "lying on the ground",
+     34.633,
+     36.467
+    ]
+   ]
+  },
+  "chute14/cam8": {
+   "path": "videos/stage2-public/mcfd/clips/chute14/cam8.avi",
+   "sha256": "2fb3ab3e3652434bdc8cf0970edc894bae6cbcf7f2876507df3c18154f1c49c3",
+   "frames": 1464,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 48.8,
+   "omnifall": [
+    [
+     "walk",
+     12.886,
+     18.986
+    ],
+    [
+     "fall",
+     19.018,
+     20.154
+    ],
+    [
+     "lying",
+     20.186,
+     27.11181
+    ],
+    [
+     "stand_up",
+     27.112,
+     33.418
+    ],
+    [
+     "fall",
+     33.454,
+     34.586
+    ],
+    [
+     "fallen",
+     34.618,
+     37.654
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     11.9,
+     19.2
+    ],
+    [
+     "moving down",
+     19.2,
+     20.2
+    ],
+    [
+     "lying on a sofa",
+     20.2,
+     30.5
+    ],
+    [
+     "moving up",
+     30.5,
+     31.833
+    ],
+    [
+     "moving up",
+     31.833,
+     33.5
+    ],
+    [
+     "falling",
+     33.5,
+     34.867
+    ],
+    [
+     "lying on the ground",
+     34.867,
+     36.7
+    ]
+   ]
+  },
+  "chute18/cam1": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam1.avi",
+   "sha256": "a96ea3e8f57caf9e74ad96a17099cc90d58b1f1e84525011a28b76be9fdf1a92",
+   "frames": 1001,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 33.367,
+   "omnifall": [
+    [
+     "walk",
+     14.204,
+     16.772
+    ],
+    [
+     "sit_down",
+     16.804,
+     18.504
+    ],
+    [
+     "sitting",
+     18.54,
+     21.84
+    ],
+    [
+     "stand_up",
+     21.872,
+     23.172
+    ],
+    [
+     "fall",
+     23.204,
+     24.204
+    ],
+    [
+     "fallen",
+     24.24,
+     28.84
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     9.733,
+     15.733
+    ],
+    [
+     "moving down",
+     15.733,
+     17.067
+    ],
+    [
+     "sitting",
+     17.067,
+     21.567
+    ],
+    [
+     "moving up",
+     21.567,
+     22.533
+    ],
+    [
+     "falling",
+     22.533,
+     23.4
+    ],
+    [
+     "lying on the ground",
+     23.4,
+     24.4
+    ]
+   ]
+  },
+  "chute18/cam2": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam2.avi",
+   "sha256": "cbce80c38ad5da66711a471eea5e71cc0a8ef5f4167dabf743aa04bf07fd1459",
+   "frames": 1007,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 33.567,
+   "omnifall": [
+    [
+     "walk",
+     14.404,
+     16.971999999999998
+    ],
+    [
+     "sit_down",
+     17.003999999999998,
+     18.704
+    ],
+    [
+     "sitting",
+     18.74,
+     22.04
+    ],
+    [
+     "stand_up",
+     22.072,
+     23.372
+    ],
+    [
+     "fall",
+     23.404,
+     24.404
+    ],
+    [
+     "fallen",
+     24.44,
+     29.04
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     9.933,
+     15.933
+    ],
+    [
+     "moving down",
+     15.933,
+     17.267
+    ],
+    [
+     "sitting",
+     17.267,
+     21.767
+    ],
+    [
+     "moving up",
+     21.767,
+     22.733
+    ],
+    [
+     "falling",
+     22.733,
+     23.6
+    ],
+    [
+     "lying on the ground",
+     23.6,
+     24.6
+    ]
+   ]
+  },
+  "chute18/cam3": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam3.avi",
+   "sha256": "ab47fc7132cc6e3591b36d06102fdede4704f1cc8967d9162b71b75b6fcc1e61",
+   "frames": 988,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 32.933,
+   "omnifall": [
+    [
+     "walk",
+     13.770666666666669,
+     16.338666666666665
+    ],
+    [
+     "sit_down",
+     16.370666666666665,
+     18.070666666666668
+    ],
+    [
+     "sitting",
+     18.106666666666666,
+     21.406666666666663
+    ],
+    [
+     "stand_up",
+     21.438666666666663,
+     22.738666666666667
+    ],
+    [
+     "fall",
+     22.770666666666667,
+     23.770666666666667
+    ],
+    [
+     "fallen",
+     23.806666666666665,
+     28.406666666666663
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     9.3,
+     15.3
+    ],
+    [
+     "moving down",
+     15.3,
+     16.633
+    ],
+    [
+     "sitting",
+     16.633,
+     21.133
+    ],
+    [
+     "moving up",
+     21.133,
+     22.1
+    ],
+    [
+     "falling",
+     22.1,
+     22.967
+    ],
+    [
+     "lying on the ground",
+     22.967,
+     23.967
+    ]
+   ]
+  },
+  "chute18/cam4": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam4.avi",
+   "sha256": "bcb6360fee705660bd9ab747bf2e70626df8b1393a519943530d7b58a4f15f17",
+   "frames": 902,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 30.067,
+   "omnifall": [
+    [
+     "walk",
+     10.904,
+     13.471999999999998
+    ],
+    [
+     "sit_down",
+     13.503999999999998,
+     15.204
+    ],
+    [
+     "sitting",
+     15.239999999999998,
+     18.54
+    ],
+    [
+     "stand_up",
+     18.572,
+     19.872
+    ],
+    [
+     "fall",
+     19.904,
+     20.904
+    ],
+    [
+     "fallen",
+     20.94,
+     25.54
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     6.433,
+     12.433
+    ],
+    [
+     "moving down",
+     12.433,
+     13.767
+    ],
+    [
+     "sitting",
+     13.767,
+     18.267
+    ],
+    [
+     "moving up",
+     18.267,
+     19.233
+    ],
+    [
+     "falling",
+     19.233,
+     20.1
+    ],
+    [
+     "lying on the ground",
+     20.1,
+     21.1
+    ]
+   ]
+  },
+  "chute18/cam5": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam5.avi",
+   "sha256": "f0cc2357423665f49ba9c806e35db3ec809c35fb09b9a1e229e4d77cbc7a558f",
+   "frames": 986,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 32.867,
+   "omnifall": [
+    [
+     "walk",
+     13.704,
+     16.272
+    ],
+    [
+     "sit_down",
+     16.304,
+     18.004
+    ],
+    [
+     "sitting",
+     18.04,
+     21.34
+    ],
+    [
+     "stand_up",
+     21.372,
+     22.672
+    ],
+    [
+     "fall",
+     22.704,
+     23.704
+    ],
+    [
+     "fallen",
+     23.74,
+     28.34
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     9.233,
+     15.233
+    ],
+    [
+     "moving down",
+     15.233,
+     16.567
+    ],
+    [
+     "sitting",
+     16.567,
+     21.067
+    ],
+    [
+     "moving up",
+     21.067,
+     22.033
+    ],
+    [
+     "falling",
+     22.033,
+     22.9
+    ],
+    [
+     "lying on the ground",
+     22.9,
+     23.9
+    ]
+   ]
+  },
+  "chute18/cam6": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam6.avi",
+   "sha256": "f5d63a7da1b8866112b1e488e768f95ce74bd87e5cb52c86a6faf3fe47bd86ac",
+   "frames": 1010,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 33.667,
+   "omnifall": [
+    [
+     "walk",
+     13.704,
+     16.272
+    ],
+    [
+     "sit_down",
+     16.304,
+     18.004
+    ],
+    [
+     "sitting",
+     18.04,
+     21.34
+    ],
+    [
+     "stand_up",
+     21.372,
+     22.672
+    ],
+    [
+     "fall",
+     22.704,
+     23.704
+    ],
+    [
+     "fallen",
+     23.74,
+     28.34
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     10.033,
+     16.033
+    ],
+    [
+     "moving down",
+     16.033,
+     17.367
+    ],
+    [
+     "sitting",
+     17.367,
+     21.867
+    ],
+    [
+     "moving up",
+     21.867,
+     22.833
+    ],
+    [
+     "falling",
+     22.833,
+     23.7
+    ],
+    [
+     "lying on the ground",
+     23.7,
+     24.7
+    ]
+   ]
+  },
+  "chute18/cam7": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam7.avi",
+   "sha256": "6a10bfc149413be722fc15f8a184b3e910a1eb520db5bd5bb689bbe328c455fb",
+   "frames": 1011,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 33.7,
+   "omnifall": [
+    [
+     "walk",
+     14.537333333333336,
+     17.10533333333333
+    ],
+    [
+     "sit_down",
+     17.13733333333333,
+     18.837333333333333
+    ],
+    [
+     "sitting",
+     18.87333333333333,
+     22.17333333333333
+    ],
+    [
+     "stand_up",
+     22.20533333333333,
+     23.505333333333333
+    ],
+    [
+     "fall",
+     23.537333333333333,
+     24.537333333333333
+    ],
+    [
+     "fallen",
+     24.57333333333333,
+     29.17333333333333
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     10.067,
+     16.067
+    ],
+    [
+     "moving down",
+     16.067,
+     17.4
+    ],
+    [
+     "sitting",
+     17.4,
+     21.9
+    ],
+    [
+     "moving up",
+     21.9,
+     22.867
+    ],
+    [
+     "falling",
+     22.867,
+     23.733
+    ],
+    [
+     "lying on the ground",
+     23.733,
+     24.733
+    ]
+   ]
+  },
+  "chute18/cam8": {
+   "path": "videos/stage2-public/mcfd/clips/chute18/cam8.avi",
+   "sha256": "0afc68d8194d1d6d2b6e096623f5c05e87c350804ccd52ded7e4513d3c774760",
+   "frames": 979,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 32.633,
+   "omnifall": [
+    [
+     "walk",
+     13.470666666666668,
+     16.038666666666664
+    ],
+    [
+     "sit_down",
+     16.070666666666664,
+     17.770666666666667
+    ],
+    [
+     "sitting",
+     17.806666666666665,
+     21.106666666666666
+    ],
+    [
+     "stand_up",
+     21.138666666666666,
+     22.438666666666663
+    ],
+    [
+     "fall",
+     22.470666666666663,
+     23.470666666666663
+    ],
+    [
+     "fallen",
+     23.506666666666664,
+     28.106666666666666
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     9.0,
+     15.0
+    ],
+    [
+     "moving down",
+     15.0,
+     16.333
+    ],
+    [
+     "sitting",
+     16.333,
+     20.833
+    ],
+    [
+     "moving up",
+     20.833,
+     21.8
+    ],
+    [
+     "falling",
+     21.8,
+     22.667
+    ],
+    [
+     "lying on the ground",
+     22.667,
+     23.667
+    ]
+   ]
+  },
+  "chute21/cam1": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam1.avi",
+   "sha256": "305f892dd0eb2d0c2effeaccd7aed69e7c1a1f7f52226a60ee3a4628a5b3346f",
+   "frames": 1207,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 40.233,
+   "omnifall": [
+    [
+     "walk",
+     14.63681,
+     19.082
+    ],
+    [
+     "sit_down",
+     19.082,
+     21.79
+    ],
+    [
+     "sitting",
+     21.822,
+     27.99
+    ],
+    [
+     "stand_up",
+     28.022,
+     30.29
+    ],
+    [
+     "fall",
+     30.322,
+     32.014
+    ],
+    [
+     "fallen",
+     32.014,
+     36.99097
+    ],
+    [
+     "stand_up",
+     36.991,
+     40.53264
+    ],
+    [
+     "walk",
+     40.533,
+     41.067
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     14.267,
+     18.6
+    ],
+    [
+     "moving down",
+     18.6,
+     20.967
+    ],
+    [
+     "sitting",
+     20.967,
+     27.167
+    ],
+    [
+     "moving up",
+     27.167,
+     29.467
+    ],
+    [
+     "falling",
+     29.467,
+     30.733
+    ],
+    [
+     "lying on the ground",
+     30.733,
+     35.367
+    ]
+   ]
+  },
+  "chute21/cam2": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam2.avi",
+   "sha256": "0ee0fee393d0a71964e35ef9b985b94334b4d002137e6be7cdb04ebc39d434ab",
+   "frames": 1217,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 40.567,
+   "omnifall": [
+    [
+     "walk",
+     14.970143333333333,
+     19.415333333333333
+    ],
+    [
+     "sit_down",
+     19.415333333333333,
+     22.12333333333333
+    ],
+    [
+     "sitting",
+     22.15533333333333,
+     28.32333333333333
+    ],
+    [
+     "stand_up",
+     28.35533333333333,
+     30.62333333333333
+    ],
+    [
+     "fall",
+     30.65533333333333,
+     32.34733333333333
+    ],
+    [
+     "fallen",
+     32.34733333333333,
+     37.32430333333333
+    ],
+    [
+     "stand_up",
+     37.324333333333335,
+     40.865973333333336
+    ],
+    [
+     "walk",
+     40.86633333333334,
+     41.400333333333336
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     14.6,
+     18.933
+    ],
+    [
+     "moving down",
+     18.933,
+     21.3
+    ],
+    [
+     "sitting",
+     21.3,
+     27.5
+    ],
+    [
+     "moving up",
+     27.5,
+     29.8
+    ],
+    [
+     "falling",
+     29.8,
+     31.067
+    ],
+    [
+     "lying on the ground",
+     31.067,
+     35.7
+    ]
+   ]
+  },
+  "chute21/cam3": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam3.avi",
+   "sha256": "6164a74395c2bd9531c004400c3243307a0289d6bc2c6068a317f723a283ecc5",
+   "frames": 1209,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 40.3,
+   "omnifall": [
+    [
+     "walk",
+     14.703476666666669,
+     19.148666666666664
+    ],
+    [
+     "sit_down",
+     19.148666666666664,
+     21.856666666666666
+    ],
+    [
+     "sitting",
+     21.888666666666666,
+     28.056666666666665
+    ],
+    [
+     "stand_up",
+     28.088666666666665,
+     30.356666666666666
+    ],
+    [
+     "fall",
+     30.388666666666666,
+     32.080666666666666
+    ],
+    [
+     "fallen",
+     32.080666666666666,
+     37.05763666666667
+    ],
+    [
+     "stand_up",
+     37.05766666666667,
+     40.59930666666667
+    ],
+    [
+     "walk",
+     40.59966666666667,
+     41.13366666666667
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     14.333,
+     18.667
+    ],
+    [
+     "moving down",
+     18.667,
+     21.033
+    ],
+    [
+     "sitting",
+     21.033,
+     27.233
+    ],
+    [
+     "moving up",
+     27.233,
+     29.533
+    ],
+    [
+     "falling",
+     29.533,
+     30.8
+    ],
+    [
+     "lying on the ground",
+     30.8,
+     35.433
+    ]
+   ]
+  },
+  "chute21/cam4": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam4.avi",
+   "sha256": "736255c2ca086959d2dc9b47f79bc84e0165616fdbfb9d51aba22623a5c45f12",
+   "frames": 1190,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 39.667,
+   "omnifall": [
+    [
+     "walk",
+     14.070143333333334,
+     18.51533333333333
+    ],
+    [
+     "sit_down",
+     18.51533333333333,
+     21.223333333333333
+    ],
+    [
+     "sitting",
+     21.255333333333333,
+     27.42333333333333
+    ],
+    [
+     "stand_up",
+     27.45533333333333,
+     29.723333333333333
+    ],
+    [
+     "fall",
+     29.755333333333333,
+     31.447333333333333
+    ],
+    [
+     "fallen",
+     31.447333333333333,
+     36.42430333333333
+    ],
+    [
+     "stand_up",
+     36.42433333333334,
+     39.96597333333334
+    ],
+    [
+     "walk",
+     39.96633333333334,
+     40.50033333333334
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     13.7,
+     18.033
+    ],
+    [
+     "moving down",
+     18.033,
+     20.4
+    ],
+    [
+     "sitting",
+     20.4,
+     26.6
+    ],
+    [
+     "moving up",
+     26.6,
+     28.9
+    ],
+    [
+     "falling",
+     28.9,
+     30.167
+    ],
+    [
+     "lying on the ground",
+     30.167,
+     34.8
+    ]
+   ]
+  },
+  "chute21/cam5": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam5.avi",
+   "sha256": "e84086afd87e44b710ebceaace8058dda4c5d3ec7676f6ab055fc8e3b3710e12",
+   "frames": 1195,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 39.833,
+   "omnifall": [
+    [
+     "walk",
+     14.23681,
+     18.682
+    ],
+    [
+     "sit_down",
+     18.682,
+     21.39
+    ],
+    [
+     "sitting",
+     21.422,
+     27.59
+    ],
+    [
+     "stand_up",
+     27.622,
+     29.89
+    ],
+    [
+     "fall",
+     29.922,
+     31.614
+    ],
+    [
+     "fallen",
+     31.614,
+     36.59097
+    ],
+    [
+     "stand_up",
+     36.591,
+     40.13264
+    ],
+    [
+     "walk",
+     40.133,
+     40.667
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     13.867,
+     18.2
+    ],
+    [
+     "moving down",
+     18.2,
+     20.567
+    ],
+    [
+     "sitting",
+     20.567,
+     26.767
+    ],
+    [
+     "moving up",
+     26.767,
+     29.067
+    ],
+    [
+     "falling",
+     29.067,
+     30.333
+    ],
+    [
+     "lying on the ground",
+     30.333,
+     34.967
+    ]
+   ]
+  },
+  "chute21/cam6": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam6.avi",
+   "sha256": "f4b20b0d89ddbe15cf473018b786b6e11f77298084ac0b73c3dca32280dcdb98",
+   "frames": 1220,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 40.667,
+   "omnifall": [
+    [
+     "walk",
+     14.23681,
+     18.682
+    ],
+    [
+     "sit_down",
+     18.682,
+     21.39
+    ],
+    [
+     "sitting",
+     21.422,
+     27.59
+    ],
+    [
+     "stand_up",
+     27.622,
+     29.89
+    ],
+    [
+     "fall",
+     29.922,
+     31.614
+    ],
+    [
+     "fallen",
+     31.614,
+     36.59097
+    ],
+    [
+     "stand_up",
+     36.591,
+     40.13264
+    ],
+    [
+     "walk",
+     40.133,
+     40.667
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     14.7,
+     19.033
+    ],
+    [
+     "moving down",
+     19.033,
+     21.4
+    ],
+    [
+     "sitting",
+     21.4,
+     27.6
+    ],
+    [
+     "moving up",
+     27.6,
+     29.9
+    ],
+    [
+     "falling",
+     29.9,
+     31.167
+    ],
+    [
+     "lying on the ground",
+     31.167,
+     35.8
+    ]
+   ]
+  },
+  "chute21/cam7": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam7.avi",
+   "sha256": "84971b676b070636348d5ec66d055a501108e016cc4e1a62742bfe7a4a5a54c8",
+   "frames": 1219,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 40.633,
+   "omnifall": [
+    [
+     "walk",
+     15.03681,
+     19.482
+    ],
+    [
+     "sit_down",
+     19.482,
+     22.19
+    ],
+    [
+     "sitting",
+     22.222,
+     28.39
+    ],
+    [
+     "stand_up",
+     28.422,
+     30.69
+    ],
+    [
+     "fall",
+     30.722,
+     32.414
+    ],
+    [
+     "fallen",
+     32.414,
+     37.39097
+    ],
+    [
+     "stand_up",
+     37.391,
+     40.93264
+    ],
+    [
+     "walk",
+     40.933,
+     41.467
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     14.667,
+     19.0
+    ],
+    [
+     "moving down",
+     19.0,
+     21.367
+    ],
+    [
+     "sitting",
+     21.367,
+     27.567
+    ],
+    [
+     "moving up",
+     27.567,
+     29.867
+    ],
+    [
+     "falling",
+     29.867,
+     31.133
+    ],
+    [
+     "lying on the ground",
+     31.133,
+     35.767
+    ]
+   ]
+  },
+  "chute21/cam8": {
+   "path": "videos/stage2-public/mcfd/clips/chute21/cam8.avi",
+   "sha256": "c704bdb99ef1ec4e65effd9bbb25e22271ed08a0e806db79cac06d7043785693",
+   "frames": 1187,
+   "fps": 30,
+   "container_fps": 120.0,
+   "seconds": 39.567,
+   "omnifall": [
+    [
+     "walk",
+     13.970143333333333,
+     18.415333333333333
+    ],
+    [
+     "sit_down",
+     18.415333333333333,
+     21.12333333333333
+    ],
+    [
+     "sitting",
+     21.15533333333333,
+     27.32333333333333
+    ],
+    [
+     "stand_up",
+     27.35533333333333,
+     29.62333333333333
+    ],
+    [
+     "fall",
+     29.65533333333333,
+     31.34733333333333
+    ],
+    [
+     "fallen",
+     31.34733333333333,
+     36.32430333333333
+    ],
+    [
+     "stand_up",
+     36.324333333333335,
+     39.865973333333336
+    ],
+    [
+     "walk",
+     39.86633333333334,
+     40.400333333333336
+    ]
+   ],
+   "mcfd": [
+    [
+     "walking or standing",
+     13.6,
+     17.933
+    ],
+    [
+     "moving down",
+     17.933,
+     20.3
+    ],
+    [
+     "sitting",
+     20.3,
+     26.5
+    ],
+    [
+     "moving up",
+     26.5,
+     28.8
+    ],
+    [
+     "falling",
+     28.8,
+     30.067
+    ],
+    [
+     "lying on the ground",
+     30.067,
+     34.7
+    ]
+   ]
+  }
+ }
+}

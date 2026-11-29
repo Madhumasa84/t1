@@ -6,8 +6,9 @@
 LABELS is a *_labels.json file in this folder, written before the clip's first run; its frames and results are
 saved beside it as *_frames.json.gz and *_results.json. The pipeline is used as committed:
 compare_video.compare with pipeline=True. The script only observes it, by wrapping estimate_posture, PostureHold
-and gated_pose_view to record each frame's person boxes, track IDs, raw and final posture labels, and which boxes
-received a pose.
+and gated_pose_view to record each frame's person boxes, track IDs, raw and final posture labels, which boxes
+received a pose, and what the visible-lower-leg rule would have said about that pose. A clip whose container declares
+the wrong frame rate gives the real one as fps and the declared one as container_fps; the file is read unchanged.
 
 Each labeled stand-up should stop that person's sitting timer, and each sit-down should start it, within
 TOLERANCE seconds. Anyone else seated through that window should keep counting.
@@ -37,6 +38,17 @@ def iou(a, b):
     return inter / union if union else 0.0
 
 
+def lower_leg_posture(estimate, joints, box):
+    """The visible-lower-leg rule under test (PLAN.md, Stage 2): a knee counts only when the same side's ankle is
+    confident and lower in the image. Hiding the other knees removes only the flat-thigh evidence for sitting,
+    because the standing and shortened-thigh rules already need that ankle below the knee."""
+    joints = [list(joint) for joint in joints]
+    for knee, ankle in ((13, 15), (14, 16)):
+        if joints[ankle][2] < JOINT_CONFIDENCE or joints[ankle][1] <= joints[knee][1]:
+            joints[knee][2] = 0.0
+    return estimate(joints, box)
+
+
 def run(labels, videos_root, output):
     sys.path.insert(0, str(HERE.parent / "src"))
     from home_tower import compare_video as video
@@ -47,12 +59,14 @@ def run(labels, videos_root, output):
     path = videos_root / clip["path"]
     if hashlib.sha256(path.read_bytes()).hexdigest() != clip["sha256"]:
         raise SystemExit(f"{path} is not the labeled file (sha256 differs)")
-    frames, state = [], {}
+    frames, state = [], {"mismatches": 0}
     real_estimate, real_view = video.estimate_posture, video.gated_pose_view
 
     def estimate(joints, box):
-        state["pose_boxes"].append((list(box), [round(joints[joint][2], 2) for joint in HIPS_KNEES]))
-        return real_estimate(joints, box)
+        label = real_estimate(joints, box)
+        state["pose_boxes"].append((list(box), [round(joints[joint][2], 2) for joint in HIPS_KNEES],
+                                    lower_leg_posture(real_estimate, joints, box), label))
+        return label
 
     class Hold(video.PostureHold):
         def update(self, observations, frame):
@@ -63,25 +77,58 @@ def run(labels, videos_root, output):
         state["pose_boxes"], state["raw"] = [], {}
         result = real_view(image, people, pose, track_ids, *rest)
         boxes = people.boxes.xyxy.tolist()
-        matched = {max(range(len(boxes)), key=lambda index: iou(boxes[index], pose_box)): confidences
-                   for pose_box, confidences in state["pose_boxes"]}
+        matched = {max(range(len(boxes)), key=lambda index: iou(boxes[index], pose_box)): details
+                   for pose_box, *details in state["pose_boxes"]}
         rows = []
         for index, box in enumerate(boxes):
             track = track_ids.get(index)
+            confidences, lower_leg, label = matched.get(index, (None, None, None))
+            # The pipeline pairs poses and boxes by assignment; this record pairs them by best overlap.
+            state["mismatches"] += index in matched and track is not None and label != state["raw"].get(track)
             rows.append([round(value, 1) for value in box] + [
-                track, state["raw"].get(track), result[-1].get(track), index in matched, matched.get(index)])
+                track, state["raw"].get(track), result[-1].get(track), index in matched, confidences, lower_leg])
         frames.append({"t": round(rest[-1], 4), "width": image.shape[1], "height": image.shape[0], "people": rows})
         return result
 
+    class TrueRateCapture:
+        """A file whose container declares the wrong frame rate (labels give container_fps): report the clip's
+        real rate, and time each frame by its index at that rate. The frames themselves are read unchanged."""
+
+        def __init__(self, source):
+            self.capture, self.read_frames = open_video(source), 0
+
+        def read(self):
+            ok, image = self.capture.read()
+            self.read_frames += ok
+            return ok, image
+
+        def get(self, prop):
+            if prop == video.cv2.CAP_PROP_FPS:
+                return clip["fps"]
+            if prop == video.cv2.CAP_PROP_POS_MSEC:
+                return (self.read_frames - 1) * 1000 / clip["fps"]
+            return self.capture.get(prop)
+
+        def __getattr__(self, name):
+            return getattr(self.capture, name)
+
+    originals = video.estimate_posture, video.PostureHold, video.gated_pose_view, video.cv2.VideoCapture
+    open_video = video.cv2.VideoCapture
     video.estimate_posture, video.PostureHold, video.gated_pose_view = estimate, Hold, view
-    models = video.load_models((video.POSE_GATE_MODEL, video.MODELS[-1]))
-    video.compare(path, output, models, pipeline=True)
+    if clip.get("container_fps", clip.get("fps")) != clip.get("fps"):
+        video.cv2.VideoCapture = TrueRateCapture
+    try:
+        models = video.load_models((video.POSE_GATE_MODEL, video.MODELS[-1]))
+        video.compare(path, output, models, pipeline=True)
+    finally:
+        video.estimate_posture, video.PostureHold, video.gated_pose_view, video.cv2.VideoCapture = originals
     report = json.loads((output / f"{path.stem}_scores.json").read_text())
     return {"format": "per frame: t seconds; width and height of the processed frame; people [[x1, y1, x2, y2, "
                       "track id or null, raw posture, final posture, received a pose, pose confidence of left hip, "
-                      "right hip, left knee, right knee or null]]",
+                      "right hip, left knee, right knee or null, raw posture under the visible-lower-leg rule or "
+                      "null]]",
             "fps": report["fps"], "frames": frames, "sitting_time_by_track_id": report["sitting_time_by_track_id"],
-            "tracking": report["tracking"]}
+            "tracking": report["tracking"], "pose_box_mismatches": state["mismatches"]}
 
 
 def owner(row, width, people):

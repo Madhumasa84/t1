@@ -76,3 +76,29 @@ Three single-person clips supplied by the user and kept on this machine only (`v
 ```bash
 python stage2_checks/timer_check.py --labels one_person_vv1_labels.json --check   # likewise vv2 and vv3
 ```
+
+# Stage 2 check on public multi-camera footage
+
+Supporting files for the "Public multi-camera check" entry under Stage 2 in `PLAN.md`. Three scenarios of the Multiple Cameras Fall Dataset (MCFD, Université de Montréal, 2010) show one actor in a 9.0 × 4.7 m room. Eight wide-angle IP cameras near the 2.8 m ceiling film each scenario: in chute18 and chute21 the actor sits down, stands up and falls, and in chute14 lies on a sofa, gets up and falls. Each camera view is a separate clip, 24 in all. The check measures sitting time seen from high camera positions, and scores the visible-lower-leg rule on the same model outputs.
+
+| File | Contents |
+|---|---|
+| `mcfd_labels.json` | Both public annotations of every clip, copied before any model ran: OmniFall's segments for each camera (CC BY-NC-SA 4.0) and MCFD's own periods (technical report with its 2025 erratum). Also each file's SHA-256 and the checks made on the frames before the run. |
+| `mcfd_check.py` | Runs every clip through the saved-video pipeline (`--run`, resumes where it stopped) or rescores the saved frames without models (`--check`). |
+| `mcfd_frames.json.gz` | For every frame: person boxes, track IDs, raw and final posture labels, pose matches, hip and knee confidences, and the raw label under the visible-lower-leg rule. |
+| `mcfd_results.json` | The scored result that `PLAN.md` reports. |
+
+The three scenario zips (409 MB) download from the dataset page named in `mcfd_labels.json` and unpack into `videos/stage2-public/mcfd/clips/`. The AVI headers declare 120 fps, but the cameras recorded at 30 fps. `timer_check.py` reads the files unchanged and gives the pipeline 30 fps frame times, as the clip's `container_fps` entry asks.
+
+```bash
+python stage2_checks/mcfd_check.py --check           # no models or videos needed
+.venv/bin/python stage2_checks/mcfd_check.py --run   # about 100 minutes on CPU
+```
+
+How it is scored:
+
+- The two annotations disagree by up to about 1.5 s, so a state counts only where both agree: seated (OmniFall `sitting`, MCFD sitting), lying on the sofa (`lying`, lying on a sofa), lying on the floor (`fallen`, lying on the ground) and upright (`walk` or `standing`, walking or standing). OmniFall's camera 6 times in chute18 and chute21 run about 0.8 s early. They are used as published, so they shorten camera 6's seated spans.
+- The sit-down spans each annotation's movement into the seated period (OmniFall `sit_down`, MCFD moving down), joined. The stand-up spans the movement out of it (`stand_up`, moving up).
+- A frame counts as sitting when any track's final label is sitting, and lasts until the next frame.
+- The sitting timer is every sitting interval that overlaps the seated span. It passes when it starts within 1 s of the sit-down span and stops within 1 s of the stand-up span.
+- The visible-lower-leg rule counts a knee only when the same side's ankle is confident and lower in the image (`timer_check.lower_leg_posture`). The script replays `posture.py`'s 0.3-second hold and interval recorder on that rule's raw labels. Replayed on the pipeline's own raw labels, they must reproduce its final labels and intervals, and the script reports whether they do.

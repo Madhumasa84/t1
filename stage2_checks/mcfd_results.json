@@ -1,0 +1,2036 @@
+{
+ "replayed_hold_and_intervals_match_the_pipeline": true,
+ "pose_box_mismatches": 0,
+ "clips_scored": 24,
+ "by_camera": {
+  "cam1": {
+   "current": {
+    "seated_seconds": 8.4,
+    "sitting_seconds_while_seated": 0.9,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.9,
+    "sitting_seconds_while_lying_on_sofa": 0.833,
+    "lying_on_floor_seconds": 5.367,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.4,
+    "sitting_seconds_while_seated": 0.433,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.9,
+    "sitting_seconds_while_lying_on_sofa": 0.833,
+    "lying_on_floor_seconds": 5.367,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "all": {
+   "current": {
+    "seated_seconds": 68.032,
+    "sitting_seconds_while_seated": 4.7,
+    "sit_downs": 16,
+    "timer_starts_within_1s": 4,
+    "stand_ups": 16,
+    "timer_stops_within_1s": 4,
+    "lying_on_sofa_seconds": 55.398,
+    "sitting_seconds_while_lying_on_sofa": 1.0,
+    "lying_on_floor_seconds": 44.132,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 93.198,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 68.032,
+    "sitting_seconds_while_seated": 2.899,
+    "sit_downs": 16,
+    "timer_starts_within_1s": 4,
+    "stand_ups": 16,
+    "timer_stops_within_1s": 4,
+    "lying_on_sofa_seconds": 55.398,
+    "sitting_seconds_while_lying_on_sofa": 1.0,
+    "lying_on_floor_seconds": 44.132,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 93.198,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam2": {
+   "current": {
+    "seated_seconds": 8.366,
+    "sitting_seconds_while_seated": 0.2,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.1,
+    "lying_on_floor_seconds": 5.299,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.366,
+    "sitting_seconds_while_seated": 0.2,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.1,
+    "lying_on_floor_seconds": 5.299,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam3": {
+   "current": {
+    "seated_seconds": 8.333,
+    "sitting_seconds_while_seated": 0.0,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.3,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.567,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.333,
+    "sitting_seconds_while_seated": 0.0,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.3,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.567,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam4": {
+   "current": {
+    "seated_seconds": 8.366,
+    "sitting_seconds_while_seated": 0.0,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.299,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.366,
+    "sitting_seconds_while_seated": 0.0,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.299,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam5": {
+   "current": {
+    "seated_seconds": 8.4,
+    "sitting_seconds_while_seated": 0.0,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.3,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.4,
+    "sitting_seconds_while_seated": 0.0,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 0,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 0,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.3,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam6": {
+   "current": {
+    "seated_seconds": 9.467,
+    "sitting_seconds_while_seated": 1.133,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 6.9,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 12.4,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 9.467,
+    "sitting_seconds_while_seated": 1.133,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 6.9,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 12.4,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam7": {
+   "current": {
+    "seated_seconds": 8.367,
+    "sitting_seconds_while_seated": 0.8,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.9,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.367,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.566,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.367,
+    "sitting_seconds_while_seated": 0.8,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.9,
+    "sitting_seconds_while_lying_on_sofa": 0.0,
+    "lying_on_floor_seconds": 5.367,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.566,
+    "sitting_seconds_while_upright": 0.0
+   }
+  },
+  "cam8": {
+   "current": {
+    "seated_seconds": 8.333,
+    "sitting_seconds_while_seated": 1.667,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.067,
+    "lying_on_floor_seconds": 5.3,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   },
+   "lower_leg": {
+    "seated_seconds": 8.333,
+    "sitting_seconds_while_seated": 0.333,
+    "sit_downs": 2,
+    "timer_starts_within_1s": 1,
+    "stand_ups": 2,
+    "timer_stops_within_1s": 1,
+    "lying_on_sofa_seconds": 6.933,
+    "sitting_seconds_while_lying_on_sofa": 0.067,
+    "lying_on_floor_seconds": 5.3,
+    "sitting_seconds_while_lying_on_floor": 0.0,
+    "upright_seconds": 11.533,
+    "sitting_seconds_while_upright": 0.0
+   }
+  }
+ },
+ "clips": {
+  "chute14/cam1": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      21.367,
+      28.278
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      36.033,
+      37.867
+     ]
+    ],
+    "upright": [
+     [
+      14.053,
+      20.153
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.9,
+     "sitting_seconds": 0.833
+    },
+    "lying_on_floor": {
+     "seconds": 1.867,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.9,
+     "sitting_seconds": 0.833
+    },
+    "lying_on_floor": {
+     "seconds": 1.867,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam2": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      20.933,
+      27.845
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      35.6,
+      37.433
+     ]
+    ],
+    "upright": [
+     [
+      13.619,
+      19.719
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0.1
+    },
+    "lying_on_floor": {
+     "seconds": 1.833,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0.1
+    },
+    "lying_on_floor": {
+     "seconds": 1.833,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam3": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      21.0,
+      27.912
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      35.667,
+      37.5
+     ]
+    ],
+    "upright": [
+     [
+      13.686,
+      19.786
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam4": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      19.733,
+      26.645
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      34.4,
+      36.233
+     ]
+    ],
+    "upright": [
+     [
+      12.419,
+      18.519
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.833,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.833,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam5": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      20.7,
+      27.612
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      35.367,
+      37.2
+     ]
+    ],
+    "upright": [
+     [
+      13.386,
+      19.486
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam6": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      20.7,
+      27.612
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      35.367,
+      37.2
+     ]
+    ],
+    "upright": [
+     [
+      13.386,
+      19.486
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam7": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      19.967,
+      26.878
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      34.633,
+      36.467
+     ]
+    ],
+    "upright": [
+     [
+      12.653,
+      18.753
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.9,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.867,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.9,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 1.867,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute14/cam8": {
+   "spans": {
+    "lying_on_sofa": [
+     [
+      20.2,
+      27.112
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      34.867,
+      36.7
+     ]
+    ],
+    "upright": [
+     [
+      12.886,
+      18.986
+     ]
+    ]
+   },
+   "transitions": {},
+   "current": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0.067
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   },
+   "lower_leg": {
+    "lying_on_sofa": {
+     "seconds": 6.933,
+     "sitting_seconds": 0.067
+    },
+    "lying_on_floor": {
+     "seconds": 1.8,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 6.1,
+     "sitting_seconds": 0
+    }
+   }
+  },
+  "chute18/cam1": {
+   "spans": {
+    "seated": [
+     [
+      18.54,
+      21.567
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      24.24,
+      24.4
+     ]
+    ],
+    "upright": [
+     [
+      14.204,
+      15.733
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     15.733,
+     18.504
+    ],
+    "stand_up": [
+     21.567,
+     23.172
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0.333
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 1,
+     "starts": 21.267,
+     "start_outside_sit_down_by": 2.763,
+     "stops": 22.067,
+     "stop_outside_stand_up_by": 0.0
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said lying down": 0.067,
+     "posture: estimator said unclear": 2.2,
+     "posture: hold after a label change": 0.4,
+     "tracking: box without a track ID": 0.033
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0.333
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 1,
+     "starts": 21.267,
+     "start_outside_sit_down_by": 2.763,
+     "stops": 22.067,
+     "stop_outside_stand_up_by": 0.0
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said lying down": 0.067,
+     "posture: estimator said unclear": 2.2,
+     "posture: hold after a label change": 0.4,
+     "tracking: box without a track ID": 0.033
+    }
+   }
+  },
+  "chute18/cam2": {
+   "spans": {
+    "seated": [
+     [
+      18.74,
+      21.767
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      24.44,
+      24.6
+     ]
+    ],
+    "upright": [
+     [
+      14.404,
+      15.933
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     15.933,
+     18.704
+    ],
+    "stand_up": [
+     21.767,
+     23.372
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 3.033
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 3.033
+    }
+   }
+  },
+  "chute18/cam3": {
+   "spans": {
+    "seated": [
+     [
+      18.107,
+      21.133
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      23.807,
+      23.967
+     ]
+    ],
+    "upright": [
+     [
+      13.771,
+      15.3
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     15.3,
+     18.071
+    ],
+    "stand_up": [
+     21.133,
+     22.739
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.0,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.167,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: hold after a label change": 0.033,
+     "posture: no pose matched to the box": 2.967
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.0,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.167,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: hold after a label change": 0.033,
+     "posture: no pose matched to the box": 2.967
+    }
+   }
+  },
+  "chute18/cam4": {
+   "spans": {
+    "seated": [
+     [
+      15.24,
+      18.267
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      20.94,
+      21.1
+     ]
+    ],
+    "upright": [
+     [
+      10.904,
+      12.433
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     12.433,
+     15.204
+    ],
+    "stand_up": [
+     18.267,
+     19.872
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.033,
+     "posture: no pose matched to the box": 3.0
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.033,
+     "posture: no pose matched to the box": 3.0
+    }
+   }
+  },
+  "chute18/cam5": {
+   "spans": {
+    "seated": [
+     [
+      18.04,
+      21.067
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      23.74,
+      23.9
+     ]
+    ],
+    "upright": [
+     [
+      13.704,
+      15.233
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     15.233,
+     18.004
+    ],
+    "stand_up": [
+     21.067,
+     22.672
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said unclear": 1.9,
+     "posture: hold after a label change": 0.633,
+     "posture: no pose matched to the box": 0.5
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.033,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said unclear": 2.067,
+     "posture: hold after a label change": 0.467,
+     "posture: no pose matched to the box": 0.5
+    }
+   }
+  },
+  "chute18/cam6": {
+   "spans": {
+    "seated": [
+     [
+      18.04,
+      21.34
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      23.74,
+      24.7
+     ]
+    ],
+    "upright": [
+     [
+      13.704,
+      16.033
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     16.033,
+     18.004
+    ],
+    "stand_up": [
+     21.372,
+     22.833
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.3,
+     "sitting_seconds": 1.133
+    },
+    "lying_on_floor": {
+     "seconds": 0.933,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 2.3,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 4,
+     "starts": 18.467,
+     "start_outside_sit_down_by": 0.463,
+     "stops": 21.467,
+     "stop_outside_stand_up_by": 0.0
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said standing": 0.133,
+     "posture: estimator said unclear": 0.133,
+     "posture: hold after a label change": 1.9
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.3,
+     "sitting_seconds": 1.133
+    },
+    "lying_on_floor": {
+     "seconds": 0.933,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 2.3,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 4,
+     "starts": 18.467,
+     "start_outside_sit_down_by": 0.463,
+     "stops": 21.467,
+     "stop_outside_stand_up_by": 0.0
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said standing": 0.133,
+     "posture: estimator said unclear": 0.133,
+     "posture: hold after a label change": 1.9
+    }
+   }
+  },
+  "chute18/cam7": {
+   "spans": {
+    "seated": [
+     [
+      18.873,
+      21.9
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      24.573,
+      24.733
+     ]
+    ],
+    "upright": [
+     [
+      14.537,
+      16.067
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     16.067,
+     18.837
+    ],
+    "stand_up": [
+     21.9,
+     23.505
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.0,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.533,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 2.333,
+     "posture: hold after a label change": 0.367,
+     "posture: no pose matched to the box": 0.3
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.0,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 0.133,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.533,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 2.333,
+     "posture: hold after a label change": 0.367,
+     "posture: no pose matched to the box": 0.3
+    }
+   }
+  },
+  "chute18/cam8": {
+   "spans": {
+    "seated": [
+     [
+      17.807,
+      20.833
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      23.507,
+      23.667
+     ]
+    ],
+    "upright": [
+     [
+      13.471,
+      15.0
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     15.0,
+     17.771
+    ],
+    "stand_up": [
+     20.833,
+     22.439
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 3.0,
+     "sitting_seconds": 1.467
+    },
+    "lying_on_floor": {
+     "seconds": 0.167,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 2,
+     "starts": 16.433,
+     "start_outside_sit_down_by": 0.0,
+     "stops": 21.267,
+     "stop_outside_stand_up_by": 0.0
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: hold after a label change": 1.267,
+     "posture: no pose matched to the box": 0.267
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 3.0,
+     "sitting_seconds": 0.333
+    },
+    "lying_on_floor": {
+     "seconds": 0.167,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 1.5,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 2,
+     "starts": 16.433,
+     "start_outside_sit_down_by": 0.0,
+     "stops": 21.267,
+     "stop_outside_stand_up_by": 0.0
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said unclear": 0.4,
+     "posture: hold after a label change": 2.0,
+     "posture: no pose matched to the box": 0.267
+    }
+   }
+  },
+  "chute21/cam1": {
+   "spans": {
+    "seated": [
+     [
+      21.822,
+      27.167
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      32.014,
+      35.367
+     ]
+    ],
+    "upright": [
+     [
+      14.637,
+      18.6
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     18.6,
+     21.79
+    ],
+    "stand_up": [
+     27.167,
+     30.29
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.367,
+     "sitting_seconds": 0.567
+    },
+    "lying_on_floor": {
+     "seconds": 3.367,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 1,
+     "starts": 23.9,
+     "start_outside_sit_down_by": 2.11,
+     "stops": 24.467,
+     "stop_outside_stand_up_by": -2.7
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 2.133,
+     "posture: hold after a label change": 0.7,
+     "posture: no pose matched to the box": 1.867,
+     "tracking: box without a track ID": 0.1
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.367,
+     "sitting_seconds": 0.1
+    },
+    "lying_on_floor": {
+     "seconds": 3.367,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 1,
+     "starts": 23.9,
+     "start_outside_sit_down_by": 2.11,
+     "stops": 24.0,
+     "stop_outside_stand_up_by": -3.167
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 2.133,
+     "posture: estimator said unclear": 0.167,
+     "posture: hold after a label change": 1.0,
+     "posture: no pose matched to the box": 1.867,
+     "tracking: box without a track ID": 0.1
+    }
+   }
+  },
+  "chute21/cam2": {
+   "spans": {
+    "seated": [
+     [
+      22.155,
+      27.5
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      32.347,
+      35.7
+     ]
+    ],
+    "upright": [
+     [
+      14.97,
+      18.933
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     18.933,
+     22.123
+    ],
+    "stand_up": [
+     27.5,
+     30.623
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0.2
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 1,
+     "starts": 22.167,
+     "start_outside_sit_down_by": 0.044,
+     "stops": 22.367,
+     "stop_outside_stand_up_by": -5.133
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.733,
+     "posture: estimator said unclear": 0.5,
+     "posture: hold after a label change": 0.9,
+     "posture: no pose matched to the box": 3.0
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0.2
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 1,
+     "starts": 22.167,
+     "start_outside_sit_down_by": 0.044,
+     "stops": 22.367,
+     "stop_outside_stand_up_by": -5.133
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.733,
+     "posture: estimator said unclear": 0.5,
+     "posture: hold after a label change": 0.9,
+     "posture: no pose matched to the box": 3.0
+    }
+   }
+  },
+  "chute21/cam3": {
+   "spans": {
+    "seated": [
+     [
+      21.889,
+      27.233
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      32.081,
+      35.433
+     ]
+    ],
+    "upright": [
+     [
+      14.703,
+      18.667
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     18.667,
+     21.857
+    ],
+    "stand_up": [
+     27.233,
+     30.357
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.967,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 3.433,
+     "posture: hold after a label change": 0.467,
+     "posture: no pose matched to the box": 1.333,
+     "tracking: box without a track ID": 0.1
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.967,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 3.433,
+     "posture: hold after a label change": 0.467,
+     "posture: no pose matched to the box": 1.333,
+     "tracking: box without a track ID": 0.1
+    }
+   }
+  },
+  "chute21/cam4": {
+   "spans": {
+    "seated": [
+     [
+      21.255,
+      26.6
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      31.447,
+      34.8
+     ]
+    ],
+    "upright": [
+     [
+      14.07,
+      18.033
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     18.033,
+     21.223
+    ],
+    "stand_up": [
+     26.6,
+     29.723
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said unclear": 1.067,
+     "posture: hold after a label change": 0.9,
+     "posture: no pose matched to the box": 3.333,
+     "tracking: box without a track ID": 0.033
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "posture: estimator said unclear": 1.067,
+     "posture: hold after a label change": 0.9,
+     "posture: no pose matched to the box": 3.333,
+     "tracking: box without a track ID": 0.033
+    }
+   }
+  },
+  "chute21/cam5": {
+   "spans": {
+    "seated": [
+     [
+      21.422,
+      26.767
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      31.614,
+      34.967
+     ]
+    ],
+    "upright": [
+     [
+      14.237,
+      18.2
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     18.2,
+     21.39
+    ],
+    "stand_up": [
+     26.767,
+     29.89
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.367,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.367,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.133,
+     "posture: estimator said unclear": 0.167,
+     "posture: no pose matched to the box": 5.0,
+     "tracking: box without a track ID": 0.067
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.367,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.367,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.133,
+     "posture: estimator said unclear": 0.167,
+     "posture: no pose matched to the box": 5.0,
+     "tracking: box without a track ID": 0.067
+    }
+   }
+  },
+  "chute21/cam6": {
+   "spans": {
+    "seated": [
+     [
+      21.422,
+      27.59
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      31.614,
+      35.8
+     ]
+    ],
+    "upright": [
+     [
+      14.7,
+      18.682
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     18.682,
+     21.4
+    ],
+    "stand_up": [
+     27.6,
+     29.9
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 6.167,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 4.167,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 4.0,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 6.1,
+     "tracking: box without a track ID": 0.067
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 6.167,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 4.167,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 4.0,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 6.1,
+     "tracking: box without a track ID": 0.067
+    }
+   }
+  },
+  "chute21/cam7": {
+   "spans": {
+    "seated": [
+     [
+      22.222,
+      27.567
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      32.414,
+      35.767
+     ]
+    ],
+    "upright": [
+     [
+      15.037,
+      19.0
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     19.0,
+     22.19
+    ],
+    "stand_up": [
+     27.567,
+     30.69
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.367,
+     "sitting_seconds": 0.8
+    },
+    "lying_on_floor": {
+     "seconds": 3.367,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 4,
+     "starts": 21.767,
+     "start_outside_sit_down_by": 0.0,
+     "stops": 26.667,
+     "stop_outside_stand_up_by": -0.9
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.933,
+     "posture: estimator said unclear": 0.267,
+     "posture: hold after a label change": 2.0,
+     "posture: no pose matched to the box": 1.367
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.367,
+     "sitting_seconds": 0.8
+    },
+    "lying_on_floor": {
+     "seconds": 3.367,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 4,
+     "starts": 21.767,
+     "start_outside_sit_down_by": 0.0,
+     "stops": 26.667,
+     "stop_outside_stand_up_by": -0.9
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 0.933,
+     "posture: estimator said unclear": 0.3,
+     "posture: hold after a label change": 1.967,
+     "posture: no pose matched to the box": 1.367
+    }
+   }
+  },
+  "chute21/cam8": {
+   "spans": {
+    "seated": [
+     [
+      21.155,
+      26.5
+     ]
+    ],
+    "lying_on_floor": [
+     [
+      31.347,
+      34.7
+     ]
+    ],
+    "upright": [
+     [
+      13.97,
+      17.933
+     ]
+    ]
+   },
+   "transitions": {
+    "sit_down": [
+     17.933,
+     21.123
+    ],
+    "stand_up": [
+     26.5,
+     29.623
+    ]
+   },
+   "current": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0.2
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 3,
+     "starts": 23.133,
+     "start_outside_sit_down_by": 2.01,
+     "stops": 24.433,
+     "stop_outside_stand_up_by": -2.067
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 1.166,
+     "posture: hold after a label change": 1.833,
+     "posture: no pose matched to the box": 2.134
+    }
+   },
+   "lower_leg": {
+    "seated": {
+     "seconds": 5.333,
+     "sitting_seconds": 0
+    },
+    "lying_on_floor": {
+     "seconds": 3.333,
+     "sitting_seconds": 0
+    },
+    "upright": {
+     "seconds": 3.933,
+     "sitting_seconds": 0
+    },
+    "timer": {
+     "intervals": 0,
+     "starts": null,
+     "start_outside_sit_down_by": null,
+     "stops": null,
+     "stop_outside_stand_up_by": null
+    },
+    "missed_seated_seconds_by_first_failing_step": {
+     "detection: no person box": 1.166,
+     "posture: estimator said unclear": 1.567,
+     "posture: hold after a label change": 0.467,
+     "posture: no pose matched to the box": 2.134
+    }
+   }
+  }
+ }
+}
