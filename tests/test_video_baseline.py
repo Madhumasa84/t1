@@ -122,6 +122,44 @@ def test_front_facing_sitting_and_missing_leg():
     assert video.estimate_posture(joints, [175, 147, 479, 717]) == "unclear"
 
 
+def front_facing(knees_and_ankles):
+    """Shoulders and hips of the test above, with the given knees and ankles."""
+    joints = np.zeros((17, 3))
+    for idx, xy in {5: (405, 288), 6: (266, 280), 11: (381, 456), 12: (284, 454), **knees_and_ankles}.items():
+        joints[idx] = (*xy, .95)
+    return joints
+
+
+def test_seated_thigh_between_the_flat_and_shortened_rules():
+    # The right knee drops 0.68 of the thigh's length: too steep for a flat thigh, now within the shortened rule.
+    joints = front_facing({13: (425, 563), 15: (425, 706), 14: (211, 522), 16: (211, 680)})
+    assert video.estimate_posture(joints, [175, 147, 479, 717]) == "sitting"
+
+
+def test_thighs_pointing_at_the_camera_with_shins_below():
+    joints = front_facing({13: (383, 478), 15: (385, 640), 14: (282, 476), 16: (280, 640)})
+    assert video.estimate_posture(joints, [175, 147, 479, 717]) == "sitting"
+    joints[15, 2] = joints[16, 2] = 0
+    assert video.estimate_posture(joints, [175, 147, 479, 717]) == "unclear"
+
+
+def test_flat_thigh_counts_only_over_a_visible_lower_leg():
+    joints = front_facing({13: (461, 470), 15: (465, 620), 14: (204, 466), 16: (200, 616)})
+    assert video.estimate_posture(joints, [175, 147, 479, 717]) == "sitting"
+    # Under a cover the knee is guessed beside the hip and no ankle shows.
+    joints[15, 2] = joints[16, 2] = 0
+    assert video.estimate_posture(joints, [175, 147, 479, 717]) == "unclear"
+    # An ankle above its knee is not a lower leg either.
+    joints[15] = (465, 400, .95)
+    joints[16] = (200, 400, .95)
+    assert video.estimate_posture(joints, [175, 147, 479, 717]) == "unclear"
+
+
+def test_straight_legs_still_stand():
+    joints = front_facing({13: (383, 600), 15: (385, 740), 14: (282, 598), 16: (280, 740)})
+    assert video.estimate_posture(joints, [175, 147, 479, 760]) == "standing"
+
+
 def test_track_survives_pose_change_confidence_dip_and_short_gap():
     tracker = video.new_tracker()
     frame = np.zeros((200, 200, 3), np.uint8)

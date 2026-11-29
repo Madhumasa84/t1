@@ -12,7 +12,10 @@ HOLD_SECONDS = .30
 
 
 def estimate_posture(joints, box):
-    """Describe visible geometry. Walking with an upright body counts as standing."""
+    """Describe visible geometry. Walking with an upright body counts as standing.
+
+    Legs whose ankles are hidden leave the posture unclear, so the camera should show a seated person hips to feet.
+    """
     x1, y1, x2, y2 = box
     width, height = x2 - x1, y2 - y1
     sides = []
@@ -32,21 +35,26 @@ def estimate_posture(joints, box):
     sitting = standing = False
     shortened_thighs = 0
     for hx, hy, torso, vertical, knee, ankle in sides:
-        if vertical < .7 or joints[knee][2] < JOINT_CONFIDENCE:
+        # A leg counts only with its lower leg in view: a knee guessed under a cover or behind furniture,
+        # without a confident ankle below it, is no evidence of a seated thigh.
+        if vertical < .7 or min(joints[knee][2], joints[ankle][2]) < JOINT_CONFIDENCE:
             continue
         kx, ky = joints[knee][:2]
+        shin = joints[ankle][1] - ky
+        if shin <= 0:
+            continue
         thigh = hypot(kx - hx, ky - hy)
         if thigh < .25 * torso:
+            # Facing the camera, a seated thigh can point almost straight at the lens.
+            shortened_thighs += shin >= .25 * torso
             continue
         sitting |= abs(ky - hy) <= .60 * thigh
-        if joints[ankle][2] >= JOINT_CONFIDENCE:
-            _, ay = joints[ankle][:2]
-            if ky - hy >= .75 * thigh and ay - ky >= .25 * torso:
-                # Facing the camera, seated thighs project shorter than both torso and shins.
-                if ky - hy <= .70 * torso and ky - hy <= .85 * (ay - ky):
-                    shortened_thighs += 1
-                else:
-                    standing = True
+        if ky - hy >= .60 * thigh and shin >= .25 * torso:
+            # Facing the camera, seated thighs project shorter than both torso and shins.
+            if ky - hy <= .70 * torso and ky - hy <= .85 * shin:
+                shortened_thighs += 1
+            else:
+                standing = True
     sitting |= shortened_thighs == 2
     if sitting != standing:
         return "sitting" if sitting else "standing"

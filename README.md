@@ -33,7 +33,9 @@ python src/home_tower/compare_video.py --pipeline videos/example.mp4
 
 ## Read sitting time
 
-Sitting time is still under evaluation. It turns the posture label shown on each tracked person into time intervals. Known errors in those labels pass straight into the totals: people lying under a duvet can be counted as sitting, and seated people behind a table or facing the camera can be missed. See Stage 2 in [PLAN.md](PLAN.md).
+Sitting time is still under evaluation. It turns the posture label shown on each tracked person into time intervals. Errors in those labels pass straight into the totals.
+
+A seated person counts only when the camera shows their lower legs. With the ankles hidden behind a table, under a blanket or out of frame, the label is `unclear`. Place the camera to show a seated person hips to feet, from about seated height. A camera looking steeply down from the ceiling can still mistake someone lying along a sofa for sitting. See Stage 2 in [PLAN.md](PLAN.md).
 
 How intervals are counted:
 

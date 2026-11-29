@@ -40,6 +40,7 @@ from home_tower.presence import LIVE_GAP_SECONDS  # noqa: E402
 
 LABELS, FRAMES, RESULTS = HERE / "mcfd_labels.json", HERE / "mcfd_frames.json.gz", HERE / "mcfd_results.json"
 RULES = {"current": 5, "lower_leg": 9}  # frame row column holding each rule's raw label
+PIPELINE = RULES["current"]  # the column the pipeline's own hold and intervals were built from
 STATES = {  # OmniFall labels, MCFD labels
     "seated": ({"sitting"}, {"sitting"}),
     "lying_on_sofa": ({"lying"}, {"lying on a sofa"}),
@@ -110,7 +111,7 @@ def same_intervals(report, recorded):
         for track in rows)
 
 
-def score_clip(clip, saved):
+def score_clip(clip, saved, rules=RULES):
     frames = saved["frames"]
     times = [frame["t"] for frame in frames]
     durations = [b - a for a, b in zip(times, times[1:])] + [1 / saved["fps"]]
@@ -120,9 +121,9 @@ def score_clip(clip, saved):
     result = {"spans": {state: [[round(a, 3), round(b, 3)] for a, b in found] for state, found in states.items() if found},
               "transitions": {kind: [round(a, 3), round(b, 3)] for kind, (a, b) in windows.items()}}
     consistent = True
-    for rule, column in RULES.items():
+    for rule, column in rules.items():
         finals, report = replay(saved, column)
-        if rule == "current":
+        if column == PIPELINE:
             consistent = same_intervals(report, saved["sitting_time_by_track_id"]) and all(
                 final.get(row[4]) == row[6] for final, frame in zip(finals, frames) for row in frame["people"]
                 if row[4] is not None)
@@ -155,12 +156,12 @@ def passed(error):
     return error is not None and abs(error) <= timer_check.TOLERANCE
 
 
-def summarize(clips):
+def summarize(clips, rules=RULES):
     """Totals by camera across the scenarios, and over every camera, for each rule."""
     groups = {}
     for name, result in clips.items():
         for key in (name.split("/")[1], "all"):
-            for rule in RULES:
+            for rule in rules:
                 total = groups.setdefault(key, {}).setdefault(rule, {
                     "seated_seconds": 0.0, "sitting_seconds_while_seated": 0.0, "sit_downs": 0, "timer_starts_within_1s": 0,
                     "stand_ups": 0, "timer_stops_within_1s": 0, "lying_on_sofa_seconds": 0.0, "sitting_seconds_while_lying_on_sofa": 0.0,
@@ -180,15 +181,15 @@ def summarize(clips):
             for key, rules in groups.items()}
 
 
-def score(labels, saved):
+def score(labels, saved, rules=RULES):
     clips, consistent, mismatches = {}, True, 0
     for name, clip in labels["clips"].items():
         if name in saved:
-            clips[name], ok = score_clip(clip, saved[name])
+            clips[name], ok = score_clip(clip, saved[name], rules)
             consistent &= ok
             mismatches += saved[name]["pose_box_mismatches"]
     return {"replayed_hold_and_intervals_match_the_pipeline": consistent, "pose_box_mismatches": mismatches,
-            "clips_scored": len(clips), "by_camera": summarize(clips), "clips": clips}
+            "clips_scored": len(clips), "by_camera": summarize(clips, rules), "clips": clips}
 
 
 def report(result):

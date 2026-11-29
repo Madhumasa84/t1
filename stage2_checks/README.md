@@ -31,7 +31,7 @@ Set up the runtime and weights as described under Stage 0 in `PLAN.md`. The Mixk
 .venv/bin/python stage2_checks/run_versions.py --check
 ```
 
-Each clip reports whether a fresh run gives the same labels as the saved file. All 18 clips take about 40 minutes on CPU. Add clip names to run a few, and `--videos-root DIR` when the videos live in another checkout. The script stops if `posture.estimate_posture` no longer matches the copy it carries, so update that copy before testing a changed estimator.
+Each clip reports whether a fresh run gives the same labels as the saved file. All 18 clips take about 40 minutes on CPU. Add clip names to run a few, and `--videos-root DIR` when the videos live in another checkout. The script stops if `posture.estimate_posture` no longer matches the copy it carries, so update that copy before testing a changed estimator. The November 2026 change described at the end of this file means it now stops. The saved labels describe the estimator before that change, so to reproduce them, check out `src/home_tower/posture.py` from commit `512abd4` first.
 
 ## How time is counted
 
@@ -127,3 +127,46 @@ How it is scored, where it differs from the multi-camera check:
 - The midpoint frame of every seated span was looked at before the run. A clip whose OmniFall `other` span did not show the person seated says why in `other_is_not_seated`, and only OmniFall `sitting` counts there.
 - A seated span's timer start is scored only where OmniFall labels a movement into it (`sit_down`, or `stand_up` from lying), and its stop only where it labels one out (`stand_up`, `lie_down` or `fall`). Each window spans OmniFall's movement and the own period's start or end, because the own labels have no movement periods. Someone seated when the clip starts or ends has no window there.
 - A clip can hold several seated spans, each with its own timer.
+
+# Stage 2 posture estimator change
+
+Supporting files for the "Posture estimator change" entry under Stage 2 in `PLAN.md`. `estimate_posture` changed in three ways:
+- a leg counts only with a confident ankle below its knee;
+- a thigh pointing almost straight at the camera counts as shortened when its shin shows;
+- the shortened-thigh test starts at a knee drop of 0.60 of the thigh's length instead of 0.75.
+
+These files score the estimator before and after the change on every labeled clip set, using the same model outputs for both.
+
+| File | Contents |
+|---|---|
+| `pose_cache.py` | Reruns clips through the saved-video pipeline and keeps every pose passed to `estimate_posture`: track ID, pose box, 17 joints and the label returned. The poses go to `pipeline_results/poses/NAME/`, outside the repository (8 MB for all five sets). |
+| `local_clips.json` | Paths and SHA-256 of the seven clips on this machine: `v4`, `v6` and `v10` for development, and the four phone clips of the timer checks. |
+| `posture_change_check.py` | Rebuilds the labels file from the pose cache (`--derive`), or scores both versions from it and compares with the saved result (the default). |
+| `posture_change_labels.json.gz` | Per clip, frame and track: the raw label before the change and after it. |
+| `posture_change_results.json` | The scored result that `PLAN.md` reports. |
+
+```bash
+python stage2_checks/posture_change_check.py                     # no models, videos or pose cache needed
+.venv/bin/python stage2_checks/posture_change_check.py --derive  # needs the pose cache
+```
+
+The pose cache was recorded with `posture.py` as of commit `512abd4`, so the label it holds is the before label. Its `--derive` step adds the after label by calling the current `estimate_posture` on the recorded joints. To rebuild the cache, check out `posture.py` from that commit, then run (several hours on CPU):
+
+```bash
+.venv/bin/python stage2_checks/pose_cache.py gmdcsa24_labels.json
+.venv/bin/python stage2_checks/pose_cache.py mcfd_labels.json
+.venv/bin/python stage2_checks/pose_cache.py clips.json --name unseen
+.venv/bin/python stage2_checks/pose_cache.py local_clips.json --name local
+```
+
+How it is scored:
+
+- Each version's raw labels are replayed through `posture.py`'s 0.3-second hold and interval recorder. Each set is then scored the way its own check scores it:
+  - GMDCSA24 and MCFD by `gmdcsa24_check.py` and `mcfd_check.py`;
+  - the phone clips by `timer_check.py`;
+  - the 18-clip set and the development clips with `score.py`'s measures. The development clips' hand labels are in `PLAN.md`: `v10` lying throughout, `v4` seated throughout, `v6` seated from 8.0 s.
+- The before labels must reproduce what each set already committed, and the script reports whether they do:
+  - for GMDCSA24, MCFD and the phone clips, the raw labels in the saved frames and the saved result;
+  - for the 18-clip set, every track's final label in `frame_labels.json.gz`;
+  - for the development clips, the totals in `PLAN.md`'s interval table.
+- The other checks' saved frames and results still describe the estimator before the change, and their `--check` commands still reproduce them. Their `--run` commands now use the changed estimator. In such a run the visible-lower-leg column of `timer_check.py` equals the raw label, because the estimator now applies that rule itself.

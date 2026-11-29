@@ -89,7 +89,7 @@ def transitions(clip, seated):
     return windows
 
 
-def score_clip(clip, saved):
+def score_clip(clip, saved, rules=shared.RULES):
     frames = saved["frames"]
     times = [frame["t"] for frame in frames]
     durations = [b - a for a, b in zip(times, times[1:])] + [1 / saved["fps"]]
@@ -99,9 +99,9 @@ def score_clip(clip, saved):
               "transitions": [{kind: window and [round(window[0], 3), round(window[1], 3)] for kind, window in found.items()}
                               for found in windows]}
     consistent = True
-    for rule, column in shared.RULES.items():
+    for rule, column in rules.items():
         finals, report = shared.replay(saved, column)
-        if rule == "current":
+        if column == shared.PIPELINE:
             consistent = shared.same_intervals(report, saved["sitting_time_by_track_id"]) and all(
                 final.get(row[4]) == row[6] for final, frame in zip(finals, frames) for row in frame["people"]
                 if row[4] is not None)
@@ -136,12 +136,12 @@ def score_clip(clip, saved):
     return result, consistent
 
 
-def summarize(clips):
+def summarize(clips, rules=shared.RULES):
     """Totals by subject, and over every subject, for each rule."""
     groups = {}
     for name, result in clips.items():
         for key in (name.split("/")[0], "all"):
-            for rule in shared.RULES:
+            for rule in rules:
                 total = groups.setdefault(key, {}).setdefault(rule, {
                     "seated_seconds": 0.0, "sitting_seconds_while_seated": 0.0, "timer_starts_scored": 0,
                     "timer_starts_within_1s": 0, "timer_stops_scored": 0, "timer_stops_within_1s": 0, **{f"{state}_seconds": 0.0 for state in list(STATES)[1:]},
@@ -160,15 +160,15 @@ def summarize(clips):
             for key, rules in groups.items()}
 
 
-def score(labels, saved):
+def score(labels, saved, rules=shared.RULES):
     clips, consistent, mismatches = {}, True, 0
     for name, clip in labels["clips"].items():
         if name in saved:
-            clips[name], ok = score_clip(clip, saved[name])
+            clips[name], ok = score_clip(clip, saved[name], rules)
             consistent &= ok
             mismatches += saved[name]["pose_box_mismatches"]
     return {"replayed_hold_and_intervals_match_the_pipeline": consistent, "pose_box_mismatches": mismatches,
-            "clips_scored": len(clips), "by_subject": summarize(clips), "clips": clips}
+            "clips_scored": len(clips), "by_subject": summarize(clips, rules), "clips": clips}
 
 
 def report(result):

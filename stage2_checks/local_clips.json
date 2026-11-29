@@ -1,0 +1,55 @@
+{
+  "v4": {
+    "path": "videos/v4.mp4",
+    "sha256": "9ea8ef734d5f7185fca71fa2f17aa1a2d3d610c63fc01778ab3ca7f9369e8437"
+  },
+  "v6": {
+    "path": "videos/v6.mp4",
+    "sha256": "918343c0441725a00c41d44e7aa293aca157c711585ec525ccc08f5881c7f4f1"
+  },
+  "v10": {
+    "path": "videos/v10.mp4",
+    "sha256": "c070c7a0403cf6bf4b7e721f12c5a287a59d49daadfbe3e982a9eb8c085cccde"
+  },
+  "one_person_vv1": {
+    "path": "videos/stage2-two-person/vv1.mp4",
+    "source": "Supplied locally by the user on 26 November 2026; origin not stated. Kept on this machine only.",
+    "container_creation_time": "2021-07-22T12:36:36Z",
+    "sha256": "61ed7836e71810c14e3ad3650299992b730434f5fdbb81b6f20a08b3bc5373c7",
+    "frames": 908,
+    "fps": 25,
+    "seconds": 36.32,
+    "size": "2160x4096 portrait"
+  },
+  "one_person_vv2": {
+    "path": "videos/stage2-two-person/vv2.mp4",
+    "source": "Supplied locally by the user on 26 November 2026; origin not stated. Kept on this machine only.",
+    "container_creation_time": "2021-01-26T23:30:51Z",
+    "sha256": "80ecf80dcc73eabb9a0cc636153c492b56dcb11f4c35672b586c4b2076cbf8fc",
+    "frames": 273,
+    "fps": 25,
+    "seconds": 10.92,
+    "size": "2160x3840 portrait"
+  },
+  "one_person_vv3": {
+    "path": "videos/stage2-two-person/vv3.mp4",
+    "source": "Supplied locally by the user on 26 November 2026; origin not stated. Kept on this machine only.",
+    "container_creation_time": "2021-06-17T23:48:16Z",
+    "sha256": "efeb733e90e597423a3271f3e59511a8248d2831ec4cd249d904f19a026c58ee",
+    "frames": 376,
+    "fps": 23.976,
+    "seconds": 15.7,
+    "size": "1080x1920 portrait"
+  },
+  "two_person": {
+    "path": "videos/stage2-two-person/pexels_4008311.mp4",
+    "title": "Two Women Busy With Their Cellphone In The Sofa With One Standing Up",
+    "page": "https://www.pexels.com/video/4008311/",
+    "source": "https://videos.pexels.com/video-files/4008311/4008311-uhd_4096_2160_25fps.mp4",
+    "license": "Pexels License",
+    "sha256": "6f01c09a09b9de264a5aec1bf4f6e809f5404ce86182bcf9634d9c06b2316596",
+    "frames": 621,
+    "fps": 25,
+    "seconds": 24.84
+  }
+}

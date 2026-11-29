@@ -39,9 +39,10 @@ def iou(a, b):
 
 
 def lower_leg_posture(estimate, joints, box):
-    """The visible-lower-leg rule under test (PLAN.md, Stage 2): a knee counts only when the same side's ankle is
-    confident and lower in the image. Hiding the other knees removes only the flat-thigh evidence for sitting,
-    because the standing and shortened-thigh rules already need that ankle below the knee."""
+    """The visible-lower-leg rule as it was tested (PLAN.md, Stage 2): a knee counts only when the same side's ankle
+    is confident and lower in the image. Hiding the other knees removes only the flat-thigh evidence for sitting,
+    because the standing and shortened-thigh rules already need that ankle below the knee. estimate_posture has
+    applied the rule itself since the November 2026 change, so in runs after it this label equals the raw label."""
     joints = [list(joint) for joint in joints]
     for knee, ankle in ((13, 15), (14, 16)):
         if joints[ankle][2] < JOINT_CONFIDENCE or joints[ankle][1] <= joints[knee][1]:
