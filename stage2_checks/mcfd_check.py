@@ -47,6 +47,9 @@ STATES = {  # OmniFall labels, MCFD labels
     "upright": ({"walk", "standing"}, {"walking or standing"}),
 }
 MOVES = {"omnifall": ({"sit_down"}, {"stand_up"}), "mcfd": ({"moving down"}, {"moving up"})}
+# Saved frame times are rounded to 0.1 ms and interval times to 1 ms, so an interval replayed from the saved times can
+# differ from the pipeline's by one 1 ms step; the extra nanosecond absorbs floating-point error.
+ROUNDING = .001 + 1e-9
 
 
 def spans(segments, names):
@@ -103,7 +106,7 @@ def same_intervals(report, recorded):
              for track, entry in recorded.items()}
     return rows.keys() == saved.keys() and all(
         len(rows[track]) == len(saved[track]) and all(
-            a == b and abs(s - t) <= .001 and abs(e - f) <= .001 for (a, s, e), (b, t, f) in zip(rows[track], saved[track]))
+            a == b and abs(s - t) <= ROUNDING and abs(e - f) <= ROUNDING for (a, s, e), (b, t, f) in zip(rows[track], saved[track]))
         for track in rows)
 
 

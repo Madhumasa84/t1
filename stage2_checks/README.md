@@ -102,3 +102,28 @@ How it is scored:
 - A frame counts as sitting when any track's final label is sitting, and lasts until the next frame.
 - The sitting timer is every sitting interval that overlaps the seated span. It passes when it starts within 1 s of the sit-down span and stops within 1 s of the stand-up span.
 - The visible-lower-leg rule counts a knee only when the same side's ankle is confident and lower in the image (`timer_check.lower_leg_posture`). The script replays `posture.py`'s 0.3-second hold and interval recorder on that rule's raw labels. Replayed on the pipeline's own raw labels, they must reproduce its final labels and intervals, and the script reports whether they do.
+
+# Stage 2 check on public home recordings
+
+Supporting files for the "Public home-recording check" entry under Stage 2 in `PLAN.md`. GMDCSA24 has 160 clips of four people at home, each room filmed by one fixed camera near eye level: they sit on a bed, a chair or the floor, lie on a bed, walk, exercise and fall, by day and night. The check measures sitting time from a camera position close to the planned household one, and scores the visible-lower-leg rule on the same model outputs. It reuses the scoring of `mcfd_check.py`.
+
+| File | Contents |
+|---|---|
+| `gmdcsa24_labels.json` | Both public annotations of every clip, copied before any model ran: OmniFall's segments (CC BY-NC-SA 4.0) and the dataset's own free-text periods as written and as parsed (MIT). Also each file's SHA-256, the dataset commit, and the checks made on the frames before the run. |
+| `gmdcsa24_check.py` | Runs every clip through the saved-video pipeline (`--run`, resumes where it stopped) or rescores the saved frames without models (`--check`). |
+| `gmdcsa24_frames.json.gz` | Per frame, in the same format as `mcfd_frames.json.gz`. |
+| `gmdcsa24_results.json` | The scored result that `PLAN.md` reports. |
+
+The videos come from the dataset's GitHub repository at the commit named in `gmdcsa24_labels.json`, cloned into `videos/stage2-public/gmdcsa24/` (1.1 GB of videos). The pipeline times each frame by its container timestamp, so the slightly uneven frame rates (15 or about 30 fps) need no correction.
+
+```bash
+python stage2_checks/gmdcsa24_check.py --check           # no models or videos needed
+.venv/bin/python stage2_checks/gmdcsa24_check.py --run   # about 90 minutes on CPU
+```
+
+How it is scored, where it differs from the multi-camera check:
+
+- The dataset's own periods are rounder and may overlap (reading while sitting), so each state is the union of its periods in each annotation, and counts only where both agree: seated (own `Sitting`; OmniFall `sitting`, or `other`, its label for sitting while reading, writing or drinking), lying (own `Sleeping`, OmniFall `lying`), on the floor after a fall (own `Falling`, OmniFall `fallen`) and upright (own `Walking` or `Standing`, OmniFall `walk` or `standing`).
+- The midpoint frame of every seated span was looked at before the run. A clip whose OmniFall `other` span did not show the person seated says why in `other_is_not_seated`, and only OmniFall `sitting` counts there.
+- A seated span's timer start is scored only where OmniFall labels a movement into it (`sit_down`, or `stand_up` from lying), and its stop only where it labels one out (`stand_up`, `lie_down` or `fall`). Each window spans OmniFall's movement and the own period's start or end, because the own labels have no movement periods. Someone seated when the clip starts or ends has no window there.
+- A clip can hold several seated spans, each with its own timer.

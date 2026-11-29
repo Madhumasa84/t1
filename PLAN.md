@@ -177,6 +177,37 @@ The visible-lower-leg rule gained nothing here. It removed no false sitting and 
 
 The OmniFall segments in `mcfd_labels.json` are licensed CC BY-NC-SA 4.0. The MCFD videos state no licence, and the dataset page asks users to cite the technical report. The videos stay on this machine in `videos/stage2-public/`. Stage 2 stays open: the household camera position, false sitting under covers, and the two-person check with both people's knees in view.
 
+**Public home-recording check (29 November 2026).** The same check was run on GMDCSA24 (Alam et al., Data in Brief, 2024; MIT licence): 160 clips, 21.5 minutes in all, in which four people at home sit on a bed, a chair or the floor, lie on a bed, walk, exercise and fall, by day and night. Each room is filmed by one fixed camera near eye level, judging by the frames, not from a high corner, and a seated person's box is a median 40 to 70 percent of the frame height per subject. The clips are 1280 × 720 (142, processed at 640 × 360) or 640 × 480 (18), at about 30 or 15 fps. The two public annotations, OmniFall's segments and the dataset's own free-text periods, were copied into `stage2_checks/gmdcsa24_labels.json` before any model ran. OmniFall calls sitting while reading, writing or drinking "other", so a moment counts as seated where the dataset's own labels say sitting and OmniFall says sitting or other. The midpoint frame of every such span was looked at. 77 of 79 showed the person seated, and the other two (kneeling over a notebook, and on all fours after push-ups) are left out. A timer start is scored only where OmniFall labels a movement into the seat (sitting down, or rising from lying to sitting), and a stop only where it labels one out (standing up, lying down or falling). Each clip ran once through the saved-video pipeline, about 90 minutes on CPU in all. `python stage2_checks/gmdcsa24_check.py --check` reproduces the tables.
+
+| Subject | Seated, both annotations agree | Counted as sitting, current rule | Visible-lower-leg rule | Timer started within 1 s | Stopped within 1 s |
+|---|---|---|---|---|---|
+| 1 | 39.2 s | 8.9 s | 8.9 s | 4 of 5 | 4 of 12 |
+| 2 | 58.8 s | 31.8 s | 22.8 s | 4 of 4 | 5 of 5 |
+| 3 | 104.8 s | 83.9 s | 81.6 s | 6 of 6 | 5 of 6 |
+| 4 | 115.9 s | 75.1 s | 67.3 s | 5 of 5 | 7 of 9 |
+| All | 318.7 s | 199.6 s (63%) | 180.6 s (57%) | 19 of 20 | 21 of 32 |
+
+The timer columns are for the current rule. Every timer that started stopped within the tolerance. The 11 missed stops belong to people already seated when the clip begins, for 0.26 to 2.58 seconds before they stand up or fall, whose timer never started. The one late start, `Subject_1/ADL/05`, came 4.6 seconds after he sat on the bed to read. Neither rule called sitting while a person was upright (179.2 seconds), lying uncovered on a bed or the floor (26.4 seconds) or on the floor after a fall (173.9 seconds).
+
+The current rule missed 119.0 seated seconds and the visible-lower-leg rule 138.1. By the first step that failed:
+
+| First failing step | Current rule | Visible-lower-leg rule |
+|---|---|---|
+| No person box | 0.7 s | 0.7 s |
+| A box but no matched pose | 0.5 s | 0.5 s |
+| A box without a track ID | 0.1 s | 0.1 s |
+| The 0.3-second hold after a label change | 48.3 s | 54.6 s |
+| Estimator said unclear | 65.2 s | 78.0 s |
+| Estimator said standing or lying down | 4.3 s | 4.3 s |
+
+Unlike the high cameras, detection, pose and tracking lost only 1.3 seconds. The losses come from the posture rules. Where a pose matched, the raw label was sitting on 77 percent of seated frames and unclear on 22 percent. Grouped by the seat each clip's description names, unclear was rarest on the floor (12 percent of frames, with 49.7 of 63.8 seconds counted) and on beds (17 percent, 98.9 of 155.3 seconds), and most common on chairs (49 percent, 8.4 of 24.2 seconds). Clips naming more than one seat, or none, counted 42.7 of 75.4 seconds. Subject 1 faces the camera on a chair while reading in `ADL/07` and `ADL/11`, which counted 0 and 5 percent of their seated time, although his seated box is the largest in the dataset. The saved frames hold no joint positions, so this check cannot say which rule returned unclear. In `vv3.mp4`, also seen from the front on a chair, it was the thigh-length rules. The 48.3 seconds lost in the hold are frames whose raw label was sitting while the final label had not yet changed.
+
+A camera near eye level with the seated person large in the frame removes the failures that dominated the high cameras. 19 of 20 timers started on time and every timer that started stopped on time. This supports the camera advice above. Seated time is still undercounted by 37 percent, because the estimator returns unclear. The rate is highest on chairs, but beds, with half the seated time, lose the most: 56.4 seconds. That is the next thing to examine in the estimator.
+
+The visible-lower-leg rule again removed no false sitting, because there was none. It cut the counted seated time by 19.1 seconds, all in five clips of sitting on the edge of a bed (`Subject_4/ADL/09` fell from 11.7 to 3.9 seconds). It started `Subject_2/ADL/14`'s timer 1.9 seconds late and never started `Subject_2/ADL/01`'s. Nobody lies under covers in GMDCSA24, so the rule stays undecided and the code is unchanged.
+
+The OmniFall segments in `gmdcsa24_labels.json` are licensed CC BY-NC-SA 4.0, and the dataset's videos and labels MIT. The videos stay on this machine in `videos/stage2-public/gmdcsa24/`. Stage 2 stays open: where to place the household camera, false sitting under covers, the two-person check with both people's knees in view, and the unclear labels on seated people.
+
 ## Stage 3 — Assign activity to household members
 
 - [ ] `feature/household-profiles`
