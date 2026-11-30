@@ -205,7 +205,7 @@ class CameraHandler(BaseHTTPRequestHandler):
             return
         try:
             body = json.loads(self.rfile.read(length))
-        except ValueError:
+        except (ValueError, RecursionError):  # bad JSON, bad UTF-8, or nesting deeper than the parser allows
             body = None
         if not isinstance(body, dict):
             self.send_json({"error": "Send a JSON object"}, 400)

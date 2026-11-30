@@ -340,6 +340,8 @@ def test_profile_and_assignment_endpoints(server):
     assert call(httpd, "/profiles", {"name": "Appa", "role": "boss"})[0] == 400
     assert call(httpd, "/profiles", ["Appa"])[0] == 400
     assert call(httpd, "/profiles", b"{not json")[0] == 400
+    assert call(httpd, "/profiles", b"[" * 4000)[0] == 400
+    assert call(httpd, "/profiles", b"\xff")[0] == 400
     assert call(httpd, "/profiles", {"name": "Appa", "role": "parent"}, origin=False)[0] == 403
     assert call(httpd, "/profiles", {"name": "Appa", "role": "parent"}, content_type="text/plain")[0] == 415
     assert call(httpd, "/profiles", b"x" * 5000)[0] == 413

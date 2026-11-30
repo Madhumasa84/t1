@@ -317,6 +317,30 @@ The final check uses household clips from the installed camera, kept back until 
 
 A known risk: two people inside one box, as in `v10.mp4`, form one track and one segment. Boxes alone cannot split them, so the one-person-per-segment check measures how often this happens.
 
+**First development check (30 November 2026).** The rule is implemented in `household.py` and used by both the preview and the saved-video pipeline. The six Mixkit clips each ran once through the pipeline. In every clip, replaying the rule on the saved boxes reproduced the pipeline's own segments exactly. The Pexels clip and GMDCSA24 reuse the boxes saved in Stage 2. `python stage3_checks/attribution_check.py --check` reproduces the results without models.
+
+No segment held two people. That covers 82.2 seconds in which the labels say whose each box is, including both sides of every labelled crossing.
+
+How much of each person's tracked time one assignment covers:
+
+| Clip | Scene | Coverage |
+|---|---|---|
+| GMDCSA24, 81 everyday clips | One person | 95.2% (687.2 of 721.8 s) |
+| GMDCSA24, 79 fall clips | One person; duplicate boxes during falls | 84.5% |
+| Mixkit 42982 | Man walks in and sits beside a seated woman | 100% for both |
+| Mixkit 8727 | Girl and woman side by side, no crossing | Girl 100%. Woman 72%: one untracked box over her at 15.25 s |
+| Mixkit 5798 | Carer standing just behind a seated woman | 50% each: boxes overlap by half or more from 0.8 to 4.7 s |
+| Mixkit 24441 | Six people on a sofa, a child on the floor in front | 39 segments, 36 ended by crowding; overlaps of 0.50–0.71 between people who never moved seat |
+| Mixkit 8722 | Girl crosses in front of the woman | 84% |
+| Pexels 4008311 | One woman passes in front of the other, leaves and returns | 70% (A) and 69% (B) |
+| Mixkit 42262 | Dancers who swap sides and hug | 15% |
+
+The crossing clips split as intended. The cost lands on people who stay close without moving past each other. In all five labelled crossings, the boxes overlapped by 0.98–1.00 of the smaller box. Seated neighbours on the sofa stayed between 0.50 and 0.71.
+
+Next step: try a higher overlap limit, or require the boxes to move relative to each other, on these clips before fixing the rule. A higher limit has a blind spot. If the tracker swaps IDs before the overlap reaches the limit, the segment continues with the wrong person until it does. The labels can't catch this, because frames inside a crossing aren't scored for identity.
+
+The preview page was checked in headless Chromium against a seeded history file: a review item was assigned, a duplicate name was refused next to the form, a Malayalam name was accepted, and the page did not scroll sideways at 390 pixels wide. No camera was attached, so the "people in view" list was not exercised in the browser. The automated tests cover it.
+
 **Optional follow-up branch** `feature/returning-member-recognition`. Take this up separately if the household needs hands-free identification. Test unfamiliar visitors, similar-looking relatives, poor lighting, and children with guardian approval. Require zero false family assignments on the agreed holdout clips and report how often recognition leaves someone unassigned.
 
 ## Stage 4 — Notice a new arrival

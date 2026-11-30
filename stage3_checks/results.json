@@ -1,0 +1,172 @@
+{
+ "clips": {
+  "mixkit_42262": {
+   "segments": 39,
+   "segments_ended_by": {
+    "crowded": 36,
+    "absent": 1,
+    "coverage": 2
+   },
+   "seconds_scored_for_identity": 11.47,
+   "segments_holding_two_people": {},
+   "people": {
+    "black": {
+     "tracked_seconds": 11.43,
+     "segments": 11,
+     "largest_segment_seconds": 1.75
+    },
+    "orange": {
+     "tracked_seconds": 11.47,
+     "segments": 11,
+     "largest_segment_seconds": 1.75
+    }
+   },
+   "replay_matches_pipeline": true
+  },
+  "mixkit_8722": {
+   "segments": 9,
+   "segments_ended_by": {
+    "crowded": 2,
+    "absent": 5,
+    "coverage": 2
+   },
+   "seconds_scored_for_identity": 7.42,
+   "segments_holding_two_people": {},
+   "people": {
+    "girl": {
+     "tracked_seconds": 7.42,
+     "segments": 3,
+     "largest_segment_seconds": 6.21
+    },
+    "woman": {
+     "tracked_seconds": 7.42,
+     "segments": 2,
+     "largest_segment_seconds": 6.21
+    }
+   },
+   "replay_matches_pipeline": true
+  },
+  "mixkit_8727": {
+   "segments": 3,
+   "segments_ended_by": {
+    "crowded": 1,
+    "absent": 0,
+    "coverage": 2
+   },
+   "seconds_scored_for_identity": 21.12,
+   "segments_holding_two_people": {},
+   "people": {
+    "girl": {
+     "tracked_seconds": 21.12,
+     "segments": 1,
+     "largest_segment_seconds": 21.12
+    },
+    "woman": {
+     "tracked_seconds": 21.12,
+     "segments": 2,
+     "largest_segment_seconds": 15.25
+    }
+   },
+   "replay_matches_pipeline": true
+  },
+  "mixkit_5798": {
+   "segments": 4,
+   "segments_ended_by": {
+    "crowded": 2,
+    "absent": 0,
+    "coverage": 2
+   },
+   "seconds_scored_for_identity": 9.34,
+   "segments_holding_two_people": {},
+   "people": {
+    "carer": {
+     "tracked_seconds": 9.34,
+     "segments": 2,
+     "largest_segment_seconds": 4.67
+    },
+    "seated": {
+     "tracked_seconds": 9.34,
+     "segments": 2,
+     "largest_segment_seconds": 4.67
+    }
+   },
+   "replay_matches_pipeline": true
+  },
+  "mixkit_42982": {
+   "segments": 4,
+   "segments_ended_by": {
+    "crowded": 0,
+    "absent": 2,
+    "coverage": 2
+   },
+   "seconds_scored_for_identity": 11.22,
+   "segments_holding_two_people": {},
+   "people": {
+    "man": {
+     "tracked_seconds": 10.51,
+     "segments": 1,
+     "largest_segment_seconds": 10.51
+    },
+    "woman": {
+     "tracked_seconds": 11.22,
+     "segments": 1,
+     "largest_segment_seconds": 11.22
+    }
+   },
+   "replay_matches_pipeline": true
+  },
+  "mixkit_24441": {
+   "segments": 39,
+   "segments_ended_by": {
+    "crowded": 36,
+    "absent": 0,
+    "coverage": 3
+   },
+   "seconds_scored_for_identity": 0.0,
+   "segments_holding_two_people": {},
+   "people": {},
+   "replay_matches_pipeline": true
+  },
+  "pexels_4008311": {
+   "segments": 4,
+   "segments_ended_by": {
+    "crowded": 1,
+    "absent": 1,
+    "coverage": 2
+   },
+   "seconds_scored_for_identity": 21.64,
+   "segments_holding_two_people": {},
+   "people": {
+    "A": {
+     "tracked_seconds": 21.64,
+     "segments": 2,
+     "largest_segment_seconds": 15.04
+    },
+    "B": {
+     "tracked_seconds": 21.6,
+     "segments": 2,
+     "largest_segment_seconds": 15.0
+    }
+   }
+  }
+ },
+ "labeled_clips": {
+  "segments_holding_two_people": 0,
+  "tracked_seconds": 163.63,
+  "largest_segment_seconds": 113.4
+ },
+ "gmdcsa24": {
+  "ADL": {
+   "clips": 81,
+   "tracked_seconds": 721.83,
+   "largest_segment_seconds": 687.23,
+   "segments": 116
+  },
+  "Fall": {
+   "clips": 79,
+   "tracked_seconds": 464.03,
+   "largest_segment_seconds": 391.95,
+   "segments": 177
+  }
+ }
+}
