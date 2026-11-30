@@ -48,13 +48,46 @@ def test_neighbours_that_stay_put_keep_their_segments():
     assert len(segments(observations)) == 3
 
 
-def test_a_track_hidden_behind_a_neighbour_ends_both_at_once():
-    # Track 2 disappears behind track 1. Either ID could come back on the wrong person, so the half-second
-    # allowance for a lone dropout does not apply.
+def test_a_track_hidden_behind_a_neighbour_ends_both_from_when_it_vanished():
+    # Track 2 disappears behind track 1 for longer than a dropout. Either ID could come back on the wrong person,
+    # so the half-second allowance for a lone dropout does not apply.
     # At the first observation both are new beside each other, so their segments start one observation later.
     assert sorted(segments([(0.0, [(1, LEFT), (2, ON_LEFT)]), (0.1, [(1, LEFT), (2, ON_LEFT)]), (0.2, [(1, LEFT)]),
                             (0.4, [(1, LEFT)]), (0.6, [(1, LEFT), (2, ON_LEFT)])], end=0.8)) == [
         (1, 0.1, 0.2, "crowded"), (1, 0.4, 0.6, "crowded"), (2, 0.1, 0.2, "crowded"), (2, 0.6, 0.8, "coverage")]
+
+
+def test_a_dropout_of_a_frame_beside_others_ends_nobody():
+    observations = [(t / 25, [(1, LEFT), (2, ON_LEFT)]) for t in range(10)]
+    observations[5] = (5 / 25, [(1, LEFT)])  # track 2's detection drops out for one frame at 25 fps
+    assert sorted(segments(observations, end=0.4)) == [(1, 0.04, 0.4, "coverage"), (2, 0.04, 0.4, "coverage")]
+
+
+def test_a_longer_hiding_ends_both_back_dated_to_when_it_began():
+    recorder = TrackSegments()
+    for now, boxes in [(0.0, [(1, LEFT), (2, ON_LEFT)]), (0.04, [(1, LEFT), (2, ON_LEFT)]), (0.08, [(1, LEFT)])]:
+        recorder.observe(boxes, now)
+    # Undecided at 0.12 s: track 1 carries on, so the preview still shows it assigned.
+    assert recorder.observe([(1, LEFT)], 0.12) == {1: 1}
+    recorder.observe([(1, LEFT)], 0.2)  # hidden longer than the allowance: both end at 0.08 s
+    recorder.observe([(1, LEFT), (2, ON_LEFT)], 0.24)
+    recorder.close(0.28)
+    assert sorted(row[1:] for row in recorder.segments) == [
+        (1, 0.04, 0.08, "crowded"), (1, 0.2, 0.24, "crowded"), (2, 0.04, 0.08, "crowded"), (2, 0.24, 0.28, "coverage")]
+
+
+def test_no_new_segment_starts_beside_an_undecided_dropout():
+    recorder = TrackSegments()
+    recorder.observe([(1, LEFT), (2, ON_LEFT), (3, RIGHT)], 0.0)
+    recorder.observe([(1, LEFT), (2, ON_LEFT), (3, RIGHT)], 0.04)
+    recorder.observe([(1, LEFT), (2, OVER_LEFT), (3, RIGHT)], 0.08)  # crowded: both end
+    # Track 2 drops out while track 1 is still clear of segments: track 1 waits rather than start one.
+    assert recorder.observe([(1, LEFT), (3, RIGHT)], 0.12) == {3: 1}
+
+
+def test_closing_during_an_undecided_dropout_ends_it_back_dated():
+    assert sorted(segments([(0.0, [(1, LEFT), (2, ON_LEFT)]), (0.04, [(1, LEFT), (2, ON_LEFT)]),
+                            (0.08, [(1, LEFT)])], end=0.12)) == [(1, 0.04, 0.08, "crowded"), (2, 0.04, 0.08, "crowded")]
 
 
 def test_someone_appearing_beside_a_track_ends_its_segment():

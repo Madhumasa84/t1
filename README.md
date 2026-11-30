@@ -62,9 +62,9 @@ Household profiles are under evaluation. Add a profile for each person, with a n
 
 While the camera runs, **People in view** lists each ID with a picker. Choosing a profile assigns that person's time from the start of their current *segment*. A segment ends, and with it the assignment, in any of these cases:
 
-- the ID is out of view for more than half a second, or at all if it vanishes right beside someone;
+- the ID is out of view for more than half a second, or for more than a tenth of a second if it vanishes right beside someone;
 - its box and another person's box overlap by half or more of the area they cover together, because the tracker can then mix them up;
-- someone appears or disappears right beside it, because a person hidden behind another can come back under the wrong ID;
+- someone appears right beside it, or disappears beside it for more than a tenth of a second, because a person hidden behind another can come back under the wrong ID. A shorter dropout is a detection flicker and ends nothing. At the preview's usual 4 to 5 processed frames per second, any missed frame is longer than that;
 - the camera stops, a new browser session starts, or the server restarts.
 
 The person then continues in a new, unassigned segment. An ID shown as too close to someone else can't be assigned until they move apart. People who stay put beside each other, such as a family on a sofa or a carer standing behind a chair, usually keep their segments.

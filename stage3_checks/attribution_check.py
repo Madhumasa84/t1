@@ -78,11 +78,18 @@ def load_frames():
 
 
 def replay(clip):
-    """Segments per frame ({track: segment}) and the closed segments, from the saved boxes."""
-    recorder, per_frame = TrackSegments(), []
+    """Each frame's {track: segment} and the closed segments, from the saved boxes. A frame belongs to a segment when
+    its time lies inside the segment's final span, since a segment can be ended back-dated after the frame."""
+    recorder = TrackSegments()
     for frame in clip["frames"]:
-        per_frame.append(recorder.observe([(row[4], row[:4]) for row in frame["people"]], frame["t"]))
+        recorder.observe([(row[4], row[:4]) for row in frame["people"]], frame["t"])
     recorder.close(clip["frames"][-1]["t"] + 1 / clip["fps"])
+    spans = defaultdict(list)
+    for segment, track, start, end, _ in recorder.segments:
+        spans[track].append((start, end, segment))
+    per_frame = [{row[4]: segment for row in frame["people"] if row[4] is not None
+                  for start, end, segment in spans[row[4]] if start <= frame["t"] < end}
+                 for frame in clip["frames"]]
     return per_frame, recorder.report()
 
 

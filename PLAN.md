@@ -383,12 +383,34 @@ Coverage on the sofa splits into two groups:
 
 Every split came from the girl's detection dropping out. She disappeared for one frame at 6.56, 7.52 and 8.48 s, and from 4.24 to 5.88 s. Each time, the rule read a person vanishing beside her two neighbours and ended all three segments.
 
-That is the condition that caught the dancers' swap, but there the person was hidden for 0.34 s, not one frame. Letting a single-frame dropout pass would recover most of the sofa. It would be another adjustment tuned on these same clips, so it is not made yet.
+That is the condition that caught the dancers' swap, but there the person was hidden for 0.34 s, not one frame.
+
+**Dropout allowance (30 November 2026).** A track that vanishes beside others now ends their segments only if it stays gone for more than 0.1 s. Whether it comes back is known only later, so the decision waits:
+- While it is undecided, the neighbours carry on their segments but cannot start new ones.
+- If it is back within 0.1 s, nothing ends.
+- If not, its segment and theirs end back-dated to when it vanished, so the wait credits no time to anyone.
+
+With no allowance the code reproduces the earlier results exactly. Allowances from 0.05 to 0.3 s were scored on the saved boxes. All of them kept zero segments holding two people, and all still caught the dancers' swap. Coverage barely moved above 0.05 s, so 0.1 s was chosen, well below the 0.34 s of the swap.
+
+After rerunning the six clips, replaying the rule again reproduced the pipeline's segments. Still no segment held two people across 96.2 labelled seconds.
+
+| Clip | No allowance | 0.1 s allowance |
+|---|---|---|
+| Sofa, all seven people | 74% | 81.5% |
+| Sofa, the girl and the two behind her | 41% | 57% |
+| Mixkit 42262, dancers | 33% | 49% |
+| GMDCSA24 everyday / falls | 94.7% / 84.0% | 94.7% / 83.9% |
+| Other clips | unchanged | unchanged |
+
+The front row stops at 57% because the girl was also gone for 1.6 s and came back under a new ID, which correctly starts fresh segments.
+
+The allowance only helps at full frame rate. The live preview processes 4 to 5 frames per second, so one missed frame there already lasts longer than 0.1 s, and live behaviour is unchanged. Extending it to live would need about 0.2 to 0.3 s, close to the swap's 0.34 s. Decide that on footage from the installed camera at its real processing rate.
 
 Still open:
 - The swap evidence is one swap in five crossings.
 - Two people inside one box are still undetected.
-- The sofa's front row and the side-by-side woman fall short of the proposed 90 percent.
+- The sofa's front row (57%) and the side-by-side woman (72%) fall short of the proposed 90 percent.
+- The live preview's processing rate, and whether the dropout allowance should cover it.
 
 The preview page was checked in headless Chromium against a seeded history file: a review item was assigned, a duplicate name was refused next to the form, a Malayalam name was accepted, and the page did not scroll sideways at 390 pixels wide. No camera was attached, so the "people in view" list was not exercised in the browser. The automated tests cover it.
 
