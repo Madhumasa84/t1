@@ -1,0 +1,133 @@
+{
+  "_note": "Who is where, written at 2026-11-30T09:20Z UTC from timestamped contact sheets (0.5 s steps, 0.2 s around each crossing) before any detector, tracker or pose model ran on the Mixkit clips. The Pexels labels restate the identity rule fixed for the Stage 2 two-person check before that run. Seconds from clip start. Between the listed order intervals, who is where is unclear and frames are not scored for identity.",
+  "identity_rule": "In a frame inside an order interval, take every person box the pipeline kept, tracked or not. If their number equals the number of people listed, sort them by box centre x (order_by x) or by box top (order_by top, highest first) and give them to the listed people in that order. Otherwise the frame is not scored for identity.",
+  "pass": "No track segment holds boxes given to two different people. Over the order intervals, report how much of each person's tracked time lies in one segment.",
+  "clips": {
+    "mixkit_42262": {
+      "path": "videos/stage3-public/42262/mixkit_42262.mp4",
+      "page": "https://mixkit.co/free-stock-video/the-couple-dancing-happily-at-home-42262/",
+      "source": "https://assets.mixkit.co/videos/42262/42262-720.mp4",
+      "license": "Mixkit Stock Video Free License",
+      "sha256": "f2b0e7312ef736f70f3b5a52ba6283a425edeca52c7535f9c395acfe9ebb4a1f",
+      "frames": 420, "fps": 23.976, "seconds": 17.52, "size": "1280x720",
+      "scene": "Two people dance in a living room, swap sides twice and hug. The camera pans slightly.",
+      "people": {
+        "black": "curly hair, black top, light trousers",
+        "orange": "hair tied up, orange shirt"
+      },
+      "order_by": "x",
+      "order": [
+        [0.0, 3.0, ["black", "orange"]],
+        [4.2, 6.0, ["orange", "black"]],
+        [9.2, 15.8, ["black", "orange"]],
+        [16.8, 17.52, ["orange", "black"]]
+      ],
+      "notes": "Swap at 3.0-4.2 s, with black hidden behind orange around 3.6 s. Hug and spin from 6.0 to 9.2 s: black in front at 6.2-6.6 s, then side by side with arms around each other until black spins away at 9.0 s. Orange is partly cut by the right edge around 10.0 and 12.5-13.0 s. Second swap at 15.8-16.8 s, orange passing in front at 16.2-16.6 s."
+    },
+    "mixkit_8722": {
+      "path": "videos/stage3-public/8722/mixkit_8722.mp4",
+      "page": "https://mixkit.co/free-stock-video/mother-and-daughter-cleaning-their-house-8722/",
+      "source": "https://assets.mixkit.co/videos/8722/8722-720.mp4",
+      "license": "Mixkit Stock Video Free License",
+      "sha256": "3d695cf45a0eb82c4356a6de6a5d460adb9934aede3d8cd53775ac96a8120f35",
+      "frames": 298, "fps": 24, "seconds": 12.42, "size": "1280x720",
+      "scene": "A woman with a mop and a girl with a broom clean a living room, seen from a low camera that pans left. The girl walks in front of the woman to her left side.",
+      "people": {
+        "woman": "pink gloves, white T-shirt, jeans, red mop",
+        "girl": "patterned top, denim shorts, green broom"
+      },
+      "order_by": "x",
+      "order": [
+        [0.0, 7.7, ["woman", "girl"]],
+        [11.2, 12.42, ["girl", "woman"]]
+      ],
+      "notes": "From 7.8 s the girl stands against the woman's side, overlapping her, and from 10.6 to 11.0 s walks in front of her to the left."
+    },
+    "mixkit_8727": {
+      "path": "videos/stage3-public/8727/mixkit_8727.mp4",
+      "page": "https://mixkit.co/free-stock-video/mom-and-daughter-with-vacuum-cleaners-cleaning-a-room-8727/",
+      "source": "https://assets.mixkit.co/videos/8727/8727-720.mp4",
+      "license": "Mixkit Stock Video Free License",
+      "sha256": "25e00552a02887c7b0d43607cf2da895f03e4e61a37ed0045311f00130434a33",
+      "frames": 508, "fps": 24, "seconds": 21.17, "size": "1280x720",
+      "scene": "Fixed low camera. A girl cleans an armchair on the left while a woman vacuums on the right. They stay on their own sides; the woman moves closer to the girl at about 12-14 s.",
+      "people": {
+        "girl": "white top, denim shorts, hair tied up",
+        "woman": "white T-shirt, jeans, pink gloves, red vacuum"
+      },
+      "order_by": "x",
+      "order": [
+        [0.0, 21.17, ["girl", "woman"]]
+      ],
+      "notes": "No crossing. Both are in view for the whole clip."
+    },
+    "mixkit_5798": {
+      "path": "videos/stage3-public/5798/mixkit_5798.mp4",
+      "page": "https://mixkit.co/free-stock-video/nurse-stands-with-elderly-patient-sitting-on-sofa-5798/",
+      "source": "https://assets.mixkit.co/videos/5798/5798-720.mp4",
+      "license": "Mixkit Stock Video Free License",
+      "sha256": "28d1ebf26b41c564b8f2389528f13e26fbef5db4552de539d2ca65999bd538d1",
+      "frames": 224, "fps": 23.976, "seconds": 9.34, "size": "1280x720",
+      "scene": "A carer in blue scrubs stands behind a sofa with her hands on the shoulders of an older woman seated on it with crutches. Both stay still for the whole clip; the camera drifts slightly.",
+      "people": {
+        "carer": "blue scrubs, standing behind the sofa, head higher",
+        "seated": "grey top, glasses, crutches, seated on the sofa"
+      },
+      "order_by": "top",
+      "order": [
+        [0.0, 9.34, ["carer", "seated"]]
+      ],
+      "notes": "The carer's body is directly behind the seated woman for the whole clip, so their boxes overlap throughout."
+    },
+    "mixkit_42982": {
+      "path": "videos/stage3-public/42982/mixkit_42982.mp4",
+      "page": "https://mixkit.co/free-stock-video/couple-having-dinner-together-at-home-42982/",
+      "source": "https://assets.mixkit.co/videos/42982/42982-720.mp4",
+      "license": "Mixkit Stock Video Free License",
+      "sha256": "0a3aaa0cb5c963e8b35985e43c0626dd0a1db637d763920fb901eab0f460f0d3",
+      "frames": 297, "fps": 23.976, "seconds": 12.39, "size": "1280x720",
+      "scene": "Dim dining room, fixed camera. A woman sits at the table on the right for the whole clip. A man enters from the left edge with two plates, serves them and sits down on the left at about 8 s.",
+      "people": {
+        "man": "grey T-shirt, enters from the left",
+        "woman": "dark green jumper, long dark hair, seated on the right"
+      },
+      "order_by": "x",
+      "order": [
+        [0.0, 0.7, ["woman"]],
+        [1.6, 12.39, ["man", "woman"]]
+      ],
+      "notes": "His arm with the plates appears at the left edge at 0.8 s, and his body is in view from 1.6 s."
+    },
+    "mixkit_24441": {
+      "path": "videos/stage3-public/24441/mixkit_24441.mp4",
+      "page": "https://mixkit.co/free-stock-video/friends-and-family-playing-video-games-at-home-24441/",
+      "source": "https://assets.mixkit.co/videos/24441/24441-720.mp4",
+      "license": "Mixkit Stock Video Free License",
+      "sha256": "a77f0f0819252a245c915e32791c4ffd0a96c40b483ca9a16921739c5f0b02d9",
+      "frames": 381, "fps": 25, "seconds": 15.24, "size": "1280x720",
+      "scene": "Five adults and a boy sit side by side on a sofa at night playing a video game, with a small girl on the floor in front of them. Nobody moves seat; they cheer with raised arms from 13 s while the camera zooms out.",
+      "people": {},
+      "order_by": "x",
+      "order": [],
+      "notes": "Not labeled for identity: the girl on the floor sits in front of the people behind her. Scored only for how often a track's segment ends while nobody moves seat."
+    },
+    "pexels_4008311": {
+      "path": "videos/stage2-two-person/pexels_4008311.mp4",
+      "page": "https://www.pexels.com/video/4008311/",
+      "license": "Pexels License",
+      "sha256": "6f01c09a09b9de264a5aec1bf4f6e809f5404ce86182bcf9634d9c06b2316596",
+      "frames": 621, "fps": 25, "seconds": 24.84, "size": "2732x1440",
+      "scene": "Two women sit on a sofa. B gets up at 6.7 s, walks between A and the camera, leaves the right edge at 7.5 s, re-enters at 9.8 s and stands in the kitchen at the back.",
+      "people": {
+        "A": "yellow T-shirt, left half of the sofa, seated throughout",
+        "B": "white hoodie, right half of the sofa, then the kitchen"
+      },
+      "order_by": "x",
+      "order": [
+        [0.0, 6.6, ["A", "B"]],
+        [9.8, 24.84, ["A", "B"]]
+      ],
+      "notes": "Stage 2 rule, fixed before that run: a box centred left of 45 percent of the width is A, otherwise B. A one-second contact sheet of 10-23 s shows B right of A throughout after she returns, so ordering by x gives the same people. The saved Stage 2 frames are reused."
+    }
+  }
+}

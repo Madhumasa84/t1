@@ -283,6 +283,40 @@ Let an adult create named profiles for parents, grandparents, and children, assi
 
 **Ready to merge when** two people crossing paths, someone leaving and returning, and a restart all preserve correct attribution or leave it open for review. Correct an assignment and verify the affected person’s activity history. Include the two-person sitting check carried over from Stage 2, filmed by the installed camera with both people's knees in view. One person's sitting time must keep counting while the other sits down or stands up, and no sitting time may go to the wrong person.
 
+**Plan (30 November 2026).** An adult adds profiles on the preview page, each with a name and a role: parent, grandparent or child. There is no PIN. As before, the page is reachable only from this laptop.
+
+Assignments attach to a *track segment*: one track ID's continuous, uncrowded time within one tracker run. A segment ends when any of these happens:
+- the track is missing for more than 0.5 seconds;
+- its box and another person box, tracked or not, overlap by half or more of the smaller box, because the tracker can swap IDs between overlapping boxes;
+- coverage ends, through a camera gap, a disconnect, a new browser session or a server restart.
+
+If the track continues afterwards, it starts a new, unassigned segment. An assignment names one segment, so it never carries over to another track ID, past a crossing or across a restart.
+
+The preview lists each tracked person by ID with a profile picker. Unassigned segments also go to a "needs review" list showing their times and sitting seconds, and an adult can assign them later. No footage is kept, so that later choice relies on memory. Correcting an assignment means changing or clearing it.
+
+A person's sitting time is where the Stage 2 sitting intervals overlap segments assigned to that person. Crowded moments and unassigned segments count toward nobody. The Stage 2 interval recorder stays as it is. The saved-video pipeline runs the same segment rule and reports `track_segments`.
+
+**Clips.** Development uses public footage and frames saved in Stage 2:
+- Pexels 4008311. One woman walks in front of the other, who is seated, from 6.8 to 7.5 seconds. She leaves at 7.5 seconds and comes back as a new track at 9.8 seconds.
+- The 160 GMDCSA24 clips, one person each, to count segments split for no reason.
+- Public clips still to be chosen of:
+  - two people crossing paths;
+  - one person leaving as another enters the same way;
+  - two seated people with their knees in view, one of whom gets up and walks past the other.
+
+For each clip, we write down where each person is at regular moments before any model runs.
+
+The final check uses household clips from the installed camera, kept back until the rules are fixed. They show the same three scenes, plus a server restart and a correction made live.
+
+**Proposed pass.**
+- No segment holds more than one person on any reserved clip, so whatever an adult assigns, no time can go to the wrong profile.
+- During a visit with no crossing and no exit, one assignment covers at least 90 percent of the person's tracked time. On the saved GMDCSA24 frames of everyday activity, a 0.5-second gap allowance with the overlap rule covers 92 percent; allowing no gap covers 84 percent.
+- After a restart, earlier assignments and totals are unchanged, and new tracks start unassigned.
+- A correction moves exactly that segment's sitting time to the other person's history, or to nobody.
+- In the carried-over two-person check, both timers start and stop within one second.
+
+A known risk: two people inside one box, as in `v10.mp4`, form one track and one segment. Boxes alone cannot split them, so the one-person-per-segment check measures how often this happens.
+
 **Optional follow-up branch** `feature/returning-member-recognition`. Take this up separately if the household needs hands-free identification. Test unfamiliar visitors, similar-looking relatives, poor lighting, and children with guardian approval. Require zero false family assignments on the agreed holdout clips and report how often recognition leaves someone unassigned.
 
 ## Stage 4 — Notice a new arrival
