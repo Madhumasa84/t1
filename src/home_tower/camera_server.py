@@ -1,7 +1,8 @@
 """Serve a local browser webcam preview using the Home Tower pipeline."""
 
 import argparse
-from datetime import datetime, timezone
+import json
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
@@ -13,16 +14,28 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import presence
+    from . import household, presence
     from . import compare_video as video
 else:
+    import household
     import presence
     import compare_video as video
 
 
 MAX_BYTES = 512 * 1024
+MAX_JSON_BYTES = 4096
+HISTORY_HOURS = 24
 MAX_EDGE = 640
 PAGE = Path(__file__).with_name("camera.html").read_bytes()
+
+
+def utc_text(moment):
+    return moment.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def record_id(value):
+    """A positive SQLite row ID from JSON, where true and 1.0 are not IDs."""
+    return type(value) is int and 0 < value < 2 ** 63
 
 
 class CameraPreview:
@@ -30,6 +43,7 @@ class CameraPreview:
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self.room = presence.RoomPresence(grace)
         self.history = history
+        self.household = household.Household(history)
         self.history.record(presence.UNAVAILABLE)
         self.session = None
         self.last_frame = 0
@@ -44,23 +58,30 @@ class CameraPreview:
         self.intervals = video.PostureIntervals()
         self.tracker_run = uuid4().hex
         self.saved_intervals = 0
+        self.segments = household.TrackSegments()
+        self.segment_rows = {}  # open segment number -> track_segments row
+        self.saved_segments = 0
+        self.in_view = []
         self.utc_offset = time() - now
 
     def utc(self, seconds):
-        stamp = datetime.fromtimestamp(self.utc_offset + seconds, timezone.utc)
-        return stamp.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        return utc_text(datetime.fromtimestamp(self.utc_offset + seconds, timezone.utc))
 
-    def save_intervals(self):
+    def save(self):
         ended = self.intervals.intervals[self.saved_intervals:]
-        if not ended:
-            return
-        self.history.record_intervals(self.tracker_run, [
-            (track, posture, self.utc(start), self.utc(end), end - start) for track, posture, start, end in ended])
-        self.saved_intervals += len(ended)
+        if ended:
+            self.history.record_intervals(self.tracker_run, [
+                (track, posture, self.utc(start), self.utc(end), end - start) for track, posture, start, end in ended])
+            self.saved_intervals += len(ended)
+        for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
+            self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
+        self.saved_segments = len(self.segments.segments)
 
     def end_coverage(self):
         self.intervals.close()
-        self.save_intervals()
+        self.segments.close()
+        self.save()
+        self.in_view = []
         self.history.record(presence.UNAVAILABLE)
         self.room.disconnect()
 
@@ -86,6 +107,10 @@ class CameraPreview:
         _, pose, pose_classes = self.pose
         detection = video.predict_frame(detector, frame, object_classes, self.tracker.args.track_low_thresh)
         people, track_ids = video.track_people(frame, detection, self.tracker)
+        segments = self.segments.observe(video.person_boxes(people, track_ids), now)
+        for track, segment in segments.items():
+            if segment not in self.segment_rows:
+                self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
         self.display_ids = video.preview_ids(track_ids, self.display_ids)
         person_id = next(index for index, name in detection.names.items() if name == "person")
         furniture = detection[(detection.boxes.cls != person_id) & (detection.boxes.conf >= video.DETECTION_CONFIDENCE)]
@@ -98,7 +123,12 @@ class CameraPreview:
             annotated, *_ = video.gated_pose_view(
                 annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now
             )
-        self.save_intervals()
+        self.save()
+        # A crowded track holds no segment, so it can't be assigned until it is clear of other people.
+        rows = {track: self.segment_rows[segment] for track, segment in segments.items()}
+        profiles = self.household.assignments(rows.values())
+        self.in_view = [{"id": self.display_ids[track], "segment": rows.get(track), "profile": profiles.get(rows.get(track))}
+                        for track in sorted(set(track_ids.values()), key=self.display_ids.get)]
         previous = self.room.state
         state = self.room.observe(len(people), now)
         if previous != state:
@@ -122,10 +152,10 @@ class CameraHandler(BaseHTTPRequestHandler):
         port = self.server.server_port
         return self.headers.get("Host") in {f"localhost:{port}", f"127.0.0.1:{port}"}
 
-    def send_bytes(self, content, content_type, room_state=None):
-        self.send_response(200)
-        if room_state is not None:
-            self.send_header("X-Room-Presence", room_state)
+    def send_bytes(self, content, content_type, headers=(), status=200):
+        self.send_response(status)
+        for name, value in headers:
+            self.send_header(name, value)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(content)))
         self.send_header("Cache-Control", "no-store")
@@ -135,21 +165,68 @@ class CameraHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    def send_json(self, value, status=200):
+        self.send_bytes(json.dumps(value).encode(), "application/json", status=status)
+
     def do_GET(self):
         if not self.allowed_host():
             self.send_error(403)
         elif self.path == "/":
             self.send_bytes(PAGE, "text/html; charset=utf-8")
+        elif self.path == "/household":
+            since = utc_text(datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS))
+            records = self.server.preview.household
+            self.send_json({"roles": household.ROLES, "hours": HISTORY_HOURS, "profiles": records.profiles(),
+                            "segments": records.segments(since)})
         else:
             self.send_error(404)
 
     def do_POST(self):
         if not self.allowed_host() or self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
             self.send_error(403)
-            return
-        if self.path != "/frame":
+        elif self.path == "/frame":
+            self.post_frame()
+        elif self.path in ("/profiles", "/assign"):
+            self.post_household()
+        else:
             self.send_error(404)
+
+    def post_household(self):
+        if self.headers.get_content_type() != "application/json":
+            self.send_error(415)
             return
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            self.send_error(400, "Invalid length")
+            return
+        if not 0 < length <= MAX_JSON_BYTES:
+            self.send_error(413)
+            return
+        try:
+            body = json.loads(self.rfile.read(length))
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            self.send_json({"error": "Send a JSON object"}, 400)
+            return
+        records = self.server.preview.household
+        try:
+            if self.path == "/profiles":
+                self.send_json({"id": records.create_profile(body.get("name"), body.get("role"))}, 201)
+                return
+            segment, profile = body.get("segment"), body.get("profile")
+            if not record_id(segment) or not (profile is None or record_id(profile)):
+                raise ValueError("segment must be an ID, and profile an ID or null")
+            records.assign(segment, profile)
+        except ValueError as error:
+            self.send_json({"error": str(error)}, 400)
+        except LookupError as error:
+            self.send_json({"error": str(error)}, 404)
+        else:
+            self.send_json({"segment": segment, "profile": profile})
+
+    def post_frame(self):
         if self.headers.get_content_type() != "image/jpeg":
             self.send_error(415)
             return
@@ -179,7 +256,9 @@ class CameraHandler(BaseHTTPRequestHandler):
         if not ok:
             self.send_error(500, "Could not encode preview")
             return
-        self.send_bytes(jpeg.tobytes(), "image/jpeg", self.server.preview.room.state)
+        preview = self.server.preview
+        self.send_bytes(jpeg.tobytes(), "image/jpeg", [
+            ("X-Room-Presence", preview.room.state), ("X-People", json.dumps(preview.in_view, separators=(",", ":")))])
 
     def log_request(self, code="-", size="-"):
         if self.path != "/frame" or str(code) != "200":

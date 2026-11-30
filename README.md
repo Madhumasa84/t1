@@ -1,6 +1,6 @@
 # Home Tower
 
-Home Tower uses a fixed camera to report whether anyone is visible in a room. It runs on the CPU, shows an annotated webcam preview in the browser, and records changes in room presence in SQLite. Saved videos can also be replayed through the same detector. Sitting-time measurement is under evaluation.
+Home Tower uses a fixed camera to report whether anyone is visible in a room. It runs on the CPU, shows an annotated webcam preview in the browser, and records changes in room presence in SQLite. Saved videos can also be replayed through the same detector. Sitting-time measurement and household profiles are under evaluation.
 
 ## Set up
 
@@ -56,11 +56,28 @@ python -c "import sqlite3; [print(*row) for row in sqlite3.connect('room-presenc
   'GROUP BY tracker_run, track_id, posture ORDER BY 5')]"
 ```
 
+## Assign people
+
+Household profiles are under evaluation. Add a profile for each person, with a name and a role (parent, grandparent or child), at the bottom of the preview page. Anyone using this laptop can add profiles and assign people, because the page is reachable only from here.
+
+While the camera runs, **People in view** lists each ID with a picker. Choosing a profile assigns that person's time from the start of their current *segment*. A segment ends, and with it the assignment, in any of these cases:
+
+- the ID is out of view for more than half a second;
+- its box overlaps another person's box by half or more, because the tracker can swap IDs between overlapping people;
+- the camera stops, a new browser session starts, or the server restarts.
+
+The person then continues in a new, unassigned segment. An ID shown as too close to someone else can't be assigned until they move apart.
+
+**Sitting time in the last 24 hours** shows each profile's total and the segments behind it. Changing a segment's picker corrects it, and choosing Unassigned removes it from everyone's total. **Needs review** lists sitting time nobody was assigned to. No footage is kept, so assign it only if you know who it was. Time that falls outside an assigned segment, including moments when people overlap, counts toward nobody.
+
+Segments are saved in the `track_segments` table of `room-presence.sqlite3`, and profiles in `profiles`. A person's sitting time is where their assigned segments overlap the `posture_intervals` of the same `tracker_run` and `track_id`. Saved-video reports list the same segments under `track_segments`, in seconds from the recording.
+
 ## Verify
 
 ```bash
 python -m pytest -q
 python stage2_checks/score.py --check
+python stage3_checks/attribution_check.py --check
 ```
 
 ## Repository layout
@@ -69,4 +86,5 @@ python stage2_checks/score.py --check
 - `tests/` contains the automated regression tests.
 - `tools/` contains the photo detection and COCO evaluation scripts.
 - `stage2_checks/` contains the labeled evaluation data and scoring scripts. [Evaluation guide](stage2_checks/README.md)
+- `stage3_checks/` contains the attribution check: labels for the development clips, saved frames and `attribution_check.py`.
 - `PLAN.md` tracks accepted stages and open work. [Project plan](PLAN.md)
