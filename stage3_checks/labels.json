@@ -19,10 +19,11 @@
       "order": [
         [0.0, 3.0, ["black", "orange"]],
         [4.2, 6.0, ["orange", "black"]],
+        [6.8, 9.0, ["black", "orange"]],
         [9.2, 15.8, ["black", "orange"]],
         [16.8, 17.52, ["orange", "black"]]
       ],
-      "notes": "Swap at 3.0-4.2 s, with black hidden behind orange around 3.6 s. Hug and spin from 6.0 to 9.2 s: black in front at 6.2-6.6 s, then side by side with arms around each other until black spins away at 9.0 s. Orange is partly cut by the right edge around 10.0 and 12.5-13.0 s. Second swap at 15.8-16.8 s, orange passing in front at 16.2-16.6 s."
+      "notes": "Swap at 3.0-4.2 s, with black hidden behind orange around 3.6 s. Hug and spin from 6.0 to 9.2 s: black in front at 6.2-6.6 s, then side by side with arms around each other until black spins away at 9.0 s. Orange is partly cut by the right edge around 10.0 and 12.5-13.0 s. Second swap at 15.8-16.8 s, orange passing in front at 16.2-16.6 s. The 6.8-9.0 s interval was added at 2026-11-30T10:40Z UTC, after the first run, from the same 0.2 s contact sheet: once the hug settles, black stands on the left with orange's arm around her. It lets the check score the time inside the hug, where the first run showed the tracker swapping the two IDs."
     },
     "mixkit_8722": {
       "path": "videos/stage3-public/8722/mixkit_8722.mp4",
@@ -39,9 +40,10 @@
       "order_by": "x",
       "order": [
         [0.0, 7.7, ["woman", "girl"]],
+        [8.8, 10.4, ["woman", "girl"]],
         [11.2, 12.42, ["girl", "woman"]]
       ],
-      "notes": "From 7.8 s the girl stands against the woman's side, overlapping her, and from 10.6 to 11.0 s walks in front of her to the left."
+      "notes": "From 7.8 s the girl stands against the woman's side, overlapping her, and from 10.6 to 11.0 s walks in front of her to the left. The 8.8-10.4 s interval was added at 2026-11-30T10:40Z UTC, after the first run, from the same 0.2 s contact sheet: the girl stands pressed against the woman's right side before passing in front."
     },
     "mixkit_8727": {
       "path": "videos/stage3-public/8727/mixkit_8727.mp4",

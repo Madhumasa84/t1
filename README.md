@@ -62,11 +62,12 @@ Household profiles are under evaluation. Add a profile for each person, with a n
 
 While the camera runs, **People in view** lists each ID with a picker. Choosing a profile assigns that person's time from the start of their current *segment*. A segment ends, and with it the assignment, in any of these cases:
 
-- the ID is out of view for more than half a second;
-- its box overlaps another person's box by half or more, because the tracker can swap IDs between overlapping people;
+- the ID is out of view for more than half a second, or at all if it vanishes right beside someone;
+- its box and another person's box overlap by half or more of the area they cover together, because the tracker can then mix them up;
+- someone appears or disappears right beside it, because a person hidden behind another can come back under the wrong ID;
 - the camera stops, a new browser session starts, or the server restarts.
 
-The person then continues in a new, unassigned segment. An ID shown as too close to someone else can't be assigned until they move apart.
+The person then continues in a new, unassigned segment. An ID shown as too close to someone else can't be assigned until they move apart. People who stay put beside each other, such as a family on a sofa or a carer standing behind a chair, usually keep their segments.
 
 **Sitting time in the last 24 hours** shows each profile's total and the segments behind it. Changing a segment's picker corrects it, and choosing Unassigned removes it from everyone's total. **Needs review** lists sitting time nobody was assigned to. No footage is kept, so assign it only if you know who it was. Time that falls outside an assigned segment, including moments when people overlap, counts toward nobody.
 

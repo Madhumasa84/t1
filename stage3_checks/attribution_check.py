@@ -33,6 +33,7 @@ FRAMES = HERE / "frames.json.gz"
 RESULTS = HERE / "results.json"
 REUSED = {"pexels_4008311": ROOT / "stage2_checks/two_person_frames.json.gz"}
 GMDCSA24 = ROOT / "stage2_checks/gmdcsa24_frames.json.gz"
+MIN_TRACK_SECONDS = 5
 
 
 def run(labels):
@@ -121,7 +122,7 @@ def score_clip(clip, label):
                 holders[segment][person] = holders[segment].get(person, 0) + seconds
                 in_segment[person][segment] += seconds
     mixed = {segment: people for segment, people in holders.items() if len(people) > 1}
-    return {
+    result = {
         "segments": len(segments),
         "segments_ended_by": {reason: sum(s["ended_by"] == reason for s in segments)
                               for reason in ("crowded", "absent", "coverage")},
@@ -132,7 +133,21 @@ def score_clip(clip, label):
                             "segments": len(in_segment[person]),
                             "largest_segment_seconds": round(max(in_segment[person].values(), default=0), 2)}
                    for person in sorted(tracked)},
-    }, segments
+    }
+    if not label:
+        # Unlabelled (the sofa): nobody moves seat, so each long-lived track is one person. Coverage per track.
+        by_track, largest = defaultdict(float), defaultdict(lambda: defaultdict(float))
+        for frame, current, seconds in zip(clip["frames"], per_frame, durations(clip)):
+            for row in frame["people"]:
+                if row[4] is not None:
+                    by_track[row[4]] += seconds
+                    if row[4] in current:
+                        largest[row[4]][current[row[4]]] += seconds
+        long_lived = [track for track in by_track if by_track[track] >= MIN_TRACK_SECONDS]
+        result["tracks_over_5_seconds"] = {
+            "tracks": len(long_lived), "tracked_seconds": round(sum(by_track[t] for t in long_lived), 2),
+            "largest_segment_seconds": round(sum(max(largest[t].values(), default=0) for t in long_lived), 2)}
+    return result, segments
 
 
 def score_single_person(clip):

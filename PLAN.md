@@ -287,7 +287,7 @@ Let an adult create named profiles for parents, grandparents, and children, assi
 
 Assignments attach to a *track segment*: one track ID's continuous, uncrowded time within one tracker run. A segment ends when any of these happens:
 - the track is missing for more than 0.5 seconds;
-- its box and another person box, tracked or not, overlap by half or more of the smaller box, because the tracker can swap IDs between overlapping boxes;
+- its box and another person box, tracked or not, overlap by half or more of the smaller box, because the tracker can swap IDs between overlapping boxes (revised below);
 - coverage ends, through a camera gap, a disconnect, a new browser session or a server restart.
 
 If the track continues afterwards, it starts a new, unassigned segment. An assignment names one segment, so it never carries over to another track ID, past a crossing or across a restart.
@@ -337,7 +337,49 @@ How much of each person's tracked time one assignment covers:
 
 The crossing clips split as intended. The cost lands on people who stay close without moving past each other. In all five labelled crossings, the boxes overlapped by 0.98–1.00 of the smaller box. Seated neighbours on the sofa stayed between 0.50 and 0.71.
 
-Next step: try a higher overlap limit, or require the boxes to move relative to each other, on these clips before fixing the rule. A higher limit has a blind spot. If the tracker swaps IDs before the overlap reaches the limit, the segment continues with the wrong person until it does. The labels can't catch this, because frames inside a crossing aren't scored for identity.
+**Crowding rule revised (30 November 2026).** Because the saved boxes let other rules be scored without models, alternatives were tried on the same clips.
+
+Tracing the hug in Mixkit 42262 showed a real ID swap:
+- At 6.42 s the orange shirt's track vanished behind the black top.
+- At 6.76 s it came back on the black top.
+- The rule above had ended both segments at 6.30 s, so nothing was misassigned.
+
+To score the time inside the hug and inside the cleaning clip's crossing, two order intervals were added to `labels.json` after the first run, from the same contact sheets: 6.8–9.0 s in Mixkit 42262 and 8.8–10.4 s in Mixkit 8722.
+
+| Rule | Segments holding two people | Hug swap carried into a segment | Carer clip | Sofa | GMDCSA24 everyday |
+|---|---|---|---|---|---|
+| Overlap of 0.5 of the smaller box (first rule) | 0 | No | 50% | 22% | 95.2% |
+| 0.8 of the smaller box | 0 | Yes, 2 segments | 100% | 83% | 95.4% |
+| 0.9 of the smaller box | 2 | Not checked | 100% | 83% | 96.5% |
+| 0.5, only while a box moved more than 0.2 of its height in 0.5 s | 0 | Not checked | 100% | 70% | 95.2% |
+| Adopted: half of the union, or someone appears or vanishes beside it | 0 | No | 100% | 81% | 94.7% |
+
+A higher limit alone is unsafe. At 0.8, two segments stayed open through the swap, and at 0.9 the labels caught two segments holding both dancers. Gating on movement fails because people seated together move their arms.
+
+The adopted rule follows from how the tracker works and how the swap happened. ByteTrack matches boxes by intersection over union, so two boxes count as crowded once they overlap by half of their union. Measuring against the smaller box had treated a carer behind a chair, or a child in front of an adult, like a crossing. The swap went through an occlusion, so a segment also ends when, beside it (a quarter of the smaller box or more):
+- an untracked box sits;
+- a track appears that was absent from the previous observation;
+- a track from the previous observation vanishes, in which case the vanished track ends at once rather than getting the half-second allowance.
+
+Results with the adopted rule, after rerunning the six clips through the pipeline. Replaying the rule again reproduced the pipeline's segments in every clip. No segment held two people across 85.7 labelled seconds.
+
+| Clip | One assignment covers |
+|---|---|
+| GMDCSA24, 81 everyday clips | 94.7% (683.9 of 721.8 s) |
+| GMDCSA24, 79 fall clips | 84.0% |
+| Mixkit 42982, man arrives beside a seated woman | 100% for both |
+| Mixkit 5798, carer behind a seated woman | 100% for both |
+| Mixkit 24441, sofa group | 80.6% (seven tracks over 5 s; no identity labels, so the share is per track) |
+| Mixkit 8727, girl and woman side by side | Girl 100%, woman 72% (unchanged: an untracked box over her at 15.25 s) |
+| Mixkit 8722, girl crosses in front of the woman | Girl 69%, woman 87% |
+| Pexels 4008311 | 70% and 69% |
+| Mixkit 42262, dancers | 33% each |
+
+Still open:
+- The swap evidence is one swap in five crossings.
+- The sofa clip has no identity labels, so its purity is unscored.
+- Two people inside one box are still undetected.
+- The sofa and the side-by-side woman fall short of the proposed 90 percent.
 
 The preview page was checked in headless Chromium against a seeded history file: a review item was assigned, a duplicate name was refused next to the form, a Malayalam name was accepted, and the page did not scroll sideways at 390 pixels wide. No camera was attached, so the "people in view" list was not exercised in the browser. The automated tests cover it.
 

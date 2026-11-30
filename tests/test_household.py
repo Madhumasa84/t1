@@ -1,11 +1,13 @@
 import pytest
 
-from home_tower.household import Household, TrackSegments, overlap, profile_name
+from home_tower.household import Household, TrackSegments, iou, overlap, profile_name
 from home_tower.presence import PresenceHistory
 
 LEFT, RIGHT = [0, 0, 100, 200], [300, 0, 400, 200]
-NEAR_LEFT = [70, 0, 170, 200]  # overlaps LEFT by 30 percent of either box
-ON_LEFT = [40, 0, 140, 200]  # overlaps LEFT by 60 percent
+NEAR_LEFT = [70, 0, 170, 200]  # overlaps LEFT by 30 percent of either box, 18 percent of their union
+ON_LEFT = [40, 0, 140, 200]  # 60 percent of either box, 43 percent of their union
+OVER_LEFT = [20, 0, 120, 200]  # 80 percent of either box, 67 percent of their union
+INSIDE_LEFT = [20, 100, 80, 190]  # wholly inside LEFT, 27 percent of their union: a child in front of an adult
 
 
 def segments(observations, end=None):
@@ -16,10 +18,10 @@ def segments(observations, end=None):
     return [(track, start, stop, ended_by) for _, track, start, stop, ended_by in recorder.segments]
 
 
-def test_overlap_is_a_share_of_the_smaller_box():
-    assert overlap(LEFT, RIGHT) == 0
-    assert overlap(LEFT, [0, 0, 50, 100]) == 1
-    assert overlap(LEFT, ON_LEFT) == pytest.approx(.6)
+def test_overlap_measures():
+    assert overlap(LEFT, RIGHT) == iou(LEFT, RIGHT) == 0
+    assert overlap(LEFT, INSIDE_LEFT) == 1 and iou(LEFT, INSIDE_LEFT) == pytest.approx(.27)
+    assert overlap(LEFT, OVER_LEFT) == pytest.approx(.8) and iou(LEFT, OVER_LEFT) == pytest.approx(2 / 3)
 
 
 def test_people_apart_keep_one_segment_each_until_coverage_ends():
@@ -30,14 +32,35 @@ def test_people_apart_keep_one_segment_each_until_coverage_ends():
 def test_crossing_ends_both_segments_and_the_tracks_restart_unassigned():
     recorder = TrackSegments()
     first = recorder.observe([(1, LEFT), (2, RIGHT)], 0.0)
-    assert recorder.observe([(1, LEFT), (2, ON_LEFT)], 0.5) == {}  # crowded: nobody holds a segment
-    recorder.observe([(1, ON_LEFT), (2, LEFT)], 0.6)
+    assert recorder.observe([(1, LEFT), (2, OVER_LEFT)], 0.5) == {}  # crowded: nobody holds a segment
+    recorder.observe([(1, OVER_LEFT), (2, LEFT)], 0.6)
     # The tracker may have swapped the IDs while the boxes overlapped. Both continue in new segments.
     after = recorder.observe([(1, RIGHT), (2, LEFT)], 1.0)
     assert set(after.values()).isdisjoint(first.values())
     recorder.close()
     assert sorted(row[1:] for row in recorder.segments) == [
         (1, 0.0, 0.5, "crowded"), (1, 1.0, 1.0, "coverage"), (2, 0.0, 0.5, "crowded"), (2, 1.0, 1.0, "coverage")]
+
+
+def test_neighbours_that_stay_put_keep_their_segments():
+    # Side by side, and a small box wholly inside a large one: the tracker does not confuse them.
+    observations = [(t / 10, [(1, LEFT), (2, NEAR_LEFT), (3, INSIDE_LEFT)]) for t in range(10)]
+    assert len(segments(observations)) == 3
+
+
+def test_a_track_hidden_behind_a_neighbour_ends_both_at_once():
+    # Track 2 disappears behind track 1. Either ID could come back on the wrong person, so the half-second
+    # allowance for a lone dropout does not apply.
+    # At the first observation both are new beside each other, so their segments start one observation later.
+    assert sorted(segments([(0.0, [(1, LEFT), (2, ON_LEFT)]), (0.1, [(1, LEFT), (2, ON_LEFT)]), (0.2, [(1, LEFT)]),
+                            (0.4, [(1, LEFT)]), (0.6, [(1, LEFT), (2, ON_LEFT)])], end=0.8)) == [
+        (1, 0.1, 0.2, "crowded"), (1, 0.4, 0.6, "crowded"), (2, 0.1, 0.2, "crowded"), (2, 0.6, 0.8, "coverage")]
+
+
+def test_someone_appearing_beside_a_track_ends_its_segment():
+    assert sorted(segments([(0.0, [(1, LEFT)]), (0.2, [(1, LEFT), (7, NEAR_LEFT)]),
+                            (0.4, [(1, LEFT), (7, NEAR_LEFT)])], end=0.6)) == [
+        (1, 0.0, 0.2, "crowded"), (1, 0.4, 0.6, "coverage"), (7, 0.2, 0.6, "coverage")]
 
 
 def test_side_by_side_boxes_below_the_overlap_limit_stay_in_one_segment():

@@ -4,7 +4,8 @@ import sqlite3
 import unicodedata
 
 SEGMENT_GAP_SECONDS = .5
-CROWDED_OVERLAP = .5
+CROWDED_IOU = .5
+NEIGHBOUR_OVERLAP = .25
 ROLES = ("parent", "grandparent", "child")
 MAX_NAME_LENGTH = 40
 
@@ -18,29 +19,55 @@ def overlap(a, b):
     return width * height / min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
 
 
+def iou(a, b):
+    """The intersection of two xyxy boxes over their union: the measure the tracker matches boxes by."""
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return 0.0
+    intersection = width * height
+    return intersection / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - intersection)
+
+
 class TrackSegments:
     """Split each track into segments that hold one person, so that an assignment never outlives that certainty.
 
-    Times are on PostureIntervals' clock: video timestamps for recordings, elapsed time for live input. A segment
-    ends at the first observation without its track once the track has been missing for more than
-    SEGMENT_GAP_SECONDS; at the first observation where its box and another person box, tracked or not, overlap by
-    CROWDED_OVERLAP or more of the smaller box, because the tracker can swap IDs between overlapping boxes; or when
-    coverage ends. A crowded track belongs to no segment. Once it is uncrowded again it starts a new one. Segment
-    numbers are unique for the life of the recorder; use a new recorder per tracker.
+    Times are on PostureIntervals' clock: video timestamps for recordings, elapsed time for live input. The tracker
+    can swap two people's IDs when their boxes look alike to it, or when one is hidden behind the other and
+    reappears. So a track is crowded, and its segment ends at that observation, when:
+    - its box and another person box overlap by CROWDED_IOU or more of their union;
+    - a box beside it (overlapping by NEIGHBOUR_OVERLAP or more of the smaller box) is untracked, or belongs to a
+      track that was not there in the previous observation;
+    - a track that was beside it in the previous observation has vanished. The vanished track ends then too.
+    A box nested inside a much larger one, such as a carer standing behind a chair, is not crowded by itself.
+    Otherwise a segment ends at the first observation without its track once the track has been missing for more
+    than SEGMENT_GAP_SECONDS, or when coverage ends. A crowded track belongs to no segment; once it is clear it
+    starts a new one. Segment numbers are unique for the life of the recorder; use a new recorder per tracker.
     """
 
     def __init__(self):
         self.segments = []  # (segment, track, start, end, ended_by), in the order they ended
         self.open = {}  # track -> [segment, start, missing since or None]
+        self.previous = {}  # track -> box in the previous observation
         self.started = 0
         self.last = None
 
     def observe(self, boxes, now):
         """Record every person box at time now as (track ID or None, xyxy). Returns {track: segment}."""
         present = {track for track, _ in boxes if track is not None}
-        crowded = {track for index, (track, box) in enumerate(boxes) if track is not None and any(
-            overlap(box, other) >= CROWDED_OVERLAP for other_index, (_, other) in enumerate(boxes)
-            if other_index != index)}
+        crowded = set()
+        for track, box in self.previous.items():
+            if track not in present:
+                beside = {other for other, other_box in self.previous.items()
+                          if other != track and overlap(box, other_box) >= NEIGHBOUR_OVERLAP}
+                if beside:
+                    crowded |= beside | {track}
+        for index, (track, box) in enumerate(boxes):
+            if track is not None and any(
+                    iou(box, other_box) >= CROWDED_IOU
+                    or (overlap(box, other_box) >= NEIGHBOUR_OVERLAP and other not in self.previous)
+                    for other_index, (other, other_box) in enumerate(boxes) if other_index != index):
+                crowded.add(track)
         for track, entry in list(self.open.items()):
             missing_since = entry[2]
             if missing_since is not None and now - missing_since > SEGMENT_GAP_SECONDS:
@@ -57,6 +84,7 @@ class TrackSegments:
                 self.started += 1
                 self.open[track] = [self.started, now, None]
             current[track] = self.open[track][0]
+        self.previous = {track: box for track, box in boxes if track is not None}
         self.last = now
         return current
 
@@ -67,6 +95,7 @@ class TrackSegments:
                 self._end(track, missing_since, "absent")
             else:
                 self._end(track, self.last if end is None else end, "coverage")
+        self.previous = {}
 
     def _end(self, track, end, ended_by):
         segment, start, _ = self.open.pop(track)
