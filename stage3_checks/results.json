@@ -122,13 +122,44 @@
     "absent": 0,
     "coverage": 6
    },
-   "seconds_scored_for_identity": 0.0,
+   "seconds_scored_for_identity": 10.48,
    "segments_holding_two_people": {},
-   "people": {},
-   "tracks_over_5_seconds": {
-    "tracks": 7,
-    "tracked_seconds": 99.92,
-    "largest_segment_seconds": 80.56
+   "people": {
+    "back": {
+     "tracked_seconds": 10.48,
+     "segments": 1,
+     "largest_segment_seconds": 10.44
+    },
+    "beard": {
+     "tracked_seconds": 10.48,
+     "segments": 1,
+     "largest_segment_seconds": 10.44
+    },
+    "boy": {
+     "tracked_seconds": 10.48,
+     "segments": 5,
+     "largest_segment_seconds": 4.24
+    },
+    "denim": {
+     "tracked_seconds": 10.48,
+     "segments": 1,
+     "largest_segment_seconds": 10.44
+    },
+    "girl": {
+     "tracked_seconds": 10.4,
+     "segments": 5,
+     "largest_segment_seconds": 4.28
+    },
+    "polo": {
+     "tracked_seconds": 10.48,
+     "segments": 5,
+     "largest_segment_seconds": 4.24
+    },
+    "red": {
+     "tracked_seconds": 10.48,
+     "segments": 1,
+     "largest_segment_seconds": 10.48
+    }
    },
    "replay_matches_pipeline": true
   },
@@ -157,8 +188,8 @@
  },
  "labeled_clips": {
   "segments_holding_two_people": 0,
-  "tracked_seconds": 170.63,
-  "largest_segment_seconds": 129.54
+  "tracked_seconds": 243.91,
+  "largest_segment_seconds": 184.1
  },
  "gmdcsa24": {
   "ADL": {

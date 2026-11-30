@@ -369,17 +369,26 @@ Results with the adopted rule, after rerunning the six clips through the pipelin
 | GMDCSA24, 79 fall clips | 84.0% |
 | Mixkit 42982, man arrives beside a seated woman | 100% for both |
 | Mixkit 5798, carer behind a seated woman | 100% for both |
-| Mixkit 24441, sofa group | 80.6% (seven tracks over 5 s; no identity labels, so the share is per track) |
+| Mixkit 24441, sofa group | 80.6% per track (seven tracks over 5 s). Per person after labelling, below |
 | Mixkit 8727, girl and woman side by side | Girl 100%, woman 72% (unchanged: an untracked box over her at 15.25 s) |
 | Mixkit 8722, girl crosses in front of the woman | Girl 69%, woman 87% |
 | Pexels 4008311 | 70% and 69% |
 | Mixkit 42262, dancers | 33% each |
 
+**Sofa labelled (30 November 2026).** The sofa clip was labelled after it had run, from full frames and 0.2-second sheets, without looking at the pipeline's boxes. Seven people keep one left-to-right order from 0 to 12.8 s; after that the camera pans while they cheer, and the clip is not labelled. Seven boxes were present for 10.48 of those seconds. No segment held two people, which brings the check to 96.2 labelled seconds across the seven clips.
+
+Coverage on the sofa splits into two groups:
+- The four men away from the girl kept one segment each, covering 100%.
+- The girl and the two people behind her, the polo shirt and the boy, were split five times each, so one assignment covers about 40%.
+
+Every split came from the girl's detection dropping out. She disappeared for one frame at 6.56, 7.52 and 8.48 s, and from 4.24 to 5.88 s. Each time, the rule read a person vanishing beside her two neighbours and ended all three segments.
+
+That is the condition that caught the dancers' swap, but there the person was hidden for 0.34 s, not one frame. Letting a single-frame dropout pass would recover most of the sofa. It would be another adjustment tuned on these same clips, so it is not made yet.
+
 Still open:
 - The swap evidence is one swap in five crossings.
-- The sofa clip has no identity labels, so its purity is unscored.
 - Two people inside one box are still undetected.
-- The sofa and the side-by-side woman fall short of the proposed 90 percent.
+- The sofa's front row and the side-by-side woman fall short of the proposed 90 percent.
 
 The preview page was checked in headless Chromium against a seeded history file: a review item was assigned, a duplicate name was refused next to the form, a Malayalam name was accepted, and the page did not scroll sideways at 390 pixels wide. No camera was attached, so the "people in view" list was not exercised in the browser. The automated tests cover it.
 
