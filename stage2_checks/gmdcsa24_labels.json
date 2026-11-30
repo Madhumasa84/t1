@@ -1,0 +1,6837 @@
+{
+ "_note": "Written at 2026-11-29T09:46Z UTC, before any detector, pose or posture model ran on these clips. Both annotations are public and were made by others: OmniFall's segments are copied as published, and GMDCSA24's own free-text periods are parsed as written. Seconds from clip start.",
+ "checks_before_any_model": [
+  "160 videos; OmniFall labels 160 of them; every OmniFall path has a video: True; videos without own labels: none.",
+  "The pipeline times saved-video frames by their container timestamps (CAP_PROP_POS_MSEC). Clips whose largest gap between frames exceeds 3.0 s, which would close the intervals: none.",
+  "Own periods that could not be used: Subject_2/ADL/06: 'Sitting[9.7 to 3]' is not a valid period, so it is left out",
+  "The first frame's container timestamp is 0 to 0.033 s (Subject 1 and Subject_2/Fall/13 start after 0); OpenCV reports 0.0 s for the first frame, so pipeline times and annotation times both count from the first frame.",
+  "The midpoint frame of every span where both annotations agree was looked at. Of 79 seated spans, 77 show the person seated on a bed, a chair or the floor, some leaning forward to reach the floor; the two exceptions are marked other_is_not_seated. All 13 lying spans show one person lying uncovered, on a bed in 12 and on the floor mat in Subject_3/ADL/08; nobody is under covers in this dataset."
+ ],
+ "dataset": {
+  "name": "GMDCSA24: A Dataset for Human Fall Detection in Videos",
+  "citation": "E. Alam, A. Sufian, P. Dutta, M. Leo, I. A. Hameed, \"GMDCSA24: A Dataset for Human Fall Detection in Videos\", Data in Brief, 2024; dataset DOI 10.5281/zenodo.12921216",
+  "source": "https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos at commit 5abac7693229900cf80f722e878fbb119211fc1c",
+  "license": "MIT",
+  "setting": "Four subjects at home, one fixed camera per recording; activities of daily living (ADL) and falls, day and night."
+ },
+ "annotations": {
+  "omnifall": {
+   "source": "https://huggingface.co/datasets/simplexsigil2/omnifall/blob/main/labels/GMDCSA24.csv",
+   "sha256": "d4682729276a08be783a2c189c1617f6202f92c87c0b1b74ad88a2e1f634337a",
+   "license": "CC BY-NC-SA 4.0 (OmniFall: A Unified Staged-to-Wild Benchmark for Human Fall Detection, arXiv:2505.19889)"
+  },
+  "own": {
+   "source": "Subject */ADL.csv and Subject */Fall.csv in the dataset, Classes column",
+   "sha256": {
+    "Subject 1/ADL.csv": "9899703edb31776c5b837449f1a9c0efd9f1d84369f0b1443b63253abc38e3a2",
+    "Subject 1/Fall.csv": "28e55e3fd60f791f02c821e91c2a64362a1dabdbd46a916279655eab83a49754",
+    "Subject 2/ADL.csv": "c83c19c116e14d82f644040dc07bb14474486c501cb760275a7397837798ea04",
+    "Subject 2/Fall.csv": "b6829461084e99183014ac72447ebd6879038e1093a23054f396de4426fbde60",
+    "Subject 3/ADL.csv": "e98afe16fb80677a06b7dd19769611cfed13e59eb0f85a7668ae22baf15bc3c2",
+    "Subject 3/Fall.csv": "02a9a5f5c5f0b178510f6e512cf200b8f8a626ecea5c61a1e713046d73046470",
+    "Subject 4/ADL.csv": "9b9a4aef43725126d8f8d9cf04a393ba98dfea9f30554e6391cc0584ea661c2d",
+    "Subject 4/Fall.csv": "d8cbc7f404dcf0cf674f18fa4c963a382aa64e7c93f2053194915bd0bdb5b4e5"
+   },
+   "license": "MIT"
+  }
+ },
+ "clips": {
+  "Subject_1/ADL/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/01.mp4",
+   "sha256": "781f8a2ec152ba27c2d405b15af5f4a28f453c6e839b61ed3f4f5e2aa9a19aa4",
+   "frames": 245,
+   "fps": 29.612,
+   "size": "1280x720",
+   "seconds": 8.272,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.112,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.5
+    ],
+    [
+     "lie_down",
+     0.5,
+     2.8
+    ],
+    [
+     "lying",
+     2.8,
+     8.26
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.0
+    ],
+    [
+     "Sleeping",
+     2.0,
+     8.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 1]; Sleeping[2 to 8]",
+   "description": "Sitting on the bed to sleeping right side on the bed. Face towards camera",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/02.mp4",
+   "sha256": "8fe5e2a87c3d72b6f178788909d11a0cebe3f9db17c27ea3b44aa24841038791",
+   "frames": 198,
+   "fps": 29.598,
+   "size": "1280x720",
+   "seconds": 6.688,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.4
+    ],
+    [
+     "lie_down",
+     0.4,
+     2.58
+    ],
+    [
+     "lying",
+     2.58,
+     6.68
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     0.5
+    ],
+    [
+     "Sleeping",
+     1.5,
+     6.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 0.5]; Sleeping[1.5 to 6]",
+   "description": "Sitting on the bed to sleeping left side on the bed. Face towards the camera",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/03.mp4",
+   "sha256": "ad6360ea3513d0f5222e34810f119b0e471012164ddc94ca234f30cf92715ae6",
+   "frames": 199,
+   "fps": 29.748,
+   "size": "1280x720",
+   "seconds": 6.688,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.4
+    ],
+    [
+     "lie_down",
+     0.4,
+     1.9
+    ],
+    [
+     "lying",
+     1.9,
+     6.7
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     0.5
+    ],
+    [
+     "Sleeping",
+     1.0,
+     6.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 0.5]; Sleeping[1 to 6]",
+   "description": "Sitting on the bed to sleeping left side on the bed. Face towards the ceiling",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/04.mp4",
+   "sha256": "c336f1f81cfa647a77ae351ef02fa4e1716639d60d599c7ddec98aac2e3b969a",
+   "frames": 170,
+   "fps": 29.263,
+   "size": "1280x720",
+   "seconds": 5.824,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "lying",
+     0.0,
+     1.14
+    ],
+    [
+     "stand_up",
+     1.14,
+     3.58
+    ],
+    [
+     "sitting",
+     3.58,
+     5.84
+    ]
+   ],
+   "own": [
+    [
+     "Sleeping",
+     0.0,
+     1.5
+    ],
+    [
+     "Sitting",
+     2.5,
+     5.0
+    ]
+   ],
+   "own_text": "Sitting[2.5 to 5]; Sleeping[0 to 1.5]",
+   "description": "From sleeping left side on the bed (Face towards the ceiling) to sitting on the bed",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/05.mp4",
+   "sha256": "2b963e9a1be9d1b1c9ae9807f07d8c65b6760f24b0006c7d5538c0e5574e242a",
+   "frames": 314,
+   "fps": 29.775,
+   "size": "1280x720",
+   "seconds": 10.544,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "walk",
+     1.0,
+     2.08
+    ],
+    [
+     "sit_down",
+     2.08,
+     3.78
+    ],
+    [
+     "other",
+     3.78,
+     10.54
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     1.0,
+     3.0
+    ],
+    [
+     "Sitting",
+     3.0,
+     10.0
+    ],
+    [
+     "Reading",
+     6.0,
+     10.0
+    ]
+   ],
+   "own_text": "Reading[6 to 10]; Sitting[3 to 10]; Walking[1 to 3]",
+   "description": "Coming to the bed and reading book in the sitting position. Front view of the subject. One leg folded",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/06.mp4",
+   "sha256": "71fb19f5127a0b073e5e1856a092721b04fbc1d651d1f92f1c2c040d7e30581c",
+   "frames": 364,
+   "fps": 29.774,
+   "size": "1280x720",
+   "seconds": 12.224,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.7
+    ],
+    [
+     "lie_down",
+     0.7,
+     3.1
+    ],
+    [
+     "other",
+     3.1,
+     12.22
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.0
+    ],
+    [
+     "Reading",
+     3.0,
+     12.0
+    ]
+   ],
+   "own_text": "Reading[3 to 12]; Sitting[0 to 2]",
+   "description": "Sitting on the bed (front view) to reading the book while supporting towards the wall. Side view",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/07.mp4",
+   "sha256": "6c0ffeb02a74d64e36c6b572e85864f987cecd89a616126ff15ea26b7e41d2fb",
+   "frames": 224,
+   "fps": 29.719,
+   "size": "1280x720",
+   "seconds": 7.536,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     7.52
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     5.5
+    ],
+    [
+     "Sitting",
+     0.0,
+     7.0
+    ]
+   ],
+   "own_text": "Reading[0 to 5.5]; Sitting[0 to 7]",
+   "description": "Reading book while sitting on the chair; Front view;Leg straight",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/08.mp4",
+   "sha256": "b8b4f8846e66c82c7bd5867fe24c6811fb2b31e0dc5a295ac2954b523e903bec",
+   "frames": 187,
+   "fps": 29.732,
+   "size": "1280x720",
+   "seconds": 6.288,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     6.28
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     6.0
+    ]
+   ],
+   "own_text": "Walking[0 to 6]",
+   "description": "Walking in the room",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/09.mp4",
+   "sha256": "7f1800614831c51d57b50bf7688f602b6be51ebef657fac4844a75720386cea6",
+   "frames": 147,
+   "fps": 29.438,
+   "size": "1280x720",
+   "seconds": 4.992,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.112,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     4.98
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     4.0
+    ],
+    [
+     "Walking",
+     0.0,
+     4.0
+    ]
+   ],
+   "own_text": "Reading[0 to 4]; Walking[0 to 4]",
+   "description": "Reading book while walking in the room",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/10.mp4",
+   "sha256": "16ac74ad3be67e66bb1ee23a86c55a9dcef3f51264a7b546a0dd8f5d2f985e4a",
+   "frames": 115,
+   "fps": 29.328,
+   "size": "1280x720",
+   "seconds": 3.919,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     3.92
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     2.5
+    ],
+    [
+     "Walking",
+     0.0,
+     3.0
+    ]
+   ],
+   "own_text": "Reading[0 to 2.5]; Walking[0 to 3]",
+   "description": "Reading book while walking in the room",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/11.mp4",
+   "sha256": "cb12602e5cd5d3e2ed9b6f9026926bb6609cb06428e07dce916e5527a9b2e5e9",
+   "frames": 277,
+   "fps": 29.742,
+   "size": "1280x720",
+   "seconds": 9.312,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.94
+    ],
+    [
+     "sit_down",
+     1.94,
+     3.9
+    ],
+    [
+     "other",
+     3.9,
+     9.32
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.0
+    ],
+    [
+     "Sitting",
+     3.0,
+     9.0
+    ],
+    [
+     "Reading",
+     5.0,
+     9.0
+    ]
+   ],
+   "own_text": "Reading[5 to 9]; Sitting[3 to 9]; Walking[0 to 2]",
+   "description": "Walking to sitting on the chair and then reading book",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/12.mp4",
+   "sha256": "ba4b775bbccd031d588f065dba1812a3befd46f6eccbf1a9f6a130a3c50a6a94",
+   "frames": 218,
+   "fps": 29.743,
+   "size": "1280x720",
+   "seconds": 7.328,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     2.58
+    ],
+    [
+     "stand_up",
+     2.58,
+     4.0
+    ],
+    [
+     "other",
+     4.0,
+     5.28
+    ],
+    [
+     "walk",
+     5.28,
+     7.32
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     2.5
+    ],
+    [
+     "Sitting",
+     0.0,
+     3.3
+    ],
+    [
+     "Standing",
+     3.3,
+     5.0
+    ],
+    [
+     "Walking",
+     5.0,
+     7.0
+    ]
+   ],
+   "own_text": "Reading[0 to 2.5]; Sitting[0 to 3.3]; Standing[3.3 to 5];Walking[5 to 7];",
+   "description": "Reading book while sitting on the chair to stand up and keeping the book on the chair and going out of the room",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/13.mp4",
+   "sha256": "406dd142be0bf973302caabf38f1109d939b5f0154ef88158b3adc5a50859d51",
+   "frames": 187,
+   "fps": 29.656,
+   "size": "1280x720",
+   "seconds": 6.304,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     0.64
+    ],
+    [
+     "walk",
+     0.64,
+     2.52
+    ],
+    [
+     "sit_down",
+     2.52,
+     3.86
+    ],
+    [
+     "sitting",
+     3.86,
+     6.3
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.5
+    ],
+    [
+     "Sitting",
+     3.0,
+     6.0
+    ]
+   ],
+   "own_text": "Sitting[3 to 6]; Walking[0 to 2.5]",
+   "description": "Walking to sitting on the chair (side view)",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/14.mp4",
+   "sha256": "3cc5f533745761a6a87f7b97b075d2c7cc3e21ff31f7317fa9ea2155ccb9f00d",
+   "frames": 173,
+   "fps": 29.534,
+   "size": "1280x720",
+   "seconds": 5.856,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.44
+    ],
+    [
+     "stand_up",
+     0.44,
+     1.62
+    ],
+    [
+     "walk",
+     1.62,
+     4.18
+    ],
+    [
+     "standing",
+     4.18,
+     5.86
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.0
+    ],
+    [
+     "Walking",
+     1.6,
+     4.7
+    ],
+    [
+     "Standing",
+     4.7,
+     5.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 1]; Standing[4.7 to 5]; Walking[1.6 to 4.7]",
+   "description": "Sitting on the chair (side view) to walking",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/15.mp4",
+   "sha256": "2cf0d421cfd8e34280bf02afc67a4f1d1abee3cd87a23f11e69ef393fedc6fdb",
+   "frames": 212,
+   "fps": 29.571,
+   "size": "1280x720",
+   "seconds": 7.184,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.28
+    ],
+    [
+     "other",
+     1.28,
+     3.12
+    ],
+    [
+     "sit_down",
+     3.12,
+     4.74
+    ],
+    [
+     "sitting",
+     4.74,
+     7.16
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.5
+    ],
+    [
+     "Sitting",
+     4.0,
+     7.0
+    ]
+   ],
+   "own_text": "Sitting[4 to 7]; Walking[0 to 1.5]",
+   "description": "Walking to picking a mobile phone from the ground and then sitting on the chair",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/ADL/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/ADL/16.mp4",
+   "sha256": "e4e8574c3f9da325757a17f123807ff2ffe31abca4bbbb146a67e5d5f82dad77",
+   "frames": 104,
+   "fps": 29.534,
+   "size": "1280x720",
+   "seconds": 3.52,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     3.52
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     3.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 3]",
+   "description": "Picking the mobile phone from the ground while sitting on the chair",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/01.mp4",
+   "sha256": "9807eb2335544fc18df2438aa4b5a9df6cd01b3d92bc813339dd4fa29306ee6b",
+   "frames": 203,
+   "fps": 29.568,
+   "size": "1280x720",
+   "seconds": 6.864,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.112,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     2.28
+    ],
+    [
+     "fall",
+     2.28,
+     4.42
+    ],
+    [
+     "fallen",
+     4.42,
+     6.86
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     3.4
+    ],
+    [
+     "Falling (SW)",
+     3.4,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[3.4 to 6]; Sitting[0 to 3.4]",
+   "description": "Falling from sitting on the chair to the ground. Left side Fall. Full body not visible",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/02.mp4",
+   "sha256": "3baad9ad4ebfaa971bf7e2799fe1519524f68146e93c7819776752d7acd0a7fd",
+   "frames": 189,
+   "fps": 29.673,
+   "size": "1280x720",
+   "seconds": 6.368,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.14
+    ],
+    [
+     "fall",
+     1.14,
+     2.78
+    ],
+    [
+     "fallen",
+     2.78,
+     6.38
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.9
+    ],
+    [
+     "Falling (SW)",
+     1.9,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.9 to 6]; Sitting[0 to 1.9]",
+   "description": "Falling from sitting on the chair to the ground. Left side Fall. Full body not visible",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/03.mp4",
+   "sha256": "b17c5217c0050c959c45f7ead8ce80fa1c459d62109f25ea72461ac729d5307c",
+   "frames": 176,
+   "fps": 29.722,
+   "size": "1280x720",
+   "seconds": 5.92,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.8
+    ],
+    [
+     "fall",
+     0.8,
+     3.28
+    ],
+    [
+     "fallen",
+     3.28,
+     5.92
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.5
+    ],
+    [
+     "Falling (SW)",
+     2.5,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.5 to 5]; Sitting[0 to 2.5]",
+   "description": "Falling from sitting on the chair to the ground. Left side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/04.mp4",
+   "sha256": "a5563045241b462989867ea7973cf08cf5a4684ed43d47e104de1f4964794d5d",
+   "frames": 146,
+   "fps": 29.428,
+   "size": "1280x720",
+   "seconds": 4.976,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.72
+    ],
+    [
+     "fall",
+     0.72,
+     3.06
+    ],
+    [
+     "fallen",
+     3.06,
+     4.98
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.2
+    ],
+    [
+     "Falling (SW)",
+     2.3,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.3 to 4]; Sitting[0 to 2.2]",
+   "description": "Falling from sitting on the chair to the ground. Right side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/05.mp4",
+   "sha256": "1aad4e2ee93b5498283fdc4a0478a5913dffc2ac8e2538574cd821ffb1b485f1",
+   "frames": 174,
+   "fps": 29.705,
+   "size": "1280x720",
+   "seconds": 5.856,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.76
+    ],
+    [
+     "fall",
+     1.76,
+     3.6
+    ],
+    [
+     "fallen",
+     3.6,
+     5.84
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.8
+    ],
+    [
+     "Falling (SW)",
+     1.8,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.8 to 5]:; Walking[0 to 1.8]",
+   "description": "Walking to falling. Right side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/06.mp4",
+   "sha256": "00f5e6f80632f9ba8cb054755c0a8d40afc66eca705ed14ad5f2c34a6822424f",
+   "frames": 169,
+   "fps": 29.664,
+   "size": "1280x720",
+   "seconds": 5.696,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     2.24
+    ],
+    [
+     "fall",
+     2.24,
+     4.5
+    ],
+    [
+     "fallen",
+     4.5,
+     5.68
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.1
+    ],
+    [
+     "Falling (SW)",
+     2.2,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.2 to 5]; Walking[0 to 2.1]",
+   "description": "Walking to falling. Right side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/07.mp4",
+   "sha256": "e584c98e13100befb24fa1854987d8adb50324e0f73dd6278661a8887b428b86",
+   "frames": 153,
+   "fps": 29.689,
+   "size": "1280x720",
+   "seconds": 5.152,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.0
+    ],
+    [
+     "fall",
+     1.0,
+     2.74
+    ],
+    [
+     "fallen",
+     2.74,
+     5.14
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.0
+    ],
+    [
+     "Falling (SW)",
+     1.1,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.1 to 5]; Walking[0 to 1]",
+   "description": "Walking to falling. Right side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/08.mp4",
+   "sha256": "db2f0ead5f8daf17df4b9fbad5ed30debeffd37ec451eb72ec004e1e8972fbb9",
+   "frames": 129,
+   "fps": 29.632,
+   "size": "1280x720",
+   "seconds": 4.352,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.76
+    ],
+    [
+     "fall",
+     0.76,
+     2.4
+    ],
+    [
+     "fallen",
+     2.4,
+     4.34
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     0.8
+    ],
+    [
+     "Falling (FW)",
+     0.8,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[0.8 to 4]; Walking[0 to 0.8]",
+   "description": "Walking to falling. Left side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/09.mp4",
+   "sha256": "9bae374ba45c8dc7e30e93445d5d8d130479f16708875b39c5994fe0a984923c",
+   "frames": 131,
+   "fps": 29.231,
+   "size": "1280x720",
+   "seconds": 4.48,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     0.64
+    ],
+    [
+     "fall",
+     0.64,
+     2.16
+    ],
+    [
+     "fallen",
+     2.16,
+     4.48
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.6
+    ],
+    [
+     "Falling (FW)",
+     0.7,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[0.7 to 4]; Standing[0 to 0.6]",
+   "description": "Standing position to falling. Forward Fall. Full body (head) not visible",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/10.mp4",
+   "sha256": "93a5b6e7410bf6638890e3b48c5721955b12db56a31eb225ea0a8ae6f00e5f1b",
+   "frames": 133,
+   "fps": 29.573,
+   "size": "1280x720",
+   "seconds": 4.496,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     0.72
+    ],
+    [
+     "fall",
+     0.72,
+     2.34
+    ],
+    [
+     "fallen",
+     2.34,
+     4.48
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.7
+    ],
+    [
+     "Falling (FW)",
+     0.7,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[0.7 to 4]; Standing[0 to 0.7]",
+   "description": "Standing position to falling. Forward Fall. Full body (right eye) not visible",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/11.mp4",
+   "sha256": "c25e4fc9b669cb588b6145d2cfd94f2d403083293c08bc85fa863111372bfea7",
+   "frames": 181,
+   "fps": 29.685,
+   "size": "1280x720",
+   "seconds": 6.096,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     0.52
+    ],
+    [
+     "fall",
+     0.52,
+     2.7
+    ],
+    [
+     "fallen",
+     2.7,
+     6.08
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.0
+    ],
+    [
+     "Falling (BW)",
+     1.0,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1 to 6]; Standing[0 to 1]",
+   "description": "Standing position to falling",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/12.mp4",
+   "sha256": "2354ba6441e0fc2173e283ed34cb2a75a08a45b01144882f8db5291cfb113851",
+   "frames": 200,
+   "fps": 29.268,
+   "size": "1280x720",
+   "seconds": 6.832,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.096,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     1.66
+    ],
+    [
+     "fall",
+     1.66,
+     3.78
+    ],
+    [
+     "fallen",
+     3.78,
+     6.86
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.8
+    ],
+    [
+     "Falling (BW)",
+     1.9,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.9 to 6]; Standing[0 to 1.8]",
+   "description": "Standing position to falling. Backward Fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/13.mp4",
+   "sha256": "955a1e53161fc84b53604815fed71ea872cc18fba0473e4e184c85bf3fe59a67",
+   "frames": 128,
+   "fps": 29.62,
+   "size": "640x480",
+   "seconds": 4.32,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "fall",
+     0.0,
+     1.92
+    ],
+    [
+     "fallen",
+     1.92,
+     4.32
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.3
+    ],
+    [
+     "Falling (BW)",
+     0.4,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (BW)[0.4 to 4]; Standing[0 to 0.3]",
+   "description": "Standing position to falling. Backward fall. Full body (head) is not visible",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/14.mp4",
+   "sha256": "ae112e7e05ca62ed4383f3a426c0616d29557a2df808a3020d0f0d7cd6185c75",
+   "frames": 169,
+   "fps": 29.663,
+   "size": "640x480",
+   "seconds": 5.712,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     0.02
+    ],
+    [
+     "fall",
+     0.014,
+     2.274
+    ],
+    [
+     "fallen",
+     2.274,
+     5.694
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.2
+    ],
+    [
+     "Falling (BW)",
+     0.3,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW) [0.3 to 5]; Standing [0 to 0.2]",
+   "description": "Standing position to falling. Backward fall. Full body (both ankles) is not visible",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/15.mp4",
+   "sha256": "c428eb70c50a1ba819ee074add3b5389f6494273eec8228c697a807fc48445bb",
+   "frames": 178,
+   "fps": 29.659,
+   "size": "640x480",
+   "seconds": 6.0,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.26
+    ],
+    [
+     "fall",
+     0.26,
+     3.62
+    ],
+    [
+     "fallen",
+     3.62,
+     6.0
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.0
+    ],
+    [
+     "Falling (SW)",
+     1.8,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW) [1.8 to 6] ; Sitting [0 to 2]",
+   "description": "Sitting on the chair (side view) to right side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_1/Fall/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 1/Fall/16.mp4",
+   "sha256": "ba99029162ed00d1eeb4021320e70b116141a37f1f1150d13304a9d3d78d09a0",
+   "frames": 181,
+   "fps": 29.685,
+   "size": "1280x720",
+   "seconds": 6.096,
+   "first_pts": 0.033,
+   "largest_frame_gap": 0.064,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.52
+    ],
+    [
+     "fall",
+     1.52,
+     4.5
+    ],
+    [
+     "fallen",
+     4.5,
+     6.08
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.9
+    ],
+    [
+     "Falling (SW)",
+     2.8,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW) [ 2.8 to 6]; Sitting [0 to 2.9]",
+   "description": "Sitting on the chair (side view) to the left side fall",
+   "recorded": "Day (Light On)"
+  },
+  "Subject_2/ADL/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/01.mp4",
+   "sha256": "700b8e5e81952f83d62ec0016555d2f8a3d38a9d62ebd1e6c907e12b14aa8d20",
+   "frames": 340,
+   "fps": 29.841,
+   "size": "1280x720",
+   "seconds": 11.393,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     5.8
+    ],
+    [
+     "stand_up",
+     5.8,
+     7.9
+    ],
+    [
+     "walk",
+     7.9,
+     11.4
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     7.0
+    ],
+    [
+     "Standing",
+     7.3,
+     8.1
+    ],
+    [
+     "Walking",
+     8.1,
+     11.0
+    ]
+   ],
+   "own_text": "Sitting [0 to 7]; Standing [7.3 to 8.1]; Walking[8.1 to 11]",
+   "description": "Talking on the mobile phone while sitting on the bed and walking",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/02.mp4",
+   "sha256": "3f989365e56fe66b8664b12d2134e50c9f604d49f822a2c70b71fbe09edc2056",
+   "frames": 352,
+   "fps": 29.847,
+   "size": "1280x720",
+   "seconds": 11.792,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     11.84
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     11.0
+    ],
+    [
+     "Drinking",
+     10.5,
+     11.0
+    ]
+   ],
+   "own_text": "Drinking[10.5 to 11]; Sitting [0 to 11];",
+   "description": "Picking up a water bottle from the ground and drinking while sitting on the bed",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/03.mp4",
+   "sha256": "df03bbbb1cb6c2fb7a91c61671e1722f1514a584bd226f7fa38b7f26767cd930",
+   "frames": 356,
+   "fps": 29.822,
+   "size": "1280x720",
+   "seconds": 11.952,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.62
+    ],
+    [
+     "other",
+     0.62,
+     4.58
+    ],
+    [
+     "sit_down",
+     4.58,
+     6.7
+    ],
+    [
+     "lie_down",
+     6.7,
+     10.5
+    ],
+    [
+     "lying",
+     10.5,
+     11.94
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     4.6
+    ],
+    [
+     "Sitting",
+     5.6,
+     7.4
+    ],
+    [
+     "Sleeping",
+     8.0,
+     11.0
+    ]
+   ],
+   "own_text": "Sitting[5.6 to 7.4]; Sleeping[8 to 11]; Walking[0 to 4.6]",
+   "description": "Walking; removing dust from the bed using a pillow; and sleeping on the bed",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/04.mp4",
+   "sha256": "af4e5edb1e1d7240522e92863240b9b84a076afd071bab622c37ff86685be52a",
+   "frames": 234,
+   "fps": 29.841,
+   "size": "1280x720",
+   "seconds": 7.84,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     6.08
+    ],
+    [
+     "standing",
+     6.08,
+     7.86
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     7.0
+    ],
+    [
+     "Standing",
+     0.0,
+     7.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 7]; Standing[0 to 7]",
+   "description": "Yoga: Standing forward bend (Uttanasana)",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/05.mp4",
+   "sha256": "b0dc3773042a1ae0f9c131e25a9463be25e566be58813d06c425294e605f0be8",
+   "frames": 323,
+   "fps": 29.859,
+   "size": "1280x720",
+   "seconds": 10.816,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.98
+    ],
+    [
+     "stand_up",
+     1.98,
+     4.3
+    ],
+    [
+     "walk",
+     4.3,
+     5.66
+    ],
+    [
+     "other",
+     5.66,
+     7.5
+    ],
+    [
+     "walk",
+     7.5,
+     10.38
+    ],
+    [
+     "sit_down",
+     10.38,
+     10.823
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.8
+    ],
+    [
+     "Standing",
+     3.1,
+     4.1
+    ],
+    [
+     "Walking",
+     4.1,
+     10.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 2.8]; Standing[3.1 to 4.1]; Walking[4.1 to 10]",
+   "description": "Throwing a book on the bed; standing up from the ground; walking; and opening the curtain",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/06.mp4",
+   "sha256": "578943abf6c5a86aaf942c8d64946d8f1a87535e49a1574ac63a03e4853862f2",
+   "frames": 321,
+   "fps": 29.851,
+   "size": "1280x720",
+   "seconds": 10.752,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     0.46
+    ],
+    [
+     "walk",
+     0.46,
+     1.36
+    ],
+    [
+     "other",
+     1.36,
+     5.08
+    ],
+    [
+     "standing",
+     5.08,
+     6.08
+    ],
+    [
+     "walk",
+     6.08,
+     8.76
+    ],
+    [
+     "sit_down",
+     8.76,
+     10.74
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.5
+    ],
+    [
+     "Walking",
+     0.5,
+     1.8
+    ],
+    [
+     "Standing",
+     4.2,
+     6.5
+    ],
+    [
+     "Walking",
+     6.0,
+     8.7
+    ]
+   ],
+   "own_text": "Sitting[9.7 to 3]; Standing[0 to 0.5; 4.2 to 6.5]; Walking[0.5 to 1.8; 6 to 8.7]",
+   "description": "Picking up the mobile phone from the ground; placing it on the bed; and sitting on the bed",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/07.mp4",
+   "sha256": "75d01033fa0e56d2ad6ee06a59b583d920b3167c8e7aabee6098ff550019a316",
+   "frames": 388,
+   "fps": 29.861,
+   "size": "1280x720",
+   "seconds": 12.992,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     8.24
+    ],
+    [
+     "standing",
+     8.24,
+     13.0
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     13.0
+    ],
+    [
+     "Standing",
+     0.0,
+     13.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 13]; Standing[0 to 13]",
+   "description": "Exercising (Moving both hands up and down)",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/08.mp4",
+   "sha256": "ef58c25c6d49708af13033c18623abc977215f2866ca8afcd42e6fd2f73679d8",
+   "frames": 408,
+   "fps": 29.856,
+   "size": "1280x720",
+   "seconds": 13.664,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     11.02
+    ],
+    [
+     "standing",
+     11.02,
+     13.66
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     13.0
+    ],
+    [
+     "Standing",
+     4.5,
+     6.2
+    ],
+    [
+     "Standing",
+     10.0,
+     13.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 13]; Standing[4.5 to 6.2; 10 to 13]",
+   "description": "Exercising (Stretching thigh and trying to touch the ground:Pyramid Pose)",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/09.mp4",
+   "sha256": "1df8fb1ff892699b0382b60a55fcf4dbd497892082b8ec7edaf6eb44fab07d6b",
+   "frames": 327,
+   "fps": 29.834,
+   "size": "1280x720",
+   "seconds": 10.96,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     0.98
+    ],
+    [
+     "walk",
+     0.98,
+     3.14
+    ],
+    [
+     "sit_down",
+     3.14,
+     6.76
+    ],
+    [
+     "sitting",
+     6.76,
+     10.96
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     0.5
+    ],
+    [
+     "Standing",
+     0.5,
+     1.3
+    ],
+    [
+     "Walking",
+     0.5,
+     3.1
+    ],
+    [
+     "Sitting",
+     3.7,
+     10.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 0.5; 3.7 to 10]; Standing[0.5 to 1.3]; Walking[0.5 to 3.1]",
+   "description": "Standing up from a sitting position on the bed and then sitting on the ground",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/10.mp4",
+   "sha256": "120c9fa62a1dcf39388c776485635bd556b47ea3bcc71e7fc900b9bdd0b00aca",
+   "frames": 226,
+   "fps": 29.862,
+   "size": "1280x720",
+   "seconds": 7.568,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     0.96
+    ],
+    [
+     "walk",
+     0.96,
+     4.78
+    ],
+    [
+     "other",
+     4.78,
+     6.68
+    ],
+    [
+     "standing",
+     6.68,
+     7.573
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.1,
+     2.1
+    ],
+    [
+     "Walking",
+     2.1,
+     5.0
+    ]
+   ],
+   "own_text": "Standing[0.1 to 2.1]; Walking[2.1 to 5]",
+   "description": "Standing up from the ground and closing the curtain",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/11.mp4",
+   "sha256": "85e226a74c71553cf5f71eede28d1348d37764fcbf2baa0436f157c68652c970",
+   "frames": 298,
+   "fps": 29.844,
+   "size": "1280x720",
+   "seconds": 9.984,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     3.98
+    ],
+    [
+     "walk",
+     3.98,
+     6.18
+    ],
+    [
+     "other",
+     6.18,
+     7.94
+    ],
+    [
+     "standing",
+     7.94,
+     10.0
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     4.7
+    ],
+    [
+     "Walking",
+     5.0,
+     6.5
+    ],
+    [
+     "Walking",
+     8.0,
+     10.0
+    ]
+   ],
+   "own_text": "Standing[0 to 4.7]; Walking[5 to 6.5; 8 to 10]",
+   "description": "Removing the shirt and hanging it on the hanger",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/12.mp4",
+   "sha256": "24559694cceadbcf1bb34f217967c233e412b97e25f9dd9be3f733f4e16067df",
+   "frames": 227,
+   "fps": 29.862,
+   "size": "1280x720",
+   "seconds": 7.6,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "lie_down",
+     0.0,
+     5.52
+    ],
+    [
+     "lying",
+     5.52,
+     7.62
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.1
+    ],
+    [
+     "Sleeping",
+     3.0,
+     7.0
+    ]
+   ],
+   "own_text": "Sleeping[3 to 7]; Standing[0 to 0.1]",
+   "description": "Going to bed and sleeping (belly facing downwards)",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/13.mp4",
+   "sha256": "d231d21a135524718e384bd6a148e4f6f3ad7dbe3e4ced1dbb8f0cdd548e979d",
+   "frames": 145,
+   "fps": 29.907,
+   "size": "1280x720",
+   "seconds": 4.848,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sit_down",
+     0.0,
+     2.6
+    ],
+    [
+     "sitting",
+     2.6,
+     4.84
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.5
+    ],
+    [
+     "Reading",
+     1.0,
+     4.0
+    ],
+    [
+     "Sitting",
+     1.0,
+     4.0
+    ]
+   ],
+   "own_text": "Reading[1 to 4]; Sitting[1 to 4]; Standing[0 to 0.5]",
+   "description": "Sitting on the ground and reading a book",
+   "recorded": "Day"
+  },
+  "Subject_2/ADL/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/14.mp4",
+   "sha256": "5cf456ef4e1efb3aa3e0e7a8aa3e58a5d58a87f4fc73f6b832276839af65e358",
+   "frames": 166,
+   "fps": 15.012,
+   "size": "1280x720",
+   "seconds": 11.088,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     3.28
+    ],
+    [
+     "sit_down",
+     3.28,
+     8.28
+    ],
+    [
+     "sitting",
+     8.28,
+     11.04
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     3.6
+    ],
+    [
+     "Sitting",
+     4.6,
+     11.0
+    ],
+    [
+     "Reading",
+     8.6,
+     11.0
+    ]
+   ],
+   "own_text": "Reading[8.6 to 11]; Sitting[4.6 to 11]; Walking[0 to 3.6]",
+   "description": "Walking and reading something while sitting on the bed",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/15.mp4",
+   "sha256": "0591cd980d8f4c0e82bd9712873ea126ac64614b733a1d1b05d64483b54c25ef",
+   "frames": 179,
+   "fps": 15.015,
+   "size": "1280x720",
+   "seconds": 11.952,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     11.94
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     11.0
+    ],
+    [
+     "Reading",
+     6.5,
+     11.0
+    ]
+   ],
+   "own_text": "Reading[6.5 to 11]; Sitting[0 to 11]",
+   "description": "Reading a newspaper while sitting on the bed and placing a pillow on the lap",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/16.mp4",
+   "sha256": "35a994e3139f1be2ec1dec4d835a404d1b1133d3a02dfb49d20f6d5dfe163305",
+   "frames": 173,
+   "fps": 14.995,
+   "size": "1280x720",
+   "seconds": 11.568,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     7.78
+    ],
+    [
+     "lie_down",
+     7.78,
+     10.24
+    ],
+    [
+     "lying",
+     10.24,
+     11.6
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     5.8
+    ],
+    [
+     "Sleeping",
+     9.0,
+     11.0
+    ]
+   ],
+   "own_text": "Reading[0 to 5.8]; Sleeping[9 to 11]",
+   "description": "Reading a newspaper; throwing the newspaper; and sleeping",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/17": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/17.mp4",
+   "sha256": "55defae6328e428c0ca7b246d09022cadb544660084db1e84a51d0eee7b3b6b3",
+   "frames": 175,
+   "fps": 15.001,
+   "size": "1280x720",
+   "seconds": 11.696,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     4.1
+    ],
+    [
+     "walk",
+     4.1,
+     5.94
+    ],
+    [
+     "other",
+     5.94,
+     11.66
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     3.5,
+     4.0
+    ],
+    [
+     "Walking",
+     4.1,
+     6.8
+    ],
+    [
+     "Standing",
+     6.8,
+     10.0
+    ]
+   ],
+   "own_text": "Standing[3.5 to 4; 6.8 to 10]; Walking[4.1 to 6.8]",
+   "description": "Standing up from bed; walking; and checking the dress on the hanger",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/18": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/18.mp4",
+   "sha256": "809bda6affe5fe6ca759cc32c2239fc363c2c7d463f3dfd5429aef85b504e073",
+   "frames": 175,
+   "fps": 15.002,
+   "size": "1280x720",
+   "seconds": 11.696,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.0
+    ],
+    [
+     "other",
+     1.0,
+     7.82
+    ],
+    [
+     "standing",
+     7.82,
+     11.66
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.0
+    ],
+    [
+     "Standing",
+     2.0,
+     11.0
+    ]
+   ],
+   "own_text": "Standing[2 to 11]; Walking[0 to 2]",
+   "description": "Walking; opening the window; and looking outside",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/19": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/19.mp4",
+   "sha256": "fd7a5a21770ab0c476cda2f1785b831e86c8c6a3eb04cabfad50a3bdb89ca00f",
+   "frames": 170,
+   "fps": 15.005,
+   "size": "1280x720",
+   "seconds": 11.36,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.62
+    ],
+    [
+     "sit_down",
+     0.62,
+     2.74
+    ],
+    [
+     "other",
+     2.74,
+     11.34
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     0.6
+    ],
+    [
+     "Sitting",
+     1.0,
+     11.0
+    ],
+    [
+     "Writing",
+     5.0,
+     11.0
+    ]
+   ],
+   "own_text": "Sitting[1 to 11]; Walking[0 to 0.6]; Writing[5 to 11]",
+   "description": "Sitting on the ground and writing in a notebook",
+   "recorded": "Night",
+   "other_is_not_seated": "At 6.85 s, the middle of OmniFall's other span (2.7-11.3 s), he kneels bent over the notebook on the floor."
+  },
+  "Subject_2/ADL/20": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/20.mp4",
+   "sha256": "03417405897279a3d7203d524fbdadcd3572d82a35a21bb0a213fdf493d6678e",
+   "frames": 175,
+   "fps": 15.002,
+   "size": "1280x720",
+   "seconds": 11.696,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     3.38
+    ],
+    [
+     "sit_down",
+     3.38,
+     6.52
+    ],
+    [
+     "other",
+     6.52,
+     10.22
+    ],
+    [
+     "sitting",
+     10.22,
+     11.66
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     3.2
+    ],
+    [
+     "Sitting",
+     3.7,
+     11.0
+    ],
+    [
+     "Drinking",
+     7.4,
+     9.4
+    ]
+   ],
+   "own_text": "Drinking[7.4 to 9.4]; Sitting[3.7 to 11]; Standing[0 to 3.2]",
+   "description": "Standing up; picking up a water bottle; and drinking water while sitting on the ground",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/21": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/21.mp4",
+   "sha256": "508789b90c215b33d0b103aa13ae6a10e086953de1373caa9c541a09b0e19f82",
+   "frames": 158,
+   "fps": 15.006,
+   "size": "1280x720",
+   "seconds": 10.576,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     0.64
+    ],
+    [
+     "other",
+     0.64,
+     5.34
+    ],
+    [
+     "walk",
+     6.6,
+     10.52
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     6.6
+    ],
+    [
+     "Walking",
+     6.6,
+     10.0
+    ]
+   ],
+   "own_text": "Standing[0 to 6.6]; Walking[6.6 to 10]",
+   "description": "Picking up a pen from the ground and walking",
+   "recorded": "Night"
+  },
+  "Subject_2/ADL/22": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/22.mp4",
+   "sha256": "70441829855ae240af047aaee32614b29c4acea52bf18be9fbcded4800a12326",
+   "frames": 182,
+   "fps": 15.005,
+   "size": "1280x720",
+   "seconds": 12.16,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     12.12
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     1.9,
+     8.3
+    ],
+    [
+     "Sitting",
+     9.5,
+     10.5
+    ]
+   ],
+   "own_text": "Exercising[1.9 to 8.3]; Sitting[9.5 to 10.5]",
+   "description": "Exercising (Push-up) and sitting",
+   "recorded": "Night",
+   "other_is_not_seated": "At 10.0 s, the middle of the span where own Sitting (9.5-10.5 s) meets OmniFall other, he is on all fours after the push-ups."
+  },
+  "Subject_2/ADL/23": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/ADL/23.mp4",
+   "sha256": "dcfb055cfa07f9b45d715fc85dfa24d875f4d8ffdb24f15f51f024a04e7ff8f2",
+   "frames": 109,
+   "fps": 14.972,
+   "size": "640x480",
+   "seconds": 7.281,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     7.28
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     7.0
+    ],
+    [
+     "Eating",
+     4.2,
+     5.2
+    ]
+   ],
+   "own_text": "Eating[4.2 to 5.2]; Sitting[0 to 7]",
+   "description": "Eating biscuits while sitting on the bed with legs folded",
+   "recorded": "Night"
+  },
+  "Subject_2/Fall/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/01.mp4",
+   "sha256": "0448c122dbfdffc423cc6e282cb54f60d801fc1c741de9aafca3f051db7c1abb",
+   "frames": 190,
+   "fps": 29.836,
+   "size": "1280x720",
+   "seconds": 6.352,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.58
+    ],
+    [
+     "fall",
+     0.58,
+     4.04
+    ],
+    [
+     "fallen",
+     4.04,
+     6.36
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.4,
+     1.2
+    ],
+    [
+     "Falling (SW)",
+     1.4,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.4 to 6]; Standing[0.4 to 1.2]",
+   "description": "Right side fall on the ground",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/02.mp4",
+   "sha256": "a8825d89c0955f6817c74438f4900b022988a43aca7b99ccab34c086fc14b429",
+   "frames": 252,
+   "fps": 29.83,
+   "size": "1280x720",
+   "seconds": 8.448,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     2.6
+    ],
+    [
+     "fall",
+     2.6,
+     4.68
+    ],
+    [
+     "fallen",
+     4.68,
+     8.44
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.6
+    ],
+    [
+     "Falling (SW)",
+     2.7,
+     8.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.7 to 8]; Walking[0 to 2.6]",
+   "description": "Right side fall on the ground after walking",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/03.mp4",
+   "sha256": "c73bb07da0e58e21153f19ec13cd8edd403736f529066ddbdff3d90be32f8fd9",
+   "frames": 210,
+   "fps": 29.823,
+   "size": "1280x720",
+   "seconds": 7.04,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "lie_down",
+     0.0,
+     1.76
+    ],
+    [
+     "lying",
+     1.76,
+     7.04
+    ]
+   ],
+   "own": [
+    [
+     "Falling (FW)",
+     0.0,
+     7.0
+    ]
+   ],
+   "own_text": "Falling (FW)[0 to 7]",
+   "description": "Forward fall on the bed",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/04.mp4",
+   "sha256": "f249125e2c270bcdc71b09c34dfa4d398ae027fd00e9304bc6f41d1e5cd2663b",
+   "frames": 305,
+   "fps": 29.874,
+   "size": "1280x720",
+   "seconds": 10.208,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.52
+    ],
+    [
+     "standing",
+     1.52,
+     2.88
+    ],
+    [
+     "fall",
+     2.88,
+     6.4
+    ],
+    [
+     "fallen",
+     6.4,
+     10.22
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     3.1
+    ],
+    [
+     "Falling (BW)",
+     3.3,
+     10.0
+    ]
+   ],
+   "own_text": "Falling (BW)[3.3 to 10]; Standing[0 to 3.1]",
+   "description": "Seeing outside the window then backward fall",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/05.mp4",
+   "sha256": "0642f50a3c83bbc9bb7028d142caee036a6cc0b9a5b42b2b2bf8ebe3098290d3",
+   "frames": 135,
+   "fps": 29.814,
+   "size": "1280x720",
+   "seconds": 4.528,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.78
+    ],
+    [
+     "fall",
+     0.78,
+     3.28
+    ],
+    [
+     "fallen",
+     3.28,
+     4.52
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.7
+    ],
+    [
+     "Falling (SW)",
+     0.8,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (SW)[0.8 to 4]; Standing[0 to 0.7]",
+   "description": "Left side fall (face hidden by hand)",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/06.mp4",
+   "sha256": "96d7b3948ba6ab7cf5cff2ee6623d277e8c7ed24cc4fa37b591cbc00aba264d5",
+   "frames": 194,
+   "fps": 29.864,
+   "size": "1280x720",
+   "seconds": 6.496,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.9
+    ],
+    [
+     "fall",
+     1.9,
+     4.08
+    ],
+    [
+     "fallen",
+     4.08,
+     6.5
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.9
+    ],
+    [
+     "Falling (BW)",
+     2.1,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[2.1 to 6]; Walking[0 to 1.9]",
+   "description": "Walking while seeing the mobile phone then fall backward (left hand not fully in the frame)",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/07.mp4",
+   "sha256": "a41af24b14a91697f78824c40ee7a4d83e8a2d9b91ebdc4808656462afae847d",
+   "frames": 135,
+   "fps": 29.814,
+   "size": "1280x720",
+   "seconds": 4.528,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.78
+    ],
+    [
+     "fall",
+     1.78,
+     3.48
+    ],
+    [
+     "fallen",
+     3.48,
+     4.52
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.7
+    ],
+    [
+     "Falling (FW)",
+     2.0,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[2 to 4]; Standing[0 to 1.7]",
+   "description": "Falling (forward) after trying to pick the bottle from the ground",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/08.mp4",
+   "sha256": "29dc2c60ff92bbe3c3cad75590a4146d094aca6a6ec2d813b18061afe857deb2",
+   "frames": 181,
+   "fps": 29.847,
+   "size": "1280x720",
+   "seconds": 6.064,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     2.62
+    ],
+    [
+     "fall",
+     2.62,
+     3.76
+    ],
+    [
+     "fallen",
+     3.76,
+     6.08
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     2.1
+    ],
+    [
+     "Sitting",
+     0.0,
+     3.0
+    ],
+    [
+     "Falling (BW)",
+     3.2,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[3.2 to 6]; Reading[0 to 2.1]; Sitting[0 to 3]",
+   "description": "Reading a newspaper in the sitting position on the ground then falling backward",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/09.mp4",
+   "sha256": "e31a4a6e9cbb4682bfa61e890aa3f2c7129f3ef29eeb2855165f67f83ccf61cc",
+   "frames": 167,
+   "fps": 29.821,
+   "size": "1280x720",
+   "seconds": 5.6,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.6
+    ],
+    [
+     "fall",
+     1.6,
+     3.78
+    ],
+    [
+     "fallen",
+     3.78,
+     5.6
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.7
+    ],
+    [
+     "Falling (BW)",
+     1.8,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.8 to 5]; Walking[0 to 1.7]",
+   "description": "Falling backward after walking",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/10.mp4",
+   "sha256": "c6821089a5b26053216925ce9c83bb94cb50ed5affd0d31a5ce742aa79318f73",
+   "frames": 167,
+   "fps": 14.994,
+   "size": "1280x720",
+   "seconds": 11.168,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.7
+    ],
+    [
+     "fall",
+     1.7,
+     4.18
+    ],
+    [
+     "fallen",
+     4.18,
+     11.14
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.8
+    ],
+    [
+     "Falling (BW)",
+     2.0,
+     4.0
+    ],
+    [
+     "Falling (SW)",
+     4.0,
+     11.0
+    ]
+   ],
+   "own_text": "Falling (BW)[2 to 4]; Falling (SW)[4 to 11]; Walking[0 to 1.8]",
+   "description": "Right side fall then backward",
+   "recorded": "Night"
+  },
+  "Subject_2/Fall/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/11.mp4",
+   "sha256": "ed166a2dd711c893c14ebd0c6b38213684317783df9b2dc42489bb1c5dc266ca",
+   "frames": 159,
+   "fps": 15.009,
+   "size": "1280x720",
+   "seconds": 10.624,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.84
+    ],
+    [
+     "lie_down",
+     0.84,
+     3.74
+    ],
+    [
+     "other",
+     3.74,
+     5.26
+    ],
+    [
+     "fall",
+     5.26,
+     7.0
+    ],
+    [
+     "fallen",
+     7.0,
+     10.58
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.3
+    ],
+    [
+     "Falling (BW)",
+     5.9,
+     10.0
+    ]
+   ],
+   "own_text": "Falling (BW[5.9 to 10]; Walking[0 to 1.3]",
+   "description": "Falling from bed to ground",
+   "recorded": "Night"
+  },
+  "Subject_2/Fall/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/12.mp4",
+   "sha256": "627ad7248c4d9549addf5b0e1ca3fe75b2ffd62cb460151daf9214c005ae0381",
+   "frames": 184,
+   "fps": 15.011,
+   "size": "640x480",
+   "seconds": 12.288,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     6.36
+    ],
+    [
+     "fall",
+     6.36,
+     9.16
+    ],
+    [
+     "fallen",
+     9.16,
+     12.24
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     3.6
+    ],
+    [
+     "Drinking",
+     3.5,
+     5.3
+    ],
+    [
+     "Standing",
+     3.6,
+     6.9
+    ],
+    [
+     "Falling (BW)",
+     6.9,
+     12.0
+    ]
+   ],
+   "own_text": "Falling (BW)[6.9 to 12]; Drinking[3.5 to 5.3]; Standing[3.6 to 6.9]; Walking[0 to 3.6]",
+   "description": "Drinking water from the water bottle then falling backwards",
+   "recorded": "Night"
+  },
+  "Subject_2/Fall/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/13.mp4",
+   "sha256": "1d98ea500dd2d74e281d4e60f23d882d122dad868d7a8db5113b24c01c99ef7e",
+   "frames": 133,
+   "fps": 14.951,
+   "size": "640x480",
+   "seconds": 8.88,
+   "first_pts": 0.016,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.0
+    ],
+    [
+     "walk",
+     1.0,
+     1.78
+    ],
+    [
+     "fall",
+     1.78,
+     5.2
+    ],
+    [
+     "fallen",
+     5.2,
+     8.9
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     2.5
+    ],
+    [
+     "Falling (BW)",
+     2.5,
+     8.0
+    ]
+   ],
+   "own_text": "Falling (BW)[2.5 to 8]; Standing[0 to 2.5]",
+   "description": "Falling backward (side view)",
+   "recorded": "Night"
+  },
+  "Subject_2/Fall/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/14.mp4",
+   "sha256": "8302abcc99e491cff4e413b6bd41a901d14a67cea47a453cf24f0a3345c9fda2",
+   "frames": 168,
+   "fps": 14.998,
+   "size": "640x480",
+   "seconds": 11.232,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     3.2
+    ],
+    [
+     "fall",
+     3.2,
+     5.44
+    ],
+    [
+     "fallen",
+     5.44,
+     11.22
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     3.2
+    ],
+    [
+     "Falling (BW)",
+     3.4,
+     11.0
+    ]
+   ],
+   "own_text": "Falling (BW)[3.4 to 11]; Standing[0 to 3.2]",
+   "description": "Falling backward on the bed",
+   "recorded": "Night"
+  },
+  "Subject_2/Fall/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/15.mp4",
+   "sha256": "4f288257071fb98f363a771c40a24a0088100c4b9b15b770d95b4a0ef599fa63",
+   "frames": 348,
+   "fps": 29.832,
+   "size": "1280x720",
+   "seconds": 11.664,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     6.14
+    ],
+    [
+     "fall",
+     6.14,
+     9.54
+    ],
+    [
+     "fallen",
+     9.54,
+     11.66
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     7.7
+    ],
+    [
+     "Writing",
+     0.0,
+     4.6
+    ],
+    [
+     "Falling (SW)",
+     7.7,
+     11.0
+    ]
+   ],
+   "own_text": "Falling (SW)[7.7 to 11]; Sitting[0 to 7.7]; Writing[0 to 4.6]",
+   "description": "Writing while sitting on the bed; then falling on the ground",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/16.mp4",
+   "sha256": "4e19ffd1a9e975c21fd22a31b4a26ed773e3647b296f41af5bf801c22ecb3a69",
+   "frames": 120,
+   "fps": 29.87,
+   "size": "1280x720",
+   "seconds": 4.016,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.44
+    ],
+    [
+     "fall",
+     0.44,
+     1.92
+    ],
+    [
+     "fallen",
+     1.92,
+     4.0
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     0.6
+    ],
+    [
+     "Falling (FW)",
+     0.8,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[0.8 to 4]; Walking[0 to 0.6]",
+   "description": "Walking then falling forward",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/17": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/17.mp4",
+   "sha256": "6dac7d85d2cca8c4ca334b416fbe1e52c059ae71769a5aa72c0671beb58c45fa",
+   "frames": 194,
+   "fps": 29.858,
+   "size": "1280x720",
+   "seconds": 6.496,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.9
+    ],
+    [
+     "standing",
+     1.9,
+     2.16
+    ],
+    [
+     "fall",
+     2.148,
+     3.808
+    ],
+    [
+     "fallen",
+     3.808,
+     6.488
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.1
+    ],
+    [
+     "Falling (FW)",
+     2.5,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (FW)[2.5 to 6]; Walking[0 to 2.1]",
+   "description": "Walking then falling forward",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/18": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/18.mp4",
+   "sha256": "d054cb5088994ed1da5f66781a34a9a55a225271960eba43016c4d927dc437bc",
+   "frames": 345,
+   "fps": 29.861,
+   "size": "1280x720",
+   "seconds": 11.552,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     7.32
+    ],
+    [
+     "standing",
+     7.32,
+     9.46
+    ],
+    [
+     "fall",
+     9.46,
+     11.16
+    ],
+    [
+     "fallen",
+     11.16,
+     11.553
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     2.3
+    ],
+    [
+     "Walking",
+     2.3,
+     4.3
+    ],
+    [
+     "Drinking",
+     3.9,
+     5.8
+    ],
+    [
+     "Falling (FW)",
+     9.8,
+     11.0
+    ]
+   ],
+   "own_text": "Falling (FW)[9.8 to 11]; Drinking[3.9 to 5.8]; Standing[0 to 2.3]; Walking[2.3 to 4.3]",
+   "description": "Picking a water bottle from the ground and drinking water from it then falling forward on the ground",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/19": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/19.mp4",
+   "sha256": "92b7789b30b1cd1381263a582f5292296060d5929b45dee2396271b8711d2b3e",
+   "frames": 463,
+   "fps": 29.83,
+   "size": "1280x720",
+   "seconds": 15.52,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     5.58
+    ],
+    [
+     "standing",
+     5.58,
+     7.6
+    ],
+    [
+     "fall",
+     7.6,
+     9.7
+    ],
+    [
+     "fallen",
+     9.7,
+     15.52
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     8.1
+    ],
+    [
+     "Eating",
+     0.9,
+     4.6
+    ],
+    [
+     "Falling (FW)",
+     8.2,
+     15.0
+    ]
+   ],
+   "own_text": "Falling (FW)[8.2 to 15]; Eating[0.9 4.6]; Standing[0 to 8.1]",
+   "description": "Eating in standing position then falling forward",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/20": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/20.mp4",
+   "sha256": "2c50d5e3b8dc82baf8246bab4b86273fb93375ceea287f1d334a7bc56342fa36",
+   "frames": 342,
+   "fps": 29.849,
+   "size": "1280x720",
+   "seconds": 11.456,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     6.96
+    ],
+    [
+     "fall",
+     6.96,
+     9.48
+    ],
+    [
+     "fallen",
+     9.48,
+     11.46
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     7.7
+    ],
+    [
+     "Eating",
+     1.6,
+     3.2
+    ],
+    [
+     "Falling (FW)",
+     7.9,
+     11.0
+    ]
+   ],
+   "own_text": "Falling (FW)[7.9 to 11]; Eating[1.6 to 3.2]; Standing[0 to 7.7]",
+   "description": "Eating in standing position then falling forward",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/21": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/21.mp4",
+   "sha256": "e71633817f5f578b928496f6247262b431a1e68ac8bad423f03362f46071cb0b",
+   "frames": 283,
+   "fps": 29.822,
+   "size": "1280x720",
+   "seconds": 9.488,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     4.9
+    ],
+    [
+     "walk",
+     4.9,
+     6.1
+    ],
+    [
+     "fall",
+     6.2,
+     7.4
+    ],
+    [
+     "fallen",
+     7.4,
+     9.5
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     4.9
+    ],
+    [
+     "Walking",
+     4.9,
+     6.1
+    ],
+    [
+     "Falling (SW)",
+     6.2,
+     9.0
+    ]
+   ],
+   "own_text": "Falling (SW)[6.2 to 9]; Standing[0 to 4.9]; Walking[4.9 to 6.1]",
+   "description": "Standing then falling sideways",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/22": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/22.mp4",
+   "sha256": "e59c664c3d2411413611626156367dd28d55e6b5e89e2b839ba248176fa39f40",
+   "frames": 155,
+   "fps": 29.8,
+   "size": "1280x720",
+   "seconds": 5.2,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.9
+    ],
+    [
+     "fall",
+     0.9,
+     2.46
+    ],
+    [
+     "fallen",
+     2.46,
+     5.2
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.2
+    ],
+    [
+     "Falling (FW)",
+     1.3,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (FW)[1.3 to 5]; Walking[0 to 1.2]",
+   "description": "Walking then falling forward",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/23": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/23.mp4",
+   "sha256": "7c9d0973f9a1561e93ec4c8b29208a9884a0dd09033ddb412fbac56d0ed409d1",
+   "frames": 225,
+   "fps": 29.849,
+   "size": "1280x720",
+   "seconds": 7.537,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     3.28
+    ],
+    [
+     "fall",
+     3.28,
+     4.9
+    ],
+    [
+     "fallen",
+     4.9,
+     7.54
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     3.6
+    ],
+    [
+     "Falling (SW)",
+     3.6,
+     7.0
+    ]
+   ],
+   "own_text": "Falling (SW)[3.6 to 7]; Standing[0 to 3.6]",
+   "description": "Standing then falling sideways",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/24": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/24.mp4",
+   "sha256": "23a5d10a0186988424efae79e133f380d71974b5b057491a954f932a4f46d6bd",
+   "frames": 213,
+   "fps": 29.843,
+   "size": "1280x720",
+   "seconds": 7.136,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.24
+    ],
+    [
+     "stand_up",
+     1.24,
+     3.3
+    ],
+    [
+     "fall",
+     3.3,
+     4.94
+    ],
+    [
+     "fallen",
+     4.94,
+     7.12
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.7
+    ],
+    [
+     "Standing",
+     2.0,
+     3.2
+    ],
+    [
+     "Falling (SW)",
+     3.3,
+     6.4
+    ]
+   ],
+   "own_text": "Falling (SW)[3.3 to 6.4]; Sitting[0 to 1.7]; Standing[2 to 3.2]",
+   "description": "Standing from the bed and then falling sideways on the ground",
+   "recorded": "Day"
+  },
+  "Subject_2/Fall/25": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 2/Fall/25.mp4",
+   "sha256": "fafe0e19c418fd99bc56df0e590547dbb11059be2532fe698021b70d4870bb29",
+   "frames": 218,
+   "fps": 29.872,
+   "size": "1280x720",
+   "seconds": 7.297,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     2.06
+    ],
+    [
+     "standing",
+     2.06,
+     2.52
+    ],
+    [
+     "fall",
+     2.52,
+     4.26
+    ],
+    [
+     "fallen",
+     4.26,
+     7.32
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     3.0
+    ],
+    [
+     "Falling (BW)",
+     3.0,
+     7.0
+    ]
+   ],
+   "own_text": "Falling (BW)[3 to 7]; Standing[0 to 3]",
+   "description": "Standing then falling backward on the ground",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/01.mp4",
+   "sha256": "17c8df7c792a8b48707003971c9b2a44dd2a75a227b8060570600a263baf7c85",
+   "frames": 261,
+   "fps": 29.817,
+   "size": "1280x720",
+   "seconds": 8.752,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     8.75064
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     8.0
+    ],
+    [
+     "Writing",
+     0.0,
+     8.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 8]; Writing[0 to 8]",
+   "description": "Writing something in the notebook while sitting on the bed",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/02.mp4",
+   "sha256": "ccfd632e5b6422672be2f068f13394b9b120eb861cec9d06ba8b85d84e26e10d",
+   "frames": 273,
+   "fps": 29.877,
+   "size": "1280x720",
+   "seconds": 9.136,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     9.12847
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     9.0
+    ],
+    [
+     "Standing",
+     0.0,
+     9.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 9]; Standing[0 to 9]",
+   "description": "Exercise (Hand up & down)",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/03.mp4",
+   "sha256": "f587753621be201cf3a4f00521d99e7869471de47df3d73ec2270efb4bdd0d76",
+   "frames": 296,
+   "fps": 29.833,
+   "size": "1280x720",
+   "seconds": 9.921,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "lying",
+     0.0,
+     0.36181
+    ],
+    [
+     "stand_up",
+     0.362,
+     3.82014
+    ],
+    [
+     "sitting",
+     3.82,
+     4.94514
+    ],
+    [
+     "other",
+     4.945,
+     7.09097
+    ],
+    [
+     "stand_up",
+     7.091,
+     8.50764
+    ],
+    [
+     "walk",
+     8.508,
+     9.908
+    ]
+   ],
+   "own": [
+    [
+     "Sleeping",
+     0.0,
+     1.0
+    ],
+    [
+     "Sitting",
+     3.0,
+     7.4
+    ],
+    [
+     "Standing",
+     7.6,
+     8.4
+    ],
+    [
+     "Walking",
+     8.5,
+     9.0
+    ]
+   ],
+   "own_text": "Sitting[3 to 7.4]; Sleeping[0 to 1]; Standing[7.6 to 8.4]; Walking[8.5 to 9]",
+   "description": "Getting up from the sleeping position from the bed; Putting a mask on the face; then walking",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/04.mp4",
+   "sha256": "6fa12e415b47769e2a27e99a0efcb57393bb01cc88c58da3ad752aeda0a09ed3",
+   "frames": 300,
+   "fps": 29.852,
+   "size": "1280x720",
+   "seconds": 10.048,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     3.17431
+    ],
+    [
+     "walk",
+     3.174,
+     4.40347
+    ],
+    [
+     "other",
+     4.403,
+     7.13264
+    ],
+    [
+     "walk",
+     7.133,
+     9.02847
+    ],
+    [
+     "sit_down",
+     9.028,
+     10.028
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     2.4,
+     3.6
+    ],
+    [
+     "Standing",
+     3.6,
+     5.2
+    ],
+    [
+     "Standing",
+     6.6,
+     7.9
+    ],
+    [
+     "Standing",
+     7.9,
+     9.2
+    ],
+    [
+     "Sitting",
+     9.2,
+     10.0
+    ]
+   ],
+   "own_text": "Sitting[9.2 to 10]; Standing[2.4 to 3.6; 6.6 to 7.9; Walking[3.6 to 5.2; 7.9 to 9.2]",
+   "description": "Picking a book from the floor and putting it on the bed; sitting on the bed",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/05.mp4",
+   "sha256": "8353ad735c66f1806a77dce2e235e481414023b2dd37a60c6f395f99fca5ac0b",
+   "frames": 154,
+   "fps": 29.791,
+   "size": "1280x720",
+   "seconds": 5.168,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     5.16
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     5.0
+    ],
+    [
+     "Standing",
+     0.0,
+     5.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 5]; Standing[0 to 5]",
+   "description": "Exercising (hand down & up with body bending)",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/06.mp4",
+   "sha256": "1953d8a5305e7d8da22ac3dd2f6ca1128c63f3671aaf71761d9dbf9e4f82b971",
+   "frames": 267,
+   "fps": 29.848,
+   "size": "1280x720",
+   "seconds": 8.944,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     5.1
+    ],
+    [
+     "sit_down",
+     5.1,
+     7.13264
+    ],
+    [
+     "sitting",
+     7.133,
+     8.94014
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     5.1
+    ],
+    [
+     "Sitting",
+     5.1,
+     8.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 5.1]; Sitting[5.1 to 8]",
+   "description": "Exercising then sitting down on the floor",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/07.mp4",
+   "sha256": "aefbdc248f169ec30bdfb0e81a39fec11b63e315fea6e5be2057615ffecb2c2f",
+   "frames": 100,
+   "fps": 29.891,
+   "size": "1280x720",
+   "seconds": 3.344,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.176,
+     1.67958
+    ],
+    [
+     "standing",
+     1.68,
+     2.20458
+    ],
+    [
+     "other",
+     2.205,
+     3.345
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     3.0
+    ],
+    [
+     "Standing",
+     0.0,
+     0.3
+    ],
+    [
+     "Standing",
+     1.5,
+     2.2
+    ]
+   ],
+   "own_text": "Exercising[0 to 3]; Standing[0 to 0.3; 1.5 to 2.2]",
+   "description": "Exercising (sitting and standing)",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/08.mp4",
+   "sha256": "b383bb83a22b286cfc65fdd934137ee8b29e84aef7be0b540271d7c69d10fa8b",
+   "frames": 146,
+   "fps": 29.819,
+   "size": "1280x720",
+   "seconds": 4.912,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "lie_down",
+     0.0,
+     3.71597
+    ],
+    [
+     "lying",
+     3.716,
+     4.896
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     0.8
+    ],
+    [
+     "Sleeping",
+     0.8,
+     4.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 0.8]; Sleeping[0.8 to 4]",
+   "description": "Sitting to sleeping on the floor",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/09.mp4",
+   "sha256": "5100230c1f7d22a400ca810b9eef7162853cb556484648bf5c9fbf1844df618d",
+   "frames": 232,
+   "fps": 29.836,
+   "size": "1280x720",
+   "seconds": 7.776,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     7.77514
+    ],
+    [
+     "sitting",
+     2.5,
+     6.0
+    ],
+    [
+     "standing",
+     6.2,
+     7.0
+    ]
+   ],
+   "own": [
+    [
+     "Sleeping",
+     0.0,
+     2.2
+    ],
+    [
+     "Sitting",
+     2.5,
+     6.0
+    ],
+    [
+     "Standing",
+     6.2,
+     7.0
+    ]
+   ],
+   "own_text": "Sitting[2.5 to 6]; Sleeping[0 to 2.2]; Standing[6.2 to 7]",
+   "description": "Sleeping on the floor to sitting and then standing",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/10.mp4",
+   "sha256": "145f29516fa6c06ecec6f47d024b86898e930fe95286d136a607084d90b64a1d",
+   "frames": 371,
+   "fps": 29.839,
+   "size": "1280x720",
+   "seconds": 12.432,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.193,
+     2.341
+    ],
+    [
+     "standing",
+     2.341,
+     11.96597
+    ],
+    [
+     "walk",
+     11.966,
+     12.439
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     12.0
+    ]
+   ],
+   "own_text": "Standing[0 to 12]",
+   "description": "Opening the window curtain and the window",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/11.mp4",
+   "sha256": "051da841f946496acf7192f32a363109c5a69a3532d31cf82464e72a2f558345",
+   "frames": 361,
+   "fps": 29.88,
+   "size": "1280x720",
+   "seconds": 12.08,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     2.7
+    ],
+    [
+     "other",
+     2.7,
+     12.0
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.7
+    ],
+    [
+     "Standing",
+     2.7,
+     12.0
+    ]
+   ],
+   "own_text": "Standing[2.7 to 12]; Walking[0 to 2.7]",
+   "description": "Closing the window curtain and the window",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/12.mp4",
+   "sha256": "1ac3eb88b6993bb5bad420c69633e83dab3bf79604d03955b7d1343501ffc47c",
+   "frames": 160,
+   "fps": 14.991,
+   "size": "1280x720",
+   "seconds": 10.72,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sit_down",
+     0.322,
+     2.88264
+    ],
+    [
+     "sitting",
+     2.883,
+     6.21597
+    ],
+    [
+     "stand_up",
+     6.216,
+     9.21347
+    ],
+    [
+     "walk",
+     9.2,
+     10.67181
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.8,
+     8.1
+    ],
+    [
+     "Standing",
+     8.1,
+     9.2
+    ],
+    [
+     "Walking",
+     9.2,
+     10.0
+    ]
+   ],
+   "own_text": "Reading; Sitting[0.8 to 8.1]; Standing[8.1 to 9.2]; Walking[9.2 to 10]",
+   "description": "Changing pages of a book while sitting on the bed; standing",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/13.mp4",
+   "sha256": "cc8847e582cc3644e745628bf14c66ca11efb235c5a3aef9d5a11355b4cdca9b",
+   "frames": 130,
+   "fps": 15.044,
+   "size": "1280x720",
+   "seconds": 8.672,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sit_down",
+     0.0,
+     2.25764
+    ],
+    [
+     "sitting",
+     2.258,
+     8.66764
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     8.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 8]",
+   "description": "Sitting on the floor",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/14.mp4",
+   "sha256": "4f8d1eb75dc0286a6b99687e25b9adb00f847c9c5b2480d64850dd865b6f2e29",
+   "frames": 133,
+   "fps": 15.002,
+   "size": "1280x720",
+   "seconds": 8.896,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sit_down",
+     0.246,
+     2.48681
+    ],
+    [
+     "sitting",
+     2.487,
+     3.29931
+    ],
+    [
+     "other",
+     3.299,
+     6.19514
+    ],
+    [
+     "sitting",
+     6.195,
+     8.85847
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     8.0
+    ],
+    [
+     "Drinking",
+     3.5,
+     6.0
+    ]
+   ],
+   "own_text": "Drinking[3.5 to 6]; Sitting[0 to 8]",
+   "description": "Sitting on the floor & drinking water from the water bottle",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/15.mp4",
+   "sha256": "b3fb82289131f8d363fb731f05576c9138c9425d2f18412cbd1dc758646506a5",
+   "frames": 115,
+   "fps": 15.003,
+   "size": "1280x720",
+   "seconds": 7.696,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     7.68
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     7.0
+    ],
+    [
+     "Sitting",
+     0.0,
+     7.0
+    ]
+   ],
+   "own_text": "Reading[0 to 7]; Sitting[0 to 7]",
+   "description": "Reading newspaper while sitting on the floor",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/16.mp4",
+   "sha256": "387dbf91bc617efd2fdbeab9de155f2a0522240075077796070e7f37c52ab420",
+   "frames": 306,
+   "fps": 29.833,
+   "size": "1280x720",
+   "seconds": 10.256,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     10.26
+    ]
+   ],
+   "own": [
+    [
+     "Eating",
+     0.0,
+     10.0
+    ],
+    [
+     "Sitting",
+     0.0,
+     10.0
+    ]
+   ],
+   "own_text": "Eating[0 to 10]; Sitting[0 to 10]",
+   "description": "Eating while sitting on the ground",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/17": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/17.mp4",
+   "sha256": "431d87a5c6d160324e684fde7a92f1ba73892062f7f450001694ab2789f831ba",
+   "frames": 182,
+   "fps": 15.005,
+   "size": "1280x720",
+   "seconds": 12.16,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.50764
+    ],
+    [
+     "other",
+     1.508,
+     4.75764
+    ],
+    [
+     "sitting",
+     4.758,
+     12.14931
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     12.0
+    ],
+    [
+     "Drinking",
+     1.8,
+     4.1
+    ]
+   ],
+   "own_text": "Drinking[1.8 to 4.1]; Sitting[0 to 12]",
+   "description": "Drinking water from a water bottle while sitting on the bed Putting the water bottle on the bed",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/18": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/18.mp4",
+   "sha256": "43870e1530924496c1156de1dcc8d84b6f6bf589cd92f765779721cf58e6a6c5",
+   "frames": 167,
+   "fps": 15.016,
+   "size": "640x480",
+   "seconds": 11.152,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.5
+    ],
+    [
+     "sit_down",
+     0.6,
+     1.90347
+    ],
+    [
+     "sitting",
+     1.903,
+     5.07014
+    ],
+    [
+     "other",
+     5.07,
+     6.23681
+    ],
+    [
+     "sitting",
+     6.237,
+     11.10597
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     0.5
+    ],
+    [
+     "Sitting",
+     0.6,
+     11.0
+    ],
+    [
+     "Eating",
+     5.1,
+     5.8
+    ]
+   ],
+   "own_text": "Eating[5.1 to 5.8]; Sitting[0.6 to 11]; Walking[0 to 0.5]",
+   "description": "Walking; sitting on the bed and eating biscuits",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/19": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/19.mp4",
+   "sha256": "397ae0392f5e62373aff2bbe5854c1a32942d0834df744b7718e54fca13fffc9",
+   "frames": 98,
+   "fps": 15.046,
+   "size": "640x480",
+   "seconds": 6.544,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "other",
+     0.255,
+     1.82014
+    ],
+    [
+     "walk",
+     1.82,
+     2.69514
+    ],
+    [
+     "other",
+     2.695,
+     4.54931
+    ],
+    [
+     "walk",
+     4.549,
+     6.50514
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     1.8,
+     5.0
+    ]
+   ],
+   "own_text": "Walking[1.8 to 5]",
+   "description": "Picking the pen from the floor and putting it on the bed",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/20": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/20.mp4",
+   "sha256": "410b01a11f95bb0e9fe02bed87836312daba38cbd6383cc865ec46283af65b03",
+   "frames": 141,
+   "fps": 15.011,
+   "size": "640x480",
+   "seconds": 9.424,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     9.34097
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     9.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 9]",
+   "description": "Talking on the phone while sitting on the bed",
+   "recorded": "Night"
+  },
+  "Subject_3/ADL/21": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/21.mp4",
+   "sha256": "96bd5526e40377acaa56d54b8b6bd0be4b83cfc533605c58611d133fd867a6a9",
+   "frames": 305,
+   "fps": 29.828,
+   "size": "1280x720",
+   "seconds": 10.224,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     5.54931
+    ],
+    [
+     "sitting",
+     5.549,
+     7.61181
+    ],
+    [
+     "other",
+     7.612,
+     10.21347
+    ]
+   ],
+   "own": [
+    [
+     "Drinking",
+     0.0,
+     5.1
+    ],
+    [
+     "Sitting",
+     0.0,
+     10.0
+    ]
+   ],
+   "own_text": "Drinking[0 to 5.1]; Sitting[ 0 to 10]",
+   "description": "Drinking while sitting on the bed",
+   "recorded": "Day"
+  },
+  "Subject_3/ADL/22": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/ADL/22.mp4",
+   "sha256": "0b126b31148aacb973d074287bd6b31c9c5567a271f3321b2d37c39cf42b1dfd",
+   "frames": 283,
+   "fps": 29.822,
+   "size": "1280x720",
+   "seconds": 9.488,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     9.0
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     9.0
+    ],
+    [
+     "Writing",
+     0.0,
+     9.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 9]; Writing[0 to 9]",
+   "description": "Writing while sitting on the bed",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/01.mp4",
+   "sha256": "89ed574427ac26e03bc951a43fd98bd9e57cf85d55335fa359b0632050365864",
+   "frames": 114,
+   "fps": 29.925,
+   "size": "1280x720",
+   "seconds": 3.808,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "fall",
+     0.0,
+     1.73681
+    ],
+    [
+     "fallen",
+     1.737,
+     3.79764
+    ]
+   ],
+   "own": [
+    [
+     "Fall (FW)",
+     0.0,
+     3.0
+    ]
+   ],
+   "own_text": "Fall (FW)[0 to 3]",
+   "description": "falling forward",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/02.mp4",
+   "sha256": "6d9539cbb137c9de305f05d2d4b49dc45217aaae711ee26ca72da58718eeaf38",
+   "frames": 196,
+   "fps": 29.87,
+   "size": "1280x720",
+   "seconds": 6.56,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.3
+    ],
+    [
+     "standing",
+     1.3,
+     2.2
+    ],
+    [
+     "fall",
+     2.6,
+     4.36181
+    ],
+    [
+     "fallen",
+     4.362,
+     6.56847
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.3
+    ],
+    [
+     "Standing",
+     1.3,
+     2.2
+    ],
+    [
+     "Fall (FW)",
+     2.6,
+     6.0
+    ]
+   ],
+   "own_text": "Fall (FW)[2.6 to 6]; Standing[1.3 to 2.2]; Walking[0 to 1.3]",
+   "description": "Falling on the bed (forward)",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/03.mp4",
+   "sha256": "267abab9b0ca7f4ef8425e2bfb2272ffeae1165fc2e3523ca1a6e0a62046b912",
+   "frames": 167,
+   "fps": 29.813,
+   "size": "1280x720",
+   "seconds": 5.6,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     1.34097
+    ],
+    [
+     "fall",
+     1.341,
+     4.09097
+    ],
+    [
+     "fallen",
+     4.091,
+     5.62847
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.5
+    ],
+    [
+     "Falling (BW)",
+     1.5,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.5 to 5]; Standing[0 to 1.5]",
+   "description": "Falling backward on the floor",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/04.mp4",
+   "sha256": "a90c5a6f8c2c1bb899bf01f20615b896f67492e4267d2483cdbeacd71db62c92",
+   "frames": 163,
+   "fps": 29.867,
+   "size": "1280x720",
+   "seconds": 5.456,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.2
+    ],
+    [
+     "fall",
+     1.2,
+     2.88264
+    ],
+    [
+     "fallen",
+     2.883,
+     5.46014
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.2
+    ],
+    [
+     "Falling (BW)",
+     1.2,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.2 to 5]; Walking[0 to 1.2]",
+   "description": "Walking and then falling backward on the floor",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/05.mp4",
+   "sha256": "efbb2c6c4721df503426918056b5ed3f233f77b55595b70dce9f9d68c48e650f",
+   "frames": 300,
+   "fps": 29.853,
+   "size": "1280x720",
+   "seconds": 10.048,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     3.0
+    ],
+    [
+     "fall",
+     3.2,
+     5.21597
+    ],
+    [
+     "fallen",
+     5.216,
+     10.04681
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     3.0
+    ],
+    [
+     "Falling (BW)",
+     3.2,
+     10.0
+    ]
+   ],
+   "own_text": "Falling (BW)[3.2 to 10]; Standing[0 to 3]",
+   "description": "Falling slowly from standing position to the floor",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/06.mp4",
+   "sha256": "c76b7b74f56b344c11a8cdae0e7f5e01e6ab89af048ba220c1a4687891d15f34",
+   "frames": 166,
+   "fps": 29.89,
+   "size": "1280x720",
+   "seconds": 5.552,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "fall",
+     0.0,
+     1.697
+    ],
+    [
+     "fallen",
+     1.697,
+     5.58681
+    ]
+   ],
+   "own": [
+    [
+     "Falling (BW)",
+     0.0,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW) [0 to 5]",
+   "description": "Falling (backward) on the floor from the sitting position",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/07.mp4",
+   "sha256": "86a20851a1d3bfacbe11d8977972f95a256893b80cd4de66dc7bb224a4dca55b",
+   "frames": 269,
+   "fps": 29.805,
+   "size": "1280x720",
+   "seconds": 9.024,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     1.0
+    ],
+    [
+     "fall",
+     1.0,
+     3.86181
+    ],
+    [
+     "fallen",
+     3.862,
+     9.02597
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.0
+    ],
+    [
+     "Falling (BW)",
+     1.0,
+     9.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1 to 9]; Standing[0 to 1]",
+   "description": "Falling on the floor from the standing position",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/08.mp4",
+   "sha256": "39c2bcd61f24ebf38e05fc00cd680cad60688c5a5ad43f642e2ea5833b83da32",
+   "frames": 186,
+   "fps": 29.35,
+   "size": "1280x720",
+   "seconds": 6.352,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.128,
+   "omnifall": [
+    [
+     "fall",
+     0.0,
+     2.61181
+    ],
+    [
+     "fallen",
+     2.612,
+     6.33347
+    ]
+   ],
+   "own": [
+    [
+     "Falling (SW)",
+     0.0,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[0 to 6]",
+   "description": "Falling on the right side onto the floor from a standing position",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/09.mp4",
+   "sha256": "a3149bb1c897d47f7354e33db312ff6ca8e51bfbd702191c03a7b08ac82143e8",
+   "frames": 186,
+   "fps": 29.883,
+   "size": "1280x720",
+   "seconds": 6.225,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     3.4
+    ],
+    [
+     "fall",
+     3.3,
+     4.88264
+    ],
+    [
+     "fallen",
+     4.883,
+     6.21264
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     3.3
+    ],
+    [
+     "Sitting",
+     0.0,
+     3.4
+    ],
+    [
+     "Falling (BW)",
+     3.3,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[3.3 to 6]; Reading[0 to 3.3]; Sitting[0 to 3.4]",
+   "description": "Reading the book while sitting on the ground; then falling backward",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/10.mp4",
+   "sha256": "c757966a85eca4190186ed897c0cab13e6242abf6fe78af925d6eddb8cb5a6df",
+   "frames": 131,
+   "fps": 29.871,
+   "size": "1280x720",
+   "seconds": 4.384,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.214,
+     1.67431
+    ],
+    [
+     "fall",
+     1.7,
+     2.67431
+    ],
+    [
+     "fallen",
+     2.674,
+     4.38014
+    ]
+   ],
+   "own": [
+    [
+     "Falling (FW)",
+     1.7,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[1.7 to 4]",
+   "description": "Falling forward on the bed",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/11.mp4",
+   "sha256": "d6651bf5f65931f583b48d6a3275c0d42b6d0f21a1db70e1c7ec4bdea24ac789",
+   "frames": 267,
+   "fps": 29.847,
+   "size": "1280x720",
+   "seconds": 8.944,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     2.65347
+    ],
+    [
+     "other",
+     2.653,
+     4.69514
+    ],
+    [
+     "fall",
+     4.7,
+     7.13264
+    ],
+    [
+     "fallen",
+     7.133,
+     8.94014
+    ]
+   ],
+   "own": [
+    [
+     "Eating",
+     0.0,
+     2.0
+    ],
+    [
+     "Standing",
+     0.0,
+     4.6
+    ],
+    [
+     "Falling (FW)",
+     4.7,
+     8.0
+    ]
+   ],
+   "own_text": "Falling (FW)[4.7 to 8]; Eating[0 to 2]; Standing[0 to 4.6]",
+   "description": "Eating in standing position then falling forward",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/12.mp4",
+   "sha256": "0448a84525101056e14e3ec4b88c596a6c47f2f6aa559bdccefe693c97a8949e",
+   "frames": 127,
+   "fps": 29.839,
+   "size": "1280x720",
+   "seconds": 4.24,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.65347
+    ],
+    [
+     "fall",
+     1.653,
+     4.25597
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.8
+    ],
+    [
+     "Falling (BW)",
+     1.6,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.6 to 4]; Standing[0 to 0.8]",
+   "description": "Falling backward from the bed",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/13.mp4",
+   "sha256": "295489f450694ee828a8be2a4d441b4c1c44961c9548205edf67fa992701871b",
+   "frames": 121,
+   "fps": 29.89,
+   "size": "1280x720",
+   "seconds": 4.048,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.17431
+    ],
+    [
+     "fall",
+     1.174,
+     2.57014
+    ],
+    [
+     "fallen",
+     2.57,
+     4.04181
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.4
+    ],
+    [
+     "Writing",
+     0.0,
+     1.3
+    ],
+    [
+     "Falling (BW)",
+     1.4,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.4 to 4]; Sitting[0 to 1.4]; Writing[0 to 1.3]",
+   "description": "Writing something in a notebook while sitting position on the floor; then falling backward",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/14.mp4",
+   "sha256": "6bd447b9c5a7aeda59da7fa8c1c070f153559afc7e07b1bdf687f7dfcb3f70bf",
+   "frames": 367,
+   "fps": 29.824,
+   "size": "1280x720",
+   "seconds": 12.304,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     4.6
+    ],
+    [
+     "standing",
+     4.6,
+     8.1
+    ],
+    [
+     "fall",
+     8.1,
+     10.25764
+    ],
+    [
+     "fallen",
+     10.258,
+     12.31431
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     4.6
+    ],
+    [
+     "Standing",
+     4.6,
+     8.1
+    ],
+    [
+     "Falling (BW)",
+     8.1,
+     12.0
+    ]
+   ],
+   "own_text": "Falling (BW)[8.1 to 12]; Standing[4.6 to 8.1];Walking[0 to 4.6]",
+   "description": "Falling backward on the floor while removing the shirt and trying to hang it on the hangar",
+   "recorded": "Day"
+  },
+  "Subject_3/Fall/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/15.mp4",
+   "sha256": "4b94ca9f0c8f3c80ad187e8d3fb3363b69f5c8e17492bbfa3c90f9e57d598f8f",
+   "frames": 85,
+   "fps": 15.045,
+   "size": "1280x720",
+   "seconds": 5.68,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     1.8
+    ],
+    [
+     "fall",
+     1.9,
+     4.25764
+    ],
+    [
+     "fallen",
+     4.258,
+     5.638
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.8
+    ],
+    [
+     "Falling (BW)",
+     1.9,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.9 to 5]; Standing[0 to 1.8]",
+   "description": "Trying to drink water from the water bottle and then falling on the floor",
+   "recorded": "Night"
+  },
+  "Subject_3/Fall/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/16.mp4",
+   "sha256": "28c03494de00d7aefc6baa5b976da66ef51962e6157f84e16caffc03279972fa",
+   "frames": 91,
+   "fps": 14.966,
+   "size": "1280x720",
+   "seconds": 6.08,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.7
+    ],
+    [
+     "fall",
+     1.7,
+     3.77847
+    ],
+    [
+     "fallen",
+     3.778,
+     6.06181
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.7
+    ],
+    [
+     "Falling (SW)",
+     1.8,
+     7.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.8 to 7]; Walking[0 to 1.7]",
+   "description": "Walking and then falling left side on the floor",
+   "recorded": "Night"
+  },
+  "Subject_3/Fall/17": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/17.mp4",
+   "sha256": "de6400042b58e6bd23e5c18bc1d276b91230a806d573368b8f718649d27d4acf",
+   "frames": 128,
+   "fps": 15.035,
+   "size": "1280x720",
+   "seconds": 8.544,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.4
+    ],
+    [
+     "fall",
+     1.4,
+     3.15347
+    ],
+    [
+     "fallen",
+     3.153,
+     8.51847
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     1.1
+    ],
+    [
+     "Sitting",
+     0.0,
+     1.4
+    ],
+    [
+     "Falling (BW)",
+     1.4,
+     8.0
+    ]
+   ],
+   "own_text": "Falling (BW)[1.4 to 8]; Reading[0 to 1.1]; Sitting[0 to 1.4]",
+   "description": "Reading newspaper then falling Backward on the bed",
+   "recorded": "Night"
+  },
+  "Subject_3/Fall/18": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/18.mp4",
+   "sha256": "abaced84cd40b09fa0a31dddad8d947247bf3a717878fb423c1cc4de782a6a86",
+   "frames": 178,
+   "fps": 14.991,
+   "size": "1280x720",
+   "seconds": 11.904,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     2.36181
+    ],
+    [
+     "stand_up",
+     2.362,
+     4.07014
+    ],
+    [
+     "fall",
+     4.07,
+     6.84097
+    ],
+    [
+     "fallen",
+     6.841,
+     11.89264
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     3.2
+    ],
+    [
+     "Falling (SW)",
+     4.2,
+     11.0
+    ]
+   ],
+   "own_text": "Falling (SW)[4.2 to 11]; Sitting[0 to 3.2]",
+   "description": "Sitting on the bed; then falling on the floor",
+   "recorded": "Night"
+  },
+  "Subject_3/Fall/19": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/19.mp4",
+   "sha256": "2cb5a9c8e383a5b8646e59c79ca48586d1ff701f2f5addc5969cdb690fc7017e",
+   "frames": 86,
+   "fps": 15.052,
+   "size": "640x480",
+   "seconds": 5.745,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     1.9
+    ],
+    [
+     "fall",
+     2.0,
+     4.02847
+    ],
+    [
+     "fallen",
+     4.028,
+     5.70847
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.9
+    ],
+    [
+     "Falling (BW)",
+     2.0,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (BW)[2 to 5]; Standing[0 to 1.9]",
+   "description": "Falling on the floor from the standing position",
+   "recorded": "Night"
+  },
+  "Subject_3/Fall/20": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/20.mp4",
+   "sha256": "a923f3fac2304a8c4e5345b927c89e32569e0f02ab6677f7331a79b22603aaaf",
+   "frames": 94,
+   "fps": 15.061,
+   "size": "640x480",
+   "seconds": 6.272,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.08,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     2.2
+    ],
+    [
+     "fall",
+     2.3,
+     4.01798
+    ],
+    [
+     "fallen",
+     4.018,
+     6.22325
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.2
+    ],
+    [
+     "Falling (FW)",
+     2.3,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (FW)[2.3 to 6]; Walking[0 to 2.2]",
+   "description": "Walking then falling forward on the floor",
+   "recorded": "Night"
+  },
+  "Subject_3/Fall/21": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 3/Fall/21.mp4",
+   "sha256": "3db7463e737831e8e97971e903664c787044341c8531c3519e30388473bd7abe",
+   "frames": 274,
+   "fps": 29.881,
+   "size": "1280x720",
+   "seconds": 9.168,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.173,
+     1.21597
+    ],
+    [
+     "standing",
+     1.216,
+     3.00764
+    ],
+    [
+     "walk",
+     3.008,
+     5.09097
+    ],
+    [
+     "fall",
+     5.091,
+     7.38264
+    ],
+    [
+     "fallen",
+     7.383,
+     9.17014
+    ]
+   ],
+   "own": [
+    [
+     "Drinking",
+     0.0,
+     1.4
+    ],
+    [
+     "Standing",
+     0.0,
+     4.4
+    ],
+    [
+     "Falling (SW)",
+     5.4,
+     9.0
+    ]
+   ],
+   "own_text": "Falling (SW)[5.4 to 9]; Drinking[0 to 1.4]; Standing[0 to 4.4]",
+   "description": "Drinking in standing position then falling sideways",
+   "recorded": "Day"
+  },
+  "Subject_4/ADL/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/01.mp4",
+   "sha256": "820bbbb1189ee2fe176b453e3dc26b730cd9a22fe6b0a18b42410732513b8e43",
+   "frames": 370,
+   "fps": 29.835,
+   "size": "1280x720",
+   "seconds": 12.4,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     12.0
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     12.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 12]",
+   "description": "Wiping the face with a handkerchief while sitting on the bed; cleaning the goggles and putting them on",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/02.mp4",
+   "sha256": "a68ce68aa309267d6395cdcd716e13a797994fa838361e03bd337133d9952c7f",
+   "frames": 315,
+   "fps": 29.825,
+   "size": "1280x720",
+   "seconds": 10.56,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     10.0
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     10.0
+    ]
+   ],
+   "own_text": "Walking[0 to 10]",
+   "description": "Talking on the mobile phone while walking",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/03.mp4",
+   "sha256": "4b5f84f64edeae806555a9b4517a4c7e2daa46e8ba4b1d32bf4caf8afe914ed2",
+   "frames": 267,
+   "fps": 29.847,
+   "size": "1280x720",
+   "seconds": 8.945,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sit_down",
+     0.194,
+     1.11181
+    ],
+    [
+     "sitting",
+     1.112,
+     8.98181
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     8.0
+    ],
+    [
+     "Reading",
+     3.8,
+     8.0
+    ]
+   ],
+   "own_text": "Reading[3.8 to 8]; Sitting[ 0 to 8]",
+   "description": "Reading a book while sitting on the bed",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/04.mp4",
+   "sha256": "321851a458c35adff4739b93987e8262a5f76b3fc1479dfe0303f8ed47825401",
+   "frames": 388,
+   "fps": 29.824,
+   "size": "1280x720",
+   "seconds": 13.008,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     13.0
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     13.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 13]",
+   "description": "Using a laptop while sitting on the bed",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/05.mp4",
+   "sha256": "d7bd6f68df5f0c526ab2a1ada10eac780fd429e7cfb58cc14b673eaf1d682d69",
+   "frames": 220,
+   "fps": 29.885,
+   "size": "1280x720",
+   "seconds": 7.36,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.54931
+    ],
+    [
+     "other",
+     1.549,
+     7.38
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.9
+    ],
+    [
+     "Exercising",
+     2.6,
+     7.0
+    ]
+   ],
+   "own_text": "Exercising[2.6 to 7]; Walking[0 to 1.9]",
+   "description": "Doing exercise (push-up); view 1",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/06.mp4",
+   "sha256": "3b8635e008c5ba27337ddf7cb3b1ad5da9b2758a196f1cbed2576cc776c8887d",
+   "frames": 196,
+   "fps": 29.798,
+   "size": "1280x720",
+   "seconds": 6.576,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     0.71597
+    ],
+    [
+     "other",
+     0.716,
+     6.56847
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.0
+    ],
+    [
+     "Exercising",
+     1.4,
+     6.0
+    ]
+   ],
+   "own_text": "Exercising[1.4 to 6]; Walking[0 to 1]",
+   "description": "Doing exercise (push-up); view 2",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/07.mp4",
+   "sha256": "6e410abbc6d4ef7bf52ac835b952a74a94311d0977fdfddb21885477602b7b69",
+   "frames": 149,
+   "fps": 29.839,
+   "size": "1280x720",
+   "seconds": 4.992,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     4.98514
+    ]
+   ],
+   "own": [
+    [
+     "Exercising",
+     0.0,
+     4.0
+    ]
+   ],
+   "own_text": "Exercising[0 to 4]",
+   "description": "Doing exercise (push-up); view 3",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/08.mp4",
+   "sha256": "b56a914572559ea75b58eea722fa483d52092b2ad35e3000708f27b04adb1b8f",
+   "frames": 368,
+   "fps": 29.828,
+   "size": "1280x720",
+   "seconds": 12.336,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     3.79931
+    ],
+    [
+     "sitting",
+     3.799,
+     5.48681
+    ],
+    [
+     "other",
+     5.487,
+     7.48681
+    ],
+    [
+     "sitting",
+     7.487,
+     8.487
+    ],
+    [
+     "other",
+     8.5,
+     12.34097
+    ]
+   ],
+   "own": [
+    [
+     "Sleeping",
+     0.0,
+     1.1
+    ],
+    [
+     "Sitting",
+     2.1,
+     12.0
+    ],
+    [
+     "Drinking",
+     8.5,
+     12.0
+    ]
+   ],
+   "own_text": "Drinking[8.5 to 12]; Sitting[2.1 to 12]; Sleeping[0 to 1.1]",
+   "description": "Sleeping to sitting; putting on the goggles and drinking water",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/09.mp4",
+   "sha256": "c910141112d74d00d9a9c4f749b23d8e92b144270e6a54f65073a11c7f6bc4c1",
+   "frames": 362,
+   "fps": 29.845,
+   "size": "1280x720",
+   "seconds": 12.144,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     12.0
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     12.0
+    ],
+    [
+     "Sitting",
+     0.0,
+     12.0
+    ]
+   ],
+   "own_text": "Reading[0 to 12]; Sitting[0 to 12]",
+   "description": "Reading a book and checking the mobile phone while sitting on the bed",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/10.mp4",
+   "sha256": "9547a6408eeeca6da339b111cf6d3112129ef02105941d7f1c1051c12bb9f849",
+   "frames": 382,
+   "fps": 29.841,
+   "size": "1280x720",
+   "seconds": 12.815,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.4
+    ],
+    [
+     "lie_down",
+     1.4,
+     7.00764
+    ],
+    [
+     "lying",
+     7.008,
+     12.79514
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.4
+    ],
+    [
+     "Sleeping",
+     4.3,
+     12.0
+    ]
+   ],
+   "own_text": "Sleeping[4.3 to 12]; Walking[0 to 1.4]",
+   "description": "Walking then sleeping on the bed after removing the goggles",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/11.mp4",
+   "sha256": "94d467ff662ef086d5f2009aa4c29596819b50fe6dd3989648b78d3f029a03d8",
+   "frames": 320,
+   "fps": 29.847,
+   "size": "1280x720",
+   "seconds": 10.736,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     10.72
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     10.0
+    ],
+    [
+     "Writing",
+     2.7,
+     10.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 10]; Writing[2.7 to 10]",
+   "description": "Copying content from a book into a notebook while sitting on the floor",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/12.mp4",
+   "sha256": "7c30439dc4f507521e7f278ccba34ee45d205f723dfb8e9dde665f223efb1dc4",
+   "frames": 257,
+   "fps": 29.851,
+   "size": "1280x720",
+   "seconds": 8.608,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     4.46597
+    ],
+    [
+     "other",
+     4.5,
+     8.59097
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     1.6
+    ],
+    [
+     "Sitting",
+     0.0,
+     8.0
+    ],
+    [
+     "Writing",
+     0.0,
+     1.6
+    ],
+    [
+     "Drinking",
+     4.5,
+     8.0
+    ]
+   ],
+   "own_text": "Drinking[4.5 to 8]; Reading[0 to 1.6]; Sitting[0 to 8]; Writing[0 to 1.6]",
+   "description": "Stopping copying from a book and drinking water while sitting on the floor",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/ADL/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/13.mp4",
+   "sha256": "67fdb5cc193595f74e371ce520a1ca40018258c8a9d1802653cef5101c37aa3b",
+   "frames": 164,
+   "fps": 29.875,
+   "size": "1280x720",
+   "seconds": 5.488,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     5.44514
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     5.0
+    ],
+    [
+     "Writing",
+     0.0,
+     5.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 5]; Writing[0 to 5]",
+   "description": "Writing while sitting on the chair",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/14.mp4",
+   "sha256": "e337e1248f012e5db82c5e92879add0fc5bb747b65ae31762b38cca6909f90d4",
+   "frames": 248,
+   "fps": 29.859,
+   "size": "1280x720",
+   "seconds": 8.304,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "stand_up",
+     0.0,
+     0.75764
+    ],
+    [
+     "walk",
+     0.758,
+     1.48681
+    ],
+    [
+     "other",
+     1.487,
+     7.23681
+    ],
+    [
+     "standing",
+     7.237,
+     8.317
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     0.3
+    ],
+    [
+     "Walking",
+     0.4,
+     1.4
+    ],
+    [
+     "Standing",
+     1.5,
+     8.0
+    ],
+    [
+     "Drinking",
+     4.5,
+     6.7
+    ]
+   ],
+   "own_text": "Drinking[4.5 to 6.7]; Standing[0 to 0.3; 1.5 to 8]; Walking[0.4 to 1.4]",
+   "description": "Sitting in the chair to standing on the floor; then picking up the water bottle and drinking water from it",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/15.mp4",
+   "sha256": "a42a66af9fc8e8e9df46518f6960efb1899fbc368950c5517c1ab9d4f4704918",
+   "frames": 159,
+   "fps": 29.834,
+   "size": "1280x720",
+   "seconds": 5.328,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "lie_down",
+     0.0,
+     3.54931
+    ],
+    [
+     "lying",
+     3.549,
+     5.34014
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     0.5
+    ],
+    [
+     "Sleeping",
+     1.6,
+     5.0
+    ]
+   ],
+   "own_text": "Sitting[0 to 0.5]; Sleeping[1.6 to 5]",
+   "description": "Sitting to sleeping on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/16.mp4",
+   "sha256": "20895c4a7ce5ff072158cc9c16675e2cbd39dc7c472ad2e511f097123918a4db",
+   "frames": 213,
+   "fps": 29.842,
+   "size": "1280x720",
+   "seconds": 7.136,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sit_down",
+     0.205,
+     1.04931
+    ],
+    [
+     "sitting",
+     1.049,
+     1.88264
+    ],
+    [
+     "lie_down",
+     1.883,
+     5.77847
+    ],
+    [
+     "lying",
+     5.778,
+     7.15181
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.5,
+     2.8
+    ],
+    [
+     "Sleeping",
+     2.9,
+     7.0
+    ]
+   ],
+   "own_text": "Sitting[0.5 to 2.8]; Sleeping[2.9 to 7]",
+   "description": "Sitting on the bed; removing the goggles; then sleeping",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/17": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/17.mp4",
+   "sha256": "084c8010f5af4992b7ddf4482fd031d053fc68bbd33ffaa49effd610f5a4426c",
+   "frames": 186,
+   "fps": 29.878,
+   "size": "1280x720",
+   "seconds": 6.224,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.424,
+     1.42431
+    ],
+    [
+     "other",
+     1.424,
+     4.23681
+    ],
+    [
+     "walk",
+     4.237,
+     6.25514
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     6.0
+    ]
+   ],
+   "own_text": "Walking[0 to 6]",
+   "description": "Picking up the book from the floor and putting it on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/18": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/18.mp4",
+   "sha256": "d944e20496c582d59975b58128c390e4f2ac6a5891632305097b39521ee9b4a9",
+   "frames": 421,
+   "fps": 29.864,
+   "size": "640x480",
+   "seconds": 14.096,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sit_down",
+     0.0,
+     1.32
+    ],
+    [
+     "other",
+     1.32,
+     14.1
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.7,
+     14.0
+    ],
+    [
+     "Reading",
+     11.5,
+     14.0
+    ]
+   ],
+   "own_text": "Reading[11.5 to 14]; Sitting[0.7 to 14]",
+   "description": "Wiping the face with a handkerchief; putting on the goggles; then reading a book",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/19": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/19.mp4",
+   "sha256": "7b222f738d94bcf9ee3692baf89a9e44e4890d8a195e76a22719cc21504b50e3",
+   "frames": 296,
+   "fps": 29.883,
+   "size": "640x480",
+   "seconds": 9.904,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.22
+    ],
+    [
+     "other",
+     1.22,
+     9.9
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.7
+    ],
+    [
+     "Standing",
+     3.0,
+     6.4
+    ],
+    [
+     "Sitting",
+     6.9,
+     9.0
+    ],
+    [
+     "Eating",
+     7.7,
+     9.0
+    ]
+   ],
+   "own_text": "Eating[7.7 to 9]; Sitting[6.9 to 9]; Standing[3 to 6.4]; Walking[0 to 1.7]",
+   "description": "Walking; then picking up the biscuit jar and eating biscuits from it after sitting on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/ADL/20": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/ADL/20.mp4",
+   "sha256": "0ebf059c3c4f408b7d0552fee4ad47774eecd700fec53e55c96a70f1d5ce773a",
+   "frames": 523,
+   "fps": 29.849,
+   "size": "640x480",
+   "seconds": 17.52,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.88
+    ],
+    [
+     "sit_down",
+     1.88,
+     3.2
+    ],
+    [
+     "other",
+     3.2,
+     17.54
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.7,
+     2.6
+    ],
+    [
+     "Sitting",
+     2.8,
+     17.0
+    ],
+    [
+     "Drinking",
+     4.6,
+     10.4
+    ],
+    [
+     "Eating",
+     16.2,
+     17.0
+    ]
+   ],
+   "own_text": "Drinking[4.6 to 10.4]; Eating[16.2 to 17]; Sitting[2.8 to 17]; Standing[0.7 to 2.6]",
+   "description": "Eating biscuits then picking up the water bottle from the floor and drinking the water from it after sitting on the bed; keeping the bottle on the floor",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/01": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/01.mp4",
+   "sha256": "be235fef9bda633f5f63ccbc28c1dbb6c0138728c5b1696d86f7a6e0c66f4516",
+   "frames": 139,
+   "fps": 29.844,
+   "size": "640x480",
+   "seconds": 4.656,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "standing",
+     0.0,
+     1.14
+    ],
+    [
+     "fall",
+     1.14,
+     2.44
+    ],
+    [
+     "fallen",
+     2.44,
+     4.66
+    ]
+   ],
+   "own": [
+    [
+     "Standing",
+     0.0,
+     1.5
+    ],
+    [
+     "Falling (SW)",
+     1.8,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.8 to 4]; Standing[0 to 1.5]",
+   "description": "Standing on the bed to falling (LS) on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/02": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/02.mp4",
+   "sha256": "7c57683db153b4a05b362763e69f9ebc86c3cc9833c88d789a33bccc3b5cb2bf",
+   "frames": 89,
+   "fps": 29.892,
+   "size": "640x480",
+   "seconds": 2.976,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "lying",
+     0.0,
+     1.44
+    ],
+    [
+     "fall",
+     1.44,
+     2.24
+    ],
+    [
+     "fallen",
+     2.24,
+     2.984
+    ]
+   ],
+   "own": [
+    [
+     "Sleeping",
+     0.0,
+     1.4
+    ],
+    [
+     "Falling (SW)",
+     1.5,
+     2.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.5 to 2]; Sleeping[0 to 1.4]",
+   "description": "Falling (LS) from the bed to the floor",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/03": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/03.mp4",
+   "sha256": "4f178dea77bf9abb9036bcd7fedfbe345358fc2d63e1704dc49b7ec1a621e2f7",
+   "frames": 200,
+   "fps": 29.826,
+   "size": "640x480",
+   "seconds": 6.704,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.64
+    ],
+    [
+     "fall",
+     1.64,
+     2.68
+    ],
+    [
+     "fallen",
+     2.68,
+     6.7
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.7
+    ],
+    [
+     "Falling (FW)",
+     1.7,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (FW)[1.7 to 6]; Walking[0 to 1.7]",
+   "description": "Walking then falling (forward) view 1",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/Fall/04": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/04.mp4",
+   "sha256": "76d5150ef358dd6c6b6eabe6df75dd866d56049fb5e1a3b471f1bfb5c2e292c2",
+   "frames": 141,
+   "fps": 29.863,
+   "size": "1280x720",
+   "seconds": 4.72,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.04
+    ],
+    [
+     "fall",
+     1.04,
+     2.04
+    ],
+    [
+     "fallen",
+     2.04,
+     4.76
+    ]
+   ],
+   "own": [
+    [
+     "Falling (FW)",
+     1.2,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[1.2 to 4]",
+   "description": "Walking then falling (forward) view 2",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/Fall/05": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/05.mp4",
+   "sha256": "f9bb9dc48699ec993413554c0b55e9c7bb9acfc6372b69df305a4943a26e5965",
+   "frames": 221,
+   "fps": 29.826,
+   "size": "1280x720",
+   "seconds": 7.408,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.92
+    ],
+    [
+     "fall",
+     1.92,
+     3.78
+    ],
+    [
+     "fallen",
+     3.78,
+     7.4
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.4
+    ],
+    [
+     "Falling (SW)",
+     2.7,
+     7.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.7 to 7]; Sitting[0 to 2.4]",
+   "description": "Falling (RS) on the bed from sitting on the bed",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/Fall/06": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/06.mp4",
+   "sha256": "aa074bdcf93026e60ea764752763e836c4c0b1b15eaf70b39cc7e1708421fefb",
+   "frames": 183,
+   "fps": 29.855,
+   "size": "1280x720",
+   "seconds": 6.128,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.66
+    ],
+    [
+     "fall",
+     0.66,
+     3.74
+    ],
+    [
+     "fallen",
+     3.74,
+     6.12
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.0
+    ],
+    [
+     "Falling (SW)",
+     1.1,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[1.1 to 6]; Sitting[0 to 1]",
+   "description": "Falling (LS) on the bed from sitting on the bed then falling (RS) to the floor",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/Fall/07": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/07.mp4",
+   "sha256": "7931179693dd93e45cf0510d6e1d8caa3313fbdf2c46a53bcf7646992b11a4ec",
+   "frames": 188,
+   "fps": 29.817,
+   "size": "1280x720",
+   "seconds": 6.319,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.22
+    ],
+    [
+     "other",
+     1.22,
+     2.06
+    ],
+    [
+     "fall",
+     2.06,
+     3.38
+    ],
+    [
+     "fallen",
+     3.38,
+     6.3
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.6
+    ],
+    [
+     "Falling (SW)",
+     2.4,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.4 to 6]; Walking[0 to 1.6]",
+   "description": "Walking then falling (LS) on the floor",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/Fall/08": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/08.mp4",
+   "sha256": "2ac92f95aff7b35deac501250f17c0b406f1c707632f4080007791b26a6e4bc1",
+   "frames": 187,
+   "fps": 29.884,
+   "size": "1280x720",
+   "seconds": 6.256,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.56
+    ],
+    [
+     "fall",
+     1.56,
+     3.0
+    ],
+    [
+     "fallen",
+     3.0,
+     6.24
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.2
+    ],
+    [
+     "Falling (BW)",
+     2.3,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[2.3 to 6]; Sitting[0 to 2.2]",
+   "description": "Falling backward on the bed from sitting on the bed",
+   "recorded": "Day (Lights Off)"
+  },
+  "Subject_4/Fall/09": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/09.mp4",
+   "sha256": "0c0e626c816214436dcedd154fff142a42cc04445a665351fdf8a2b6809dd5d4",
+   "frames": 181,
+   "fps": 29.84,
+   "size": "1280x720",
+   "seconds": 6.065,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.42
+    ],
+    [
+     "fall",
+     1.42,
+     2.7
+    ],
+    [
+     "fallen",
+     2.7,
+     6.06
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.0
+    ],
+    [
+     "Falling (BW)",
+     2.3,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (BW)[2.3 6]; Sitting[0 to 2]",
+   "description": "Falling backward on the bed from sitting on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/10": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/10.mp4",
+   "sha256": "e00d0a0d827eb19a71a2de989af2b47fe7181dbe1c13f30ff32c71932b10e068",
+   "frames": 151,
+   "fps": 29.856,
+   "size": "1280x720",
+   "seconds": 5.056,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "other",
+     0.0,
+     1.48
+    ],
+    [
+     "fall",
+     1.48,
+     2.86
+    ],
+    [
+     "fallen",
+     2.86,
+     5.06
+    ]
+   ],
+   "own": [
+    [
+     "Reading",
+     0.0,
+     2.1
+    ],
+    [
+     "Sitting",
+     0.0,
+     2.1
+    ],
+    [
+     "Falling (FW)",
+     2.2,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (FW)[2.2 to 5]; Reading[0 to 2.1]; Sitting[0 to 2.1]",
+   "description": "Reading a book while sitting on the chair then falling (FW) on the ground",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/11": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/11.mp4",
+   "sha256": "3a5ac3e006b4b184f1c76fec5a8fe1e3db57c2de046c357546b3a76f0d167b15",
+   "frames": 136,
+   "fps": 29.815,
+   "size": "1280x720",
+   "seconds": 4.56,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.0,
+     1.0
+    ],
+    [
+     "fall",
+     1.0,
+     2.02
+    ],
+    [
+     "fallen",
+     2.02,
+     4.58
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     1.0
+    ],
+    [
+     "Falling (FW)",
+     1.2,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[1.2 to 4]; Walking[0 to 1]",
+   "description": "Walking then falling (FW: only waist to toe is visible after falling)",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/12": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/12.mp4",
+   "sha256": "dbea18d773a46e9af2911787bc909d9eca24cebc9a45329563ed884ff68222b4",
+   "frames": 138,
+   "fps": 29.836,
+   "size": "1280x720",
+   "seconds": 4.624,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     0.92
+    ],
+    [
+     "fall",
+     0.92,
+     2.28
+    ],
+    [
+     "fallen",
+     2.28,
+     4.64
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.3
+    ],
+    [
+     "Falling (FW)",
+     1.5,
+     4.0
+    ]
+   ],
+   "own_text": "Falling (FW)[1.5 to 4]; Sitting[0 to 1.3]",
+   "description": "Falling (FW)to the floor from sitting on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/13": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/13.mp4",
+   "sha256": "8a0be863f3d25149bf9fd795f603baaeb5e0c580180b7653e31b5cb4a25671cc",
+   "frames": 149,
+   "fps": 29.84,
+   "size": "1280x720",
+   "seconds": 4.992,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "fall",
+     0.0,
+     1.08
+    ],
+    [
+     "fallen",
+     1.08,
+     5.0
+    ]
+   ],
+   "own": [
+    [
+     "Falling (SW)",
+     0.3,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (SW)[0.3 to 5]",
+   "description": "Falling (sideways) on the bed from sitting on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/14": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/14.mp4",
+   "sha256": "20c40c92d64000eec9e92a07dd1c2495fd11d5d1bf362228a7cb2f6d1d2b0db5",
+   "frames": 157,
+   "fps": 29.907,
+   "size": "1280x720",
+   "seconds": 5.248,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "fall",
+     0.0,
+     3.26
+    ],
+    [
+     "fallen",
+     3.26,
+     5.24
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     0.8
+    ],
+    [
+     "Falling (SW)",
+     0.8,
+     5.0
+    ]
+   ],
+   "own_text": "Falling (SW)[0.8 to 5]; Sitting[0 to 0.8]",
+   "description": "Falling (RS) on the bed from sitting on the bed then falling (LS) to the floor",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/15": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/15.mp4",
+   "sha256": "4a1867bbff15a80893f081419b2953bb55b0fccb29e66c80c809dd8e0c02144f",
+   "frames": 145,
+   "fps": 29.9,
+   "size": "1280x720",
+   "seconds": 4.848,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     1.18
+    ],
+    [
+     "fall",
+     1.18,
+     2.58
+    ],
+    [
+     "fallen",
+     2.58,
+     4.84
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     1.7
+    ]
+   ],
+   "own_text": "Falling (FW); Sitting[0 to 1.7]",
+   "description": "Falling (FW) on the floor from sitting on the bed",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/16": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/16.mp4",
+   "sha256": "f2158b2acc02dd532c918e5d73cb60fc78b243babc4652f6cb41be9c2cb5b2f4",
+   "frames": 212,
+   "fps": 29.835,
+   "size": "1280x720",
+   "seconds": 7.105,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "walk",
+     0.24,
+     2.98
+    ],
+    [
+     "fall",
+     2.98,
+     4.08
+    ],
+    [
+     "fallen",
+     4.08,
+     7.1
+    ]
+   ],
+   "own": [
+    [
+     "Walking",
+     0.0,
+     2.9
+    ],
+    [
+     "Falling (FW)",
+     3.2,
+     7.0
+    ]
+   ],
+   "own_text": "Falling (FW)[3.2 to 7]; Walking[0 to 2.9]",
+   "description": "Walking then falling (FW) on the floor",
+   "recorded": "Day (Lights On)"
+  },
+  "Subject_4/Fall/17": {
+   "path": "videos/stage2-public/gmdcsa24/Subject 4/Fall/17.mp4",
+   "sha256": "ee5a78873971ccedf0445625e1b4f13c6b3dcc12598063842b9f97d23fb9acc2",
+   "frames": 207,
+   "fps": 29.873,
+   "size": "1280x720",
+   "seconds": 6.928,
+   "first_pts": 0.0,
+   "largest_frame_gap": 0.048,
+   "omnifall": [
+    [
+     "sitting",
+     0.0,
+     2.14
+    ],
+    [
+     "fall",
+     2.14,
+     3.48
+    ],
+    [
+     "fallen",
+     3.48,
+     6.94
+    ]
+   ],
+   "own": [
+    [
+     "Sitting",
+     0.0,
+     2.6
+    ],
+    [
+     "Falling (SW)",
+     2.8,
+     6.0
+    ]
+   ],
+   "own_text": "Falling (SW)[2.8 to 6]; Sitting[0 to 2.6]",
+   "description": "Falling (LS) on the bed from sitting on the bed",
+   "recorded": "Day (Lights On)"
+  }
+ }
+}

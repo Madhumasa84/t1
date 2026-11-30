@@ -49,7 +49,7 @@ The real-model replay used a two-person image, a single-person video frame, and 
 
 ## Stage 2 — Measure sitting time
 
-- [ ] `feature/sitting-time`
+- [x] `feature/sitting-time`
 
 Use the existing posture estimator to record sitting intervals for each visible track. Keep unclear intervals separate so hidden legs don’t inflate sitting time.
 
@@ -101,13 +101,187 @@ Scored afterwards on the same recordings, and not part of the comparison planned
 
 To reproduce the tables, run `python stage2_checks/score.py --check`. The folder holds the hand labels, the per-frame labels from both versions, the clip checksums and a script that reruns both versions. The Mixkit clips are in `videos/stage2-unseen/` and download from `https://assets.mixkit.co/videos/ID/ID-720.mp4`. Videos stay on this machine and out of the repository. Stage 2 stays open: the false sitting under covers, the missed sitting behind tables and in frontal views, and the two-person check remain unresolved.
 
+**Per-track interval recording (25 November 2026).** Saved-video processing and the browser preview now share one recorder, `PostureIntervals` in `posture.py`. It turns each track's final posture labels into sitting and unclear intervals, using the recording's timestamps for videos and elapsed time for live input. The README explains the counting rules, the `sitting_time_by_track_id` report section and the `posture_intervals` history table. The posture labels themselves are unchanged: `run_versions.py --check upfall_cam1` reproduced the saved labels exactly. Timestamped tests with hand-worked totals cover two simultaneous tracks in different postures, sitting → unclear → sitting, irregular frame spacing, a disappearance, a disconnect, a new session, a reused display ID and the end of a video. The same observations fed through the saved-video pipeline and the preview server produce identical intervals.
+
+Real-model replays at full frame rate. Each total equals the sum of its intervals.
+
+| Clip | Hand label | Sitting intervals (s) | Sitting | Unclear |
+|---|---|---|---|---|
+| `v6.mp4`, 21.00 s, one track | Lowers onto the sofa 7.5–8.0 s, seated to the end | 7.68–8.24, 9.08–10.08, 10.52–21.00 | 12.04 s | 4.52 s: 4.44–7.68, 8.24–9.08, 10.08–10.52 |
+| `v4.mp4`, 7.64 s, one track | Seated throughout | 0.30–0.83, 1.17–1.50, 1.83–1.90, 4.40–6.11, 6.44–6.57 | 2.77 s | 4.87 s, longest 1.90–4.40 |
+| `v10.mp4`, 20.56 s, five tracks | Two people lying under a duvet throughout | Track 1: 1.36–1.84, 3.84–4.28, 5.04–5.16, 5.80–6.00, 6.36–8.52, 10.36–11.44, 13.20–13.72, 15.32–16.68. Track 8: 20.44–20.56 | 6.48 s, all false | 17.12 s |
+
+In `v6.mp4` the first sitting label falls inside the one-second tolerance of the sit-down. Of the 13.0 seconds seated after 8.0 seconds, 11.72 count as sitting. The two unclear spans while seated (1.28 seconds) split one hand-labeled interval into three, which counts as two extra intervals under the proposed scoring. `v4.mp4` keeps 2.77 of 7.64 seated seconds in five pieces. In `v10.mp4` the known false labels become 6.48 seconds of sitting in nine intervals: 6.36 seconds on track 1, which holds both people for most of the clip, and 0.12 seconds on track 8 in the last frames. The longest false interval is 2.16 seconds. Six of the nine are shorter than 0.6 seconds, but `v4.mp4` also has a genuine 0.07-second interval, so a minimum duration would discard real sitting as well.
+
+Live check. `v6.mp4` was sent to the real preview server as JPEG frames at the video's own pace, as a browser camera would send them. The server processed 100 of 525 frames (4.7 per second) and recorded 11.72 seconds of sitting in three intervals and 3.94 seconds unclear, against 12.04 and 4.52 seconds in the replay. When the frames stopped, the server's idle check closed the intervals at the last processed frame and saved them to SQLite, where the totals matched. The presence history also logged a coverage gap after the first frame. This is existing behavior: the first inference most likely took more than 3 seconds to warm up. No physical webcam or browser was available for this check. The independent final-check clip with a visible stand-up and two people in different postures is still needed.
+
+**Two-person check (26 November 2026).** No local clip had two seated people with one standing up: `v9.mp4` has three people seated throughout, and the rest show one person or two people lying down. The test used Pexels video 4008311, a continuous 24.84-second shot. Woman A, in a yellow T-shirt on the left, stays seated throughout. Woman B, in a white hoodie on the right, leaves the seat at 6.7 seconds, walks past the camera, is out of view from 7.5 to 9.8 seconds, and then stands in the kitchen. The labels and the rule assigning boxes to people were written before any model ran. The files are in `stage2_checks/two_person*`, and `python stage2_checks/timer_check.py --labels two_person_labels.json --check` reproduces the result.
+
+The check fails at posture labeling, so it does not yet test the timers.
+
+| Person | Track IDs | Seated (labeled) | Counted as sitting | Where the seated time went |
+|---|---|---|---|---|
+| A | 1, all 621 frames | 0–24.84 s | 0 s | Unclear 24.80 s, no matched pose 0.04 s |
+| B | 2 until 7.52 s, then 5 from 9.84 s | 0–6.70 s | 0 s | Unclear 6.72 s; the frame at 6.68 s lasts until 6.72 s |
+
+Detection and tracking held. Neither track ever moved to the other person, a box covering both women at 7.44 seconds stayed untracked for that one frame, and no sitting time went to the wrong person or to a merged box. B was absent from 7.60 to 9.76 seconds, matching her labeled time out of view, and track 5 labeled her standing on 303 of its 375 frames. The recorded intervals match the per-frame labels exactly. B's timer never started, so its stop against the ±1-second tolerance could not be measured. A's timer did not keep counting through the stand-up because it never ran.
+
+The cause is camera framing. The bottom of the frame cuts through both women's laps, and every seated box reaches it. No seated frame has a knee at the 0.30 joint cutoff: the median best knee confidence is 0.03 for A and 0.02 for B, and the median best hip is 0.16 for both. Both sitting rules need a knee, so the estimator returns unclear by design. This is the same pattern as Mixkit 250, where the lap and legs are out of frame. The two-person timer question still needs a clip that shows both people's knees, framed like the proposed wider camera placement.
+
+**One-person timer checks (26 November 2026).** No public clip qualified for a two-person check with hips and knees in view. Of Pexels 7969387, 8484797 and 9354153, none keeps a seated person's hips and knees visible through the other person's sit-down. The user then supplied three local clips, kept on this machine only. Each shows one person, so together they test one timer at a time. vv2 covers A's role of sitting without a break, vv1 the stop at a stand-up, and vv3 the start at a sit-down. They do not answer the two-person questions of A continuing to count while B moves, or time going to the wrong person. Both two-person checks stay open. The labels were written before any model ran, and `python stage2_checks/timer_check.py --labels one_person_vv1_labels.json --check` (and likewise for `vv2` and `vv3`) reproduces each result.
+
+| Clip | Labeled | Timer | Error | Sitting counted | Lost | Gained | Track IDs |
+|---|---|---|---|---|---|---|---|
+| vv1, 36.32 s, man in silhouette with a cane | Seated 0–11.5 s, stand-up at 11.5 s | Sitting 0.32–12.36 s | Stops +0.86 s | 11.20 of 11.50 s | 0.32 s, the 0.3-second hold at the start | 0.84 s while rising | 1 throughout; no box for two frames at 12.84–12.88 s, bent over the cane |
+| vv2, 10.92 s, man seated with a white cane | Seated throughout | Sitting 0.32–10.92 s | No transition | 10.60 of 10.92 s | 0.32 s, the hold at the start | 0 s | 1 on all 273 frames |
+| vv3, 15.70 s, man sits astride a chair | Walks in at 4.0 s, sit-down at 8.9 s | Sitting 8.63–8.68 s, then 9.22–12.97 s | First sitting frame −0.27 s; sustained sitting +0.32 s | 3.75 of 6.80 s | 3.00 s: unclear 2.67 s from 12.97 s to the end, hold 0.33 s | 0.04 s, one frame during the descent | 1 from 4.42 s; the first detected frame was untracked |
+
+Every timer moved within the one-second tolerance, and no clip had an ID change. The recorded intervals match the per-frame labels in all three. Hips and knees were confident in every seated frame: the median best confidence was 0.99 or higher.
+
+Two estimator behaviors account for the timing. In `vv1.mp4` the label stays sitting for 0.86 seconds after his hips leave the seat, because he rises slowly while bent forward with his thighs still level. That is within the tolerance but close to its edge. In `vv3.mp4`, seen from the front while he sits astride the chair, each knee drops 0.48–0.79 of the thigh's length below the hip in the frames sampled after he sits. The flat-thigh rule calls sitting only up to 0.60, and the shortened-thigh rule needs at least 0.75 on both sides. From 12.97 seconds he leans on the chair back, the left thigh measures 0.61–0.64 and the right 0.73–0.79, so neither rule applies and 2.67 seated seconds are labeled unclear. The same rule fired once during his descent at 8.63 seconds, when both thighs measured 0.81 with his hips still above the seat. The estimator is unchanged; these are findings for the accuracy review.
+
+**Public multi-camera check (28 November 2026).** With no household camera installed yet, the sitting rules were run on public footage instead: three scenarios of the Multiple Cameras Fall Dataset (MCFD; Auvinet et al., Université de Montréal technical report 1350, 2010), a 409 MB download. In chute18 and chute21 one actor walks in, sits in an armchair for 3.0–6.2 seconds, stands up and falls onto a mattress. In chute14 the actor lies on a two-seat sofa with bent knees, gets up and falls. Eight wide-angle 720 × 480 cameras, high on the walls and in the corners of a 9.0 × 4.7 m room, film every scenario, making 24 clips. Two public annotations exist, OmniFall's and the dataset's own, and both were copied into `stage2_checks/mcfd_labels.json` before any model ran. They differ by up to about 1.5 seconds, so a state counts only where both agree, and each sit-down and stand-up spans both. The AVI headers declare 120 fps, but the annotations and the report's camera delays fit 30 fps, so `timer_check.py` gives the pipeline 30 fps frame times. Each clip ran once through the saved-video pipeline, about 100 minutes on CPU in all. The visible-lower-leg rule was scored on the same model outputs by replaying `posture.py`'s hold and interval recorder on its raw labels. Replayed on the current rule's raw labels, the same code reproduced the pipeline's final labels and intervals on all 24 clips. `python stage2_checks/mcfd_check.py --check` reproduces the tables.
+
+Each camera saw two seated periods, one in chute18 and one in chute21. Both rules started and stopped on time in the same views.
+
+| Camera | Seated, both annotations agree | Counted as sitting, current rule | Visible-lower-leg rule | Timer started within 1 s | Stopped within 1 s |
+|---|---|---|---|---|---|
+| 1 | 8.4 s | 0.9 s | 0.4 s | 0 of 2 | 1 of 2 |
+| 2 | 8.4 s | 0.2 s | 0.2 s | 1 of 2 | 0 of 2 |
+| 3 | 8.3 s | 0 s | 0 s | 0 of 2 | 0 of 2 |
+| 4 | 8.4 s | 0 s | 0 s | 0 of 2 | 0 of 2 |
+| 5 | 8.4 s | 0 s | 0 s | 0 of 2 | 0 of 2 |
+| 6 | 9.5 s | 1.1 s | 1.1 s | 1 of 2 | 1 of 2 |
+| 7 | 8.4 s | 0.8 s | 0.8 s | 1 of 2 | 1 of 2 |
+| 8 | 8.3 s | 1.7 s | 0.3 s | 1 of 2 | 1 of 2 |
+| All | 68.0 s | 4.7 s (7%) | 2.9 s (4%) | 4 of 16 | 4 of 16 |
+
+The on-time starts and stops flatter the timers: no view counted half its seated time. The best, chute18 camera 8, started and stopped on time but counted 1.47 of 3.00 seconds, in two intervals. chute21 camera 2 started on time and stopped 5.1 seconds early. Neither rule called sitting while the actor was upright (93.2 seconds) or lying on the floor after a fall (44.1 seconds). Both counted 1.0 of 55.4 seconds as sitting while the actor lay on the sofa: 0.83 seconds on camera 1, 0.10 on camera 2 and 0.07 on camera 8. In those frames a knee had a confident ankle below it, so the visible-lower-leg rule counted them too.
+
+The current rule missed 63.3 seated seconds and the visible-lower-leg rule 65.1. By the first step that failed:
+
+| First failing step | Current rule | Visible-lower-leg rule |
+|---|---|---|
+| No person box | 20.0 s | 20.0 s |
+| A box but no matched pose | 25.1 s | 25.1 s |
+| A box without a track ID | 0.4 s | 0.4 s |
+| The 0.3-second hold after a label change | 11.4 s | 10.9 s |
+| Estimator said unclear | 6.2 s | 8.6 s |
+| Estimator said standing or lying down | 0.2 s | 0.2 s |
+
+Almost three quarters of the missed time was lost before the posture rules ran. The detector boxed the seated actor in 71 percent of seated time, and a pose matched in 34 percent. Seated boxes were small: the median per view was 28 to 148 pixels tall, in frames processed at 640 × 426. chute21 camera 6 never tracked the actor in the tub armchair during the 6.2 seated seconds, although the actor is in plain view, and chute18 camera 2 shows the actor only partly, at the frame edge. A matched pose was not enough. In chute18 the actor is largest on camera 5, with a pose on 84 percent of seated frames, and near the edge of the wide-angle view on camera 1, with a pose on every seated frame. They counted 0 and 0.33 seconds, mostly because the estimator returned unclear. Where a pose matched, the current rule's raw label was sitting on 71 percent of frames (the visible-lower-leg rule's on 61 percent), but in short runs between frames with no pose or an unclear label. The hold reports a posture only after it has lasted 0.3 seconds, nine frames here, so short runs never reached the final label: chute21 camera 4 had 31 raw sitting frames in 22 runs of at most three frames, and counted nothing.
+
+High wide-angle cameras like these suit the sitting rules poorly, mainly because detection and pose fail on a small, foreshortened seated person. The footage differs from the planned household camera in several ways at once (height, lens distortion, 720 × 480 resolution and 2010-era compression), so it cannot say which matters most. It agrees with the one-person checks, where nearby phone clips with the whole body large in the frame (vv1 and vv2) kept 97 percent of seated time. The household camera should show a seated person large in the frame, hips to feet, rather than cover the whole room from a high corner.
+
+The visible-lower-leg rule gained nothing here. It removed no false sitting and cut the counted seated time from 4.7 to 2.9 seconds, on cameras 8 (1.7 to 0.3 seconds) and 1 (0.9 to 0.4). Lying under covers, the case it was meant for, does not occur in this footage, so the rule stays undecided and the code is unchanged.
+
+The OmniFall segments in `mcfd_labels.json` are licensed CC BY-NC-SA 4.0. The MCFD videos state no licence, and the dataset page asks users to cite the technical report. The videos stay on this machine in `videos/stage2-public/`. Stage 2 stays open: the household camera position, false sitting under covers, and the two-person check with both people's knees in view.
+
+**Public home-recording check (29 November 2026).** The same check was run on GMDCSA24 (Alam et al., Data in Brief, 2024; MIT licence): 160 clips, 21.5 minutes in all, in which four people at home sit on a bed, a chair or the floor, lie on a bed, walk, exercise and fall, by day and night. Each room is filmed by one fixed camera near eye level, judging by the frames, not from a high corner, and a seated person's box is a median 40 to 70 percent of the frame height per subject. The clips are 1280 × 720 (142, processed at 640 × 360) or 640 × 480 (18), at about 30 or 15 fps. The two public annotations, OmniFall's segments and the dataset's own free-text periods, were copied into `stage2_checks/gmdcsa24_labels.json` before any model ran. OmniFall calls sitting while reading, writing or drinking "other", so a moment counts as seated where the dataset's own labels say sitting and OmniFall says sitting or other. The midpoint frame of every such span was looked at. 77 of 79 showed the person seated, and the other two (kneeling over a notebook, and on all fours after push-ups) are left out. A timer start is scored only where OmniFall labels a movement into the seat (sitting down, or rising from lying to sitting), and a stop only where it labels one out (standing up, lying down or falling). Each clip ran once through the saved-video pipeline, about 90 minutes on CPU in all. `python stage2_checks/gmdcsa24_check.py --check` reproduces the tables.
+
+| Subject | Seated, both annotations agree | Counted as sitting, current rule | Visible-lower-leg rule | Timer started within 1 s | Stopped within 1 s |
+|---|---|---|---|---|---|
+| 1 | 39.2 s | 8.9 s | 8.9 s | 4 of 5 | 4 of 12 |
+| 2 | 58.8 s | 31.8 s | 22.8 s | 4 of 4 | 5 of 5 |
+| 3 | 104.8 s | 83.9 s | 81.6 s | 6 of 6 | 5 of 6 |
+| 4 | 115.9 s | 75.1 s | 67.3 s | 5 of 5 | 7 of 9 |
+| All | 318.7 s | 199.6 s (63%) | 180.6 s (57%) | 19 of 20 | 21 of 32 |
+
+The timer columns are for the current rule. Every timer that started stopped within the tolerance. The 11 missed stops belong to people already seated when the clip begins, for 0.26 to 2.58 seconds before they stand up or fall, whose timer never started. The one late start, `Subject_1/ADL/05`, came 4.6 seconds after he sat on the bed to read. Neither rule called sitting while a person was upright (179.2 seconds), lying uncovered on a bed or the floor (26.4 seconds) or on the floor after a fall (173.9 seconds).
+
+The current rule missed 119.0 seated seconds and the visible-lower-leg rule 138.1. By the first step that failed:
+
+| First failing step | Current rule | Visible-lower-leg rule |
+|---|---|---|
+| No person box | 0.7 s | 0.7 s |
+| A box but no matched pose | 0.5 s | 0.5 s |
+| A box without a track ID | 0.1 s | 0.1 s |
+| The 0.3-second hold after a label change | 48.3 s | 54.6 s |
+| Estimator said unclear | 65.2 s | 78.0 s |
+| Estimator said standing or lying down | 4.3 s | 4.3 s |
+
+Unlike the high cameras, detection, pose and tracking lost only 1.3 seconds. The losses come from the posture rules. Where a pose matched, the raw label was sitting on 77 percent of seated frames and unclear on 22 percent. Grouped by the seat each clip's description names, unclear was rarest on the floor (12 percent of frames, with 49.7 of 63.8 seconds counted) and on beds (17 percent, 98.9 of 155.3 seconds), and most common on chairs (49 percent, 8.4 of 24.2 seconds). Clips naming more than one seat, or none, counted 42.7 of 75.4 seconds. Subject 1 faces the camera on a chair while reading in `ADL/07` and `ADL/11`, which counted 0 and 5 percent of their seated time, although his seated box is the largest in the dataset. The saved frames hold no joint positions, so this check cannot say which rule returned unclear. In `vv3.mp4`, also seen from the front on a chair, it was the thigh-length rules. The 48.3 seconds lost in the hold are frames whose raw label was sitting while the final label had not yet changed.
+
+A camera near eye level with the seated person large in the frame removes the failures that dominated the high cameras. 19 of 20 timers started on time and every timer that started stopped on time. This supports the camera advice above. Seated time is still undercounted by 37 percent, because the estimator returns unclear. The rate is highest on chairs, but beds, with half the seated time, lose the most: 56.4 seconds. That is the next thing to examine in the estimator.
+
+The visible-lower-leg rule again removed no false sitting, because there was none. It cut the counted seated time by 19.1 seconds, all in five clips of sitting on the edge of a bed (`Subject_4/ADL/09` fell from 11.7 to 3.9 seconds). It started `Subject_2/ADL/14`'s timer 1.9 seconds late and never started `Subject_2/ADL/01`'s. Nobody lies under covers in GMDCSA24, so the rule stays undecided and the code is unchanged.
+
+The OmniFall segments in `gmdcsa24_labels.json` are licensed CC BY-NC-SA 4.0, and the dataset's videos and labels MIT. The videos stay on this machine in `videos/stage2-public/gmdcsa24/`. Stage 2 stays open: where to place the household camera, false sitting under covers, the two-person check with both people's knees in view, and the unclear labels on seated people.
+
+**Posture estimator change (30 November 2026).** The saved frames hold no joint positions, so `stage2_checks/pose_cache.py` reran the saved-video pipeline on every labeled clip set and kept the joints of every pose passed to the estimator, 54,775 poses in all. They are stored in `pipeline_results/poses/`, outside the repository. The 184 GMDCSA24 and MCFD reruns reproduced their saved frames exactly. In the other sets, the recorded labels reproduce each check's saved labels. The poses are therefore the model outputs the earlier checks scored, and posture rules can now be tried on them without models.
+
+Of 8,270 tracked poses on GMDCSA24's seated people, the old rules called 77 percent sitting and 22 percent unclear. Among the unclear poses, three patterns dominated:
+- 40 percent had one thigh passing the shortened-thigh test while the other knee dropped 0.60–0.75 of the thigh's length. That falls between the flat-thigh rule (up to 0.60) and the shortened-thigh rule (from 0.75), so neither applied. This was 76 percent of unclear poses on beds, and the same gap left 2.67 seconds unclear in `vv3.mp4`.
+- 28 percent had both thighs shorter than a quarter of the torso, pointing almost straight at the camera. This was 87 percent of unclear poses on chairs.
+- 14 percent had a torso leaning too far from vertical.
+
+`estimate_posture` now applies three changes:
+1. The shortened-thigh test starts where the flat-thigh test ends, at a knee drop of 0.60 of the thigh's length instead of 0.75. A steeper thigh still means standing unless it projects shorter than both the torso and the shin.
+2. A thigh shorter than a quarter of the torso counts as shortened when its shin shows, at least a quarter of the torso long.
+3. A leg counts only with a confident ankle below its knee: the visible-lower-leg rule from the earlier checks. A knee guessed under a duvet or behind furniture is no longer evidence of sitting.
+
+Legs whose ankles are hidden now leave the posture unclear by design, so the household camera must show a seated person hips to feet. The rules were chosen on the GMDCSA24 poses and checked against the 18-clip set and the development clips. MCFD was scored only after the choice. Four unit tests cover the changes, and three of them fail on the old estimator.
+
+Before and after on the same model outputs. Each set is scored the way its own check scores it, from the replayed 0.3-second hold and interval recorder:
+
+| Set | Measure | Before | After |
+|---|---|---|---|
+| GMDCSA24, eye-level home cameras | Seated time counted | 199.6 of 318.7 s (63%) | 247.1 s (78%) |
+| | Timers started, stopped within 1 s | 19 of 20, 21 of 32 | 19 of 20, 30 of 32 |
+| | Sitting while upright, lying, or on the floor after a fall | 0 of 379.5 s | 0 s |
+| 18-clip set from the pose-confidence test | False sitting while lying under covers | 4.75 of 93.25 s | 0 s |
+| | Seated time counted | 38.13 of 105.52 s | 34.02 s |
+| | Sitting while standing | 0 of 18.30 s | 0 s |
+| Development clips | `v10.mp4`, false sitting under a duvet | 6.48 of 20.56 s | 0 s |
+| | `v4.mp4`, seated with the legs out of frame | 2.77 of 7.64 s | 0 s |
+| | `v6.mp4`, seated after 8.0 s | 11.72 of 13.00 s | 9.00 s |
+| Phone clips | Seated time counted in vv1, vv2, vv3 | 11.20, 10.60, 3.75 s | 11.20, 10.60, 6.76 s |
+| | Timer errors: vv1 stop, vv3 start | +0.86 s, −0.27 s | unchanged |
+| | Two-person clip, laps out of frame | 0 s counted | 0 s |
+| MCFD, high ceiling cameras | Seated time counted | 4.7 of 68.0 s | 4.1 s |
+| | Timers started, stopped within 1 s | 4 of 16, 4 of 16 | unchanged |
+| | Sitting while lying on the sofa, upright, on the floor | 1.0 of 55.4, 0 of 93.2, 0 of 44.1 s | 1.5, 0.1, 0 s |
+
+On GMDCSA24, seated time labeled unclear fell from 65.2 to 29.3 seconds, and time lost in the hold fell from 48.3 to 36.5 seconds. By seat:
+- Chairs: 8.4 → 22.2 of 24.2 seconds. Subject 1, who faces the camera while reading, went from 0 to 6.69 seconds in `ADL/07` and from 0.24 to 5.10 in `ADL/11`.
+- Beds: 98.9 → 119.3 of 155.3 seconds.
+- Floor: 49.7 → 49.4 of 63.8 seconds.
+- Clips naming several seats or none: 42.7 → 56.1 of 75.4 seconds.
+
+Ten timers that never ran now start and stop on time. All ten belong to people seated when the clip begins. The late start in `Subject_1/ADL/05` moved from 4.6 to 0.2 seconds after he sat down.
+
+The losses are people sitting on a bed whose ankles the model did not see confidently:
+- `Subject_4/ADL/09` fell from 11.73 to 4.19 seconds.
+- `Subject_2/ADL/14` fell from 2.74 to 0.27 seconds, and its start moved from on time to 1.7 seconds late.
+- `Subject_2/ADL/01` fell from 3.74 to 0 seconds, and its stop is now one of the two missed.
+
+In the 18-clip set:
+- False sitting disappeared from all three couple and duvet clips that had it: Mixkit 42981, 42972 and 31399.
+- UP-Fall camera 1, frontal on a chair, rose from 1.68 to 4.68 of 5.00 seconds.
+- Sit-down errors improved slightly, from +0.72 to +0.64 seconds in Mixkit 12866 and from +0.22 to +0.14 in Mixkit 50764.
+- Mixkit 29328, seated behind a pizza box, fell from 5.88 to 0.21 seconds, and its first sitting label moved from +0.31 to +2.61 seconds after the sit-down.
+- Mixkit 48751, in an armchair under a blanket, fell from 9.72 to 7.68 seconds.
+
+In `v6.mp4` the cushion hides the lower legs, so the first sitting label moved from 7.68 to 12.0 seconds, outside the tolerance. These are the hidden-leg cases the camera requirement rules out.
+
+The MCFD changes are small and come from steep ceiling views. On camera 2 of chute14 the sofa runs top to bottom in the image. Seen from above its end, the actor lying along it with knees bent and feet down looks in 2D exactly like someone seated facing the camera, and the old rules had already counted 0.1 seconds there. On camera 7 the actor walks away below a steep camera, which shortens a standing person's thighs into the widened shortened-thigh range. The hold removed most of those frames, and 0.1 seconds got through. Seated time moved within single cameras, from 1.47 to 0.33 seconds on chute18 camera 8 and from 1.13 to 2.23 on chute18 camera 6. Detection and pose matching still lose most of MCFD's seated time.
+
+`python stage2_checks/posture_change_check.py` scores both versions from `stage2_checks/posture_change_labels.json.gz` and compares the result with `posture_change_results.json`, with no models or videos. For every set it also checks that the before labels reproduce what that set already committed:
+- for GMDCSA24, MCFD and the phone clips, the saved frames and results;
+- for the 18-clip set, the final label of every track in every frame;
+- for the development clips, the totals in the 25 November interval table. The earlier checks' committed results still describe the old estimator, and their `--check` commands still reproduce them. A new `--run` would use the new one.
+
+A person partly hidden by furniture now counts as unclear rather than sitting, which is the recorded unclear time the stage asks for. False sitting under covers is resolved on every labeled clip available.
+
+**Accepted (30 November 2026).** All 40 automated tests passed, including the Stage 0 and Stage 1 regression tests. JEV rated the code and the evaluation scripts medium risk, with no strong security or missing-test signal. It was run without the JSON labels and results, which exceeded its input limit. The household accepted Stage 2, and the camera will be placed at installation to show a seated person hips to feet, from about seated height rather than a ceiling corner. The two-person check with both people's knees in view was not run, because no available clip showed it. It moves to Stage 3 and will use footage from the installed camera.
+
 ## Stage 3 — Assign activity to household members
 
 - [ ] `feature/household-profiles`
 
 Let an adult create named profiles for parents, grandparents, and children, assign a visible track, and correct a mistaken assignment. A temporary track ID is valid only for that track. Leave uncertain activity unassigned and exclude it from individual totals.
 
-**Ready to merge when** two people crossing paths, someone leaving and returning, and a restart all preserve correct attribution or leave it open for review. Correct an assignment and verify the affected person’s activity history.
+**Ready to merge when** two people crossing paths, someone leaving and returning, and a restart all preserve correct attribution or leave it open for review. Correct an assignment and verify the affected person’s activity history. Include the two-person sitting check carried over from Stage 2, filmed by the installed camera with both people's knees in view. One person's sitting time must keep counting while the other sits down or stands up, and no sitting time may go to the wrong person.
 
 **Optional follow-up branch** `feature/returning-member-recognition`. Take this up separately if the household needs hands-free identification. Test unfamiliar visitors, similar-looking relatives, poor lighting, and children with guardian approval. Require zero false family assignments on the agreed holdout clips and report how often recognition leaves someone unassigned.
 
