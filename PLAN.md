@@ -49,7 +49,7 @@ The real-model replay used a two-person image, a single-person video frame, and 
 
 ## Stage 2 — Measure sitting time
 
-- [ ] `feature/sitting-time`
+- [x] `feature/sitting-time`
 
 Use the existing posture estimator to record sitting intervals for each visible track. Keep unclear intervals separate so hidden legs don’t inflate sitting time.
 
@@ -271,11 +271,9 @@ The MCFD changes are small and come from steep ceiling views. On camera 2 of chu
 - for the 18-clip set, the final label of every track in every frame;
 - for the development clips, the totals in the 25 November interval table. The earlier checks' committed results still describe the old estimator, and their `--check` commands still reproduce them. A new `--run` would use the new one.
 
-Stage 2 stays open:
-- The household camera position: it must show a seated person hips to feet, from about seated height rather than a ceiling corner.
-- The two-person check with both people's knees in view.
-
 A person partly hidden by furniture now counts as unclear rather than sitting, which is the recorded unclear time the stage asks for. False sitting under covers is resolved on every labeled clip available.
+
+**Accepted (30 November 2026).** All 40 automated tests passed, including the Stage 0 and Stage 1 regression tests. JEV rated the code and the evaluation scripts medium risk, with no strong security or missing-test signal. It was run without the JSON labels and results, which exceeded its input limit. The household accepted Stage 2, and the camera will be placed at installation to show a seated person hips to feet, from about seated height rather than a ceiling corner. The two-person check with both people's knees in view was not run, because no available clip showed it. It moves to Stage 3 and will use footage from the installed camera.
 
 ## Stage 3 — Assign activity to household members
 
@@ -283,7 +281,7 @@ A person partly hidden by furniture now counts as unclear rather than sitting, w
 
 Let an adult create named profiles for parents, grandparents, and children, assign a visible track, and correct a mistaken assignment. A temporary track ID is valid only for that track. Leave uncertain activity unassigned and exclude it from individual totals.
 
-**Ready to merge when** two people crossing paths, someone leaving and returning, and a restart all preserve correct attribution or leave it open for review. Correct an assignment and verify the affected person’s activity history.
+**Ready to merge when** two people crossing paths, someone leaving and returning, and a restart all preserve correct attribution or leave it open for review. Correct an assignment and verify the affected person’s activity history. Include the two-person sitting check carried over from Stage 2, filmed by the installed camera with both people's knees in view. One person's sitting time must keep counting while the other sits down or stands up, and no sitting time may go to the wrong person.
 
 **Optional follow-up branch** `feature/returning-member-recognition`. Take this up separately if the household needs hands-free identification. Test unfamiliar visitors, similar-looking relatives, poor lighting, and children with guardian approval. Require zero false family assignments on the agreed holdout clips and report how often recognition leaves someone unassigned.
 
