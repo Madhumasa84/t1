@@ -11,9 +11,10 @@ INSIDE_LEFT = [20, 100, 80, 190]  # wholly inside LEFT, 27 percent of their unio
 
 
 def segments(observations, end=None):
+    """Observations are (now, boxes) or (now, boxes, tracks whose box holds a second body)."""
     recorder = TrackSegments()
-    for now, boxes in observations:
-        recorder.observe(boxes, now)
+    for now, boxes, *shared in observations:
+        recorder.observe(boxes, now, *shared)
     recorder.close(end)
     return [(track, start, stop, ended_by) for _, track, start, stop, ended_by in recorder.segments]
 
@@ -104,6 +105,14 @@ def test_side_by_side_boxes_below_the_overlap_limit_stay_in_one_segment():
 def test_an_untracked_box_over_a_track_crowds_it():
     assert segments([(0.0, [(1, LEFT)]), (0.2, [(1, LEFT), (None, ON_LEFT)]), (0.4, [(1, LEFT)])], end=0.6) == [
         (1, 0.0, 0.2, "crowded"), (1, 0.4, 0.6, "coverage")]
+
+
+def test_a_box_holding_a_second_body_ends_its_segment():
+    # At 0.4 s the pose step finds a second body inside track 1's box. Track 2 is apart and carries on.
+    apart = [(1, LEFT), (2, RIGHT)]
+    observations = [(0.0, apart), (0.2, apart), (0.4, apart, {1}), (0.6, apart)]
+    assert sorted(segments(observations, end=.8)) == [
+        (1, 0.0, .4, "crowded"), (1, .6, .8, "coverage"), (2, 0.0, .8, "coverage")]
 
 
 def test_a_short_absence_keeps_the_segment():
@@ -237,10 +246,15 @@ class Clock:
 @pytest.fixture
 def room(tmp_path, monkeypatch):
     """Returns open(): a CameraPreview on one history file, driven by room.show(now, boxes, labels)."""
-    state = {"boxes": [], "labels": {}}
+    state = {"boxes": [], "labels": {}, "bodies": []}
     clock = Clock()
 
     def predict(model, frame, *args):
+        if model == "pose":
+            boxes = [box + [.9, 0] for box, _ in state["bodies"]]
+            joints = torch.tensor([joints for _, joints in state["bodies"]], dtype=torch.float32).reshape(-1, 17, 3)
+            return Results(frame, path="room.jpg", names={0: "person"},
+                           boxes=torch.tensor(boxes, dtype=torch.float32).reshape(-1, 6), keypoints=joints)
         boxes = [box + [.9, 0] for _, box in state["boxes"]]
         return Results(frame, path="room.jpg", names={0: "person"},
                        boxes=torch.tensor(boxes, dtype=torch.float32).reshape(-1, 6))
@@ -269,9 +283,10 @@ def room(tmp_path, monkeypatch):
             previews.append(self.preview)
             return self.preview
 
-        def show(self, now, boxes, labels=None, session="browser"):
+        def show(self, now, boxes, labels=None, session="browser", bodies=()):
+            """bodies: the pose model's skeletons, [(pose box, 17 joints)]."""
             clock.now = now
-            state["boxes"], state["labels"] = boxes, labels or {}
+            state["boxes"], state["labels"], state["bodies"] = boxes, labels or {}, list(bodies)
             self.preview.annotate(session, image)
             return {person["id"]: person for person in self.preview.in_view}
 
@@ -339,6 +354,23 @@ def test_leaving_and_returning_needs_a_new_assignment(room):
     room.close()
     preview = room.open()
     assert by_segment(preview)[segment]["sitting_seconds"] == pytest.approx(.6, abs=.002)
+
+
+def test_a_second_body_inside_a_box_ends_its_assignment(room, skeleton):
+    preview = room.open()
+    amma = preview.household.create_profile("Amma", "parent")
+    own, other = skeleton(40, 40, 70), skeleton(60, 40, 70)
+    segment = room.show(0.0, [(1, own[0])], {1: S}, bodies=[own])[1]["segment"]
+    preview.household.assign(segment, amma)
+    assert room.show(0.2, [(1, own[0])], {1: S}, bodies=[own])[1]["profile"] == amma
+    # Someone the detector does not box separately stands in front: one box, two bodies. No segment, no assignment.
+    merged = [own[0][0], 40, other[0][2], 110]
+    assert room.show(0.4, [(1, merged)], {1: S}, bodies=[own, other])[1]["segment"] is None
+    back = room.show(0.6, [(1, own[0])], {1: S}, bodies=[own])[1]
+    assert back["segment"] not in (None, segment) and back["profile"] is None
+    room.close()
+    preview = room.open()
+    assert by_segment(preview)[segment]["sitting_seconds"] == pytest.approx(.4, abs=.002)
 
 
 def test_a_new_session_ends_every_assignment(room):

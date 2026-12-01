@@ -107,7 +107,9 @@ class CameraPreview:
         _, pose, pose_classes = self.pose
         detection = video.predict_frame(detector, frame, object_classes, self.tracker.args.track_low_thresh)
         people, track_ids = video.track_people(frame, detection, self.tracker)
-        segments = self.segments.observe(video.person_boxes(people, track_ids), now)
+        joints = video.predict_frame(pose, frame, pose_classes, video.DETECTION_CONFIDENCE) if len(people) else None
+        shared = video.shared_tracks(people, joints, track_ids) if len(people) else ()
+        segments = self.segments.observe(video.person_boxes(people, track_ids), now, shared)
         for track, segment in segments.items():
             if segment not in self.segment_rows:
                 self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
@@ -119,7 +121,6 @@ class CameraPreview:
             self.posture.update({}, now)
             self.intervals.observe({}, now)
         else:
-            joints = video.predict_frame(pose, frame, pose_classes, video.DETECTION_CONFIDENCE)
             annotated, *_ = video.gated_pose_view(
                 annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now
             )

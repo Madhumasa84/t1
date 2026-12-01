@@ -27,12 +27,12 @@ if __package__:
     from .presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
-    from .household import TrackSegments
+    from .household import TrackSegments, inside
 else:
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
-    from household import TrackSegments
+    from household import TrackSegments, inside
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("yolo26n", "yolo26s", "yolo11n-pose")
@@ -40,6 +40,13 @@ CLASSES = {"person", "chair", "couch", "bed", "dining table"}
 POSE_GATE_MODEL = "yolo26s"
 POSE_MATCH_IOU = .50
 MIN_JOINTS = 4
+# A box holds a second body when an unowned pose lies this far inside it and is at least this tall relative to it.
+SECOND_BODY_INSIDE = .25
+SECOND_BODY_HEIGHT = 1 / 3
+# Two skeletons are one body when at least half of the joints both show (at least SAME_BODY_JOINTS) lie within
+# SAME_BODY_DISTANCE of the larger skeleton's size of each other.
+SAME_BODY_JOINTS = 3
+SAME_BODY_DISTANCE = .1
 DETECTION_CONFIDENCE = .25
 PREVIEW_WINDOW = "Home Tower preview"
 
@@ -111,14 +118,9 @@ def clock(seconds):
     return f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes}:{seconds:02}"
 
 
-def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, display_ids=None,
-                    intervals=None, timestamp=None):
-    """Match each usable pose to a distinct detector person box.
-
-    With an interval recorder, record the final labels at timestamp and show each track's sitting total.
-    """
-    confidence = pose.keypoints.conf
-    usable = (confidence >= JOINT_CONFIDENCE).sum(dim=1) >= MIN_JOINTS
+def match_poses(people, pose):
+    """The usable poses, and {person box index: usable pose index} pairing each with at most one detector box."""
+    usable = (pose.keypoints.conf >= JOINT_CONFIDENCE).sum(dim=1) >= MIN_JOINTS
     poses = pose[usable]
     matches = {}
     if len(people) and len(poses):
@@ -129,7 +131,50 @@ def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, d
         for person, joint_pose in zip(*linear_sum_assignment(scores, maximize=True)):
             if valid[person, joint_pose]:
                 matches[person] = joint_pose
+    return poses, matches
 
+
+def same_body(first, second):
+    """Do two skeletons, each (xyxy, 17 joints as (x, y, confidence)), put most of the joints both show confidently
+    in the same places? The pose model sometimes outlines one person twice, the second time partly or stretched."""
+    # A body's size is its box's longer side: a person lying down has a short, wide box.
+    scale = SAME_BODY_DISTANCE * max(max(box[2] - box[0], box[3] - box[1]) for box, _ in (first, second))
+    shared = [(a, b) for a, b in zip(first[1], second[1]) if min(a[2], b[2]) >= JOINT_CONFIDENCE]
+    close = sum(math.dist(a[:2], b[:2]) <= scale for a, b in shared)
+    return len(shared) >= SAME_BODY_JOINTS and close >= len(shared) / 2
+
+
+def shared_tracks(people, pose, track_ids):
+    """Tracks whose box holds a second body: besides the box's own pose, a usable pose that no person box owns, lying at least SECOND_BODY_INSIDE inside the box, at least SECOND_BODY_HEIGHT as tall, and not a second
+    outline of a body already counted there. Two people the detector covers with one box look like this, and so does
+    someone it misses who stands in front of or behind a person.
+    """
+    poses, matches = match_poses(people, pose)
+    skeletons = list(zip(poses.boxes.xyxy.tolist(), poses.keypoints.data.tolist()))
+    unowned = [skeleton for index, skeleton in enumerate(skeletons) if index not in matches.values()]
+    shared = set()
+    for index, box in enumerate(people.boxes.xyxy.tolist()):
+        if index not in track_ids:
+            continue
+        bodies = [skeletons[matches[index]]] if index in matches else []
+        for skeleton in unowned:
+            pose_box = skeleton[0]
+            if (inside(pose_box, box) >= SECOND_BODY_INSIDE
+                    and pose_box[3] - pose_box[1] >= SECOND_BODY_HEIGHT * (box[3] - box[1])
+                    and not any(same_body(skeleton, body) for body in bodies)):
+                bodies.append(skeleton)
+        if len(bodies) >= 2:
+            shared.add(track_ids[index])
+    return shared
+
+
+def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, display_ids=None,
+                    intervals=None, timestamp=None):
+    """Match each usable pose to a distinct detector person box.
+
+    With an interval recorder, record the final labels at timestamp and show each track's sitting total.
+    """
+    poses, matches = match_poses(people, pose)
     if matches:
         # Ultralytics draws joints from 0.25 by default; hide weaker joints here.
         selected = poses[list(matches.values())]
@@ -273,7 +318,6 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             furniture[name].update(labels - {"person"})
                         if name == detector:
                             gate_people, track_ids = track_people(frame, result, tracker)
-                            segments.observe(person_boxes(gate_people, track_ids), timestamp)
                             previous_state = presence.state
                             presence.observe(len(gate_people), timestamp)
                             if not preview and presence.state != previous_state:
@@ -292,6 +336,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                                 else:
                                     ranges.append([frames, frames])
                         if name == MODELS[-1]:
+                            segments.observe(person_boxes(gate_people, track_ids), timestamp,
+                                             shared_tracks(gate_people, result, track_ids))
                             view, usable, shown, unclear, postures = gated_pose_view(
                                 background if pipeline else frame, gate_people, result, track_ids, posture_hold,
                                 observed_at if preview else frames, display_ids, intervals, timestamp,

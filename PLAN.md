@@ -414,6 +414,48 @@ Still open:
 
 The preview page was checked in headless Chromium against a seeded history file: a review item was assigned, a duplicate name was refused next to the form, a Malayalam name was accepted, and the page did not scroll sideways at 390 pixels wide. No camera was attached, so the "people in view" list was not exercised in the browser. The automated tests cover it.
 
+**Second body in one box (1 December 2026).** A segment now also ends while its box holds a second body. The pose model already runs on every frame with people. A body counts when its skeleton:
+- is usable and matched to no person box of its own;
+- lies at least a quarter inside the box;
+- is at least a third as tall as the box;
+- is not a second outline of a skeleton already counted there. Two skeletons are one body when at least half the joints both show confidently, and at least three, lie within a tenth of the larger skeleton's longer side of each other.
+
+The preview and the saved-video pipeline both apply it. Smaller skeletons, often found on objects, do not count.
+
+The seven labelled clips were rerun. Their boxes and track IDs matched the previous run exactly, and replaying the rule reproduced the pipeline's segments in every clip. Still no segment held two people across 96.2 labelled seconds.
+
+| Clip | Frames with a second body | What they were | Effect |
+|---|---|---|---|
+| Mixkit 42262, dancers | 6 | At 1.29, 1.54–1.63, 11.05 and 11.18 s the detector drew one box around both dancers | Orange's coverage 49% → 34% |
+| Mixkit 24441, sofa | 25 | 4.28–4.52 s, during the girl's dropout; the rest after 12.8 s, in the unlabelled pan | Labelled coverage unchanged; 19 → 37 segments |
+| Mixkit 8722, girl crosses in front | 2 | 11.0 and 11.13 s, in the only box left after one track vanished beside it (not inspected) | A one-frame segment no longer opens (10 → 9) |
+| The other four clips | 0 | | Unchanged |
+
+The rule catches two people in one box only in the frames where the pose model outlines both:
+- **Dancers.** From 1.08 to 1.67 s the detector drew one box around both dancers in 12 frames, and the second skeleton appeared in four of them. Between flags the box opened two 0.08-second segments holding both people, 0.17 s in all, down from 0.25 s without the rule. The purity check cannot see this, because it scores only frames with one box per labelled person.
+- **`v10.mp4`, two people under a duvet.** The detector covers both with one box in 430 of 514 frames. In 22 frames sampled from that merged box, the pose model outlined at most one body. The rule flagged 1 of the 430 frames, so this case stays undetected.
+
+GMDCSA24 was rerun one clip at a time. Its boxes and track IDs matched the Stage 2 frames exactly in all 160 clips. At another torch thread count they do not, by 0.1 pixel. Each of those clips shows one person, so all 176 frames flagged there, in 33 clips, are false alarms. In a sample of six, the extra skeleton lay on:
+- clothes on a rail, a door or a curtain;
+- part of the person a second time, such as the head or upper body;
+- one half of a person lying down after a fall, which was split into two half-skeletons.
+
+| GMDCSA24 | Before | With the rule |
+|---|---|---|
+| 81 everyday clips | 94.7% | 90.4% (652.3 of 721.8 s) |
+| 79 fall clips | 83.9% | 77.6% |
+
+Pose confidence does not separate real catches from false ones. The false alarms ranged from 0.25 to 0.75, and the dancers' six real catches from 0.27 to 0.75. With a minimum of 0.5, everyday coverage would return to 92.6%, but only three of the dancers' catches would remain, and the merged box would again hold 0.21 s of segments. At 0.4 it would be 92.1%, with the same 0.21 s.
+
+On this evidence the rule removes 0.08 s of two-person segments on one clip and costs 4.3 points of everyday coverage. Whether to keep it is open.
+
+Still open:
+- Keep the second-body rule, or remove it.
+- The swap evidence is one swap in five crossings.
+- Two people in one box are caught only intermittently, and not at all when the pose model sees one body. The purity check does not score frames with fewer boxes than labelled people.
+- The sofa's front row (57%), the side-by-side woman (72%) and the dancers (49% and 34%) fall short of the proposed 90 percent.
+- The live preview's processing rate, and whether the dropout allowance should cover it.
+
 **Optional follow-up branch** `feature/returning-member-recognition`. Take this up separately if the household needs hands-free identification. Test unfamiliar visitors, similar-looking relatives, poor lighting, and children with guardian approval. Require zero false family assignments on the agreed holdout clips and report how often recognition leaves someone unassigned.
 
 ## Stage 4 — Notice a new arrival

@@ -200,6 +200,50 @@ def test_preview_numbers_follow_visible_tracks(monkeypatch):
     assert set(postures) == {5, 7}
 
 
+def shared(boxes, bodies, track_ids=None):
+    """shared_tracks for detector boxes (xyxy) and pose bodies [(pose box, joints)], with track i + 1 for box i."""
+    frame = np.zeros((400, 400, 3), dtype=np.uint8)
+    people = result(frame, [box + [.9, 0] for box in boxes])
+    joints = np.array([joints for _, joints in bodies], dtype=np.float32).reshape(-1, 17, 3)
+    poses = result(frame, [box + [.9, 0] for box, _ in bodies], joints)
+    return video.shared_tracks(people, poses, {index: index + 1 for index in range(len(boxes))}
+                               if track_ids is None else track_ids)
+
+
+def test_one_box_around_two_bodies_is_shared(skeleton):
+    left, right = skeleton(100, 50, 200), skeleton(160, 50, 200)
+    beside = [20, 50, 60, 250]
+    # The detector covers both bodies with one box; its pose matches one of them and the other belongs to no box.
+    assert shared([[50, 50, 210, 250], beside], [left, right, skeleton(40, 50, 200)]) == {1}
+    # An untracked box has no segment to end.
+    assert shared([[50, 50, 210, 250]], [left, right], track_ids={}) == set()
+    # Two bodies the detector boxes separately are its ordinary business.
+    assert shared([left[0], right[0]], [left, right]) == set()
+
+
+def test_a_second_outline_of_the_same_body_is_not_a_second_person(skeleton):
+    box, joints = skeleton(100, 50, 200)
+    # The pose model also outlines the upper body alone, with the same joints and no legs.
+    upper = [box[0], box[1], box[2], box[1] + 110], [joint[:2] + [joint[2] if index < 11 else 0]
+                                                    for index, joint in enumerate(joints)]
+    assert shared([box], [(box, joints), upper]) == set()
+    # Lying down, the same body's box is short and wide, so the joints' closeness is judged by its longer side.
+    lying = [[50, 100, 250, 150], [[x + 15, y, c] for x, y, c in joints]], [[50, 100, 250, 150], joints]
+    assert video.same_body(*lying)
+    assert not video.same_body(skeleton(100, 50, 200), skeleton(160, 50, 200))
+
+
+def test_unowned_poses_that_cannot_be_a_second_person_in_the_box(skeleton):
+    body = skeleton(100, 50, 200)
+    # Under a third of the box's height: a skeleton found on an object, such as a red vacuum cleaner.
+    assert shared([body[0]], [body, skeleton(110, 120, 60)]) == set()
+    # A skeleton stretched far beyond the box, mostly outside it.
+    stretched = [0, 50, 400, 250], skeleton(250, 50, 200)[1]
+    assert shared([body[0]], [body, stretched]) == set()
+    # A box whose own pose box disagrees with it too much to match: one body, not two.
+    assert shared([[40, 30, 200, 260]], [body]) == set()
+
+
 def test_table_overlay_keeps_original_model_category(monkeypatch):
     frame = np.zeros((100, 100, 3), dtype=np.uint8)
     detections = result(frame, [[0, 0, 80, 80, .52, 0]])
