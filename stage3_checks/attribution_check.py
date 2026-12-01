@@ -1,16 +1,13 @@
 """Stage 3 attribution check: do track segments ever hold two people, and how much of a person does one cover?
 
-    python stage3_checks/attribution_check.py --run              run the pipeline on the labeled clips, then score
-    python stage3_checks/attribution_check.py --run-gmdcsa24     run it on the 160 GMDCSA24 clips, then score
-    python stage3_checks/attribution_check.py --check            rescore the saved frames (no models) and compare
+    python stage3_checks/attribution_check.py --run      run the pipeline on the labeled Mixkit clips, then score
+    python stage3_checks/attribution_check.py --check    rescore the saved frames (no models) and compare
 
---run passes each clip in labels.json through compare_video.compare with pipeline=True, as committed, and saves what
-household.TrackSegments received at every frame (person boxes, track IDs, and the tracks whose box holds a second
-body) with the report's track_segments in frames.json.gz. GMDCSA24 reuses the boxes saved by the Stage 2 check:
---run-gmdcsa24 reruns the pipeline on those clips, stops if any box or track ID differs from them, and keeps only the
-frames that had a box holding a second body, in gmdcsa24_shared.json.gz. Scoring replays TrackSegments on the saved
-observations, so it can also try other rules without models; it first checks that the replay reproduces the
-pipeline's own segments where they were saved.
+--run passes each clip in labels.json through compare_video.compare with pipeline=True, as committed, and saves every
+frame's person boxes and track IDs with the report's track_segments in frames.json.gz. The Pexels clip and the 160
+GMDCSA24 clips reuse the frames saved by the Stage 2 checks. Scoring replays household.TrackSegments on the saved
+boxes, so it can also try other rules without models; for the new clips it first checks that the replay reproduces
+the pipeline's own segments.
 
 Purity: labels.json says, at each moment it can, which box belongs to whom. A segment whose boxes belong to two
 people could give one person's time to the other, whatever an adult assigns. Coverage: of the time a person's box is
@@ -34,96 +31,58 @@ from home_tower.household import TrackSegments  # noqa: E402
 
 FRAMES = HERE / "frames.json.gz"
 RESULTS = HERE / "results.json"
+REUSED = {"pexels_4008311": ROOT / "stage2_checks/two_person_frames.json.gz"}
 GMDCSA24 = ROOT / "stage2_checks/gmdcsa24_frames.json.gz"
-GMDCSA24_LABELS = ROOT / "stage2_checks/gmdcsa24_labels.json"
-GMDCSA24_SHARED = HERE / "gmdcsa24_shared.json.gz"
 MIN_TRACK_SECONDS = 5
-MODELS = []  # loaded once per process
-
-
-def observed(path):
-    """Run the committed pipeline on one video. Returns its report and what TrackSegments received at every frame:
-    [{t, people [[x1, y1, x2, y2, track id or null]], shared [track IDs]}], at full precision so that replaying the
-    rule reproduces the pipeline's segments exactly."""
-    from home_tower import compare_video as video
-
-    frames = []
-
-    class Recorded(TrackSegments):
-        def observe(self, boxes, now, shared=()):
-            frames.append({"t": now, "people": [list(box) + [track] for track, box in boxes], "shared": sorted(shared)})
-            return super().observe(boxes, now, shared)
-
-    if not MODELS:
-        MODELS.extend(video.load_models((video.POSE_GATE_MODEL, video.MODELS[-1])))
-    real = video.TrackSegments
-    video.TrackSegments = Recorded
-    try:
-        with tempfile.TemporaryDirectory() as output:
-            video.compare(path, Path(output), MODELS, pipeline=True)
-            report = json.loads((Path(output) / f"{path.stem}_scores.json").read_text())
-    finally:
-        video.TrackSegments = real
-    return report, frames
-
-
-def checked_path(clip):
-    path = ROOT / clip["path"]
-    if hashlib.sha256(path.read_bytes()).hexdigest() != clip["sha256"]:
-        raise SystemExit(f"{path} is not the labeled file (sha256 differs)")
-    return path
 
 
 def run(labels):
+    from home_tower import compare_video as video
+
     saved = {}
     for name, clip in labels["clips"].items():
-        report, frames = observed(checked_path(clip))
+        if name in REUSED:
+            continue
+        path = ROOT / clip["path"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != clip["sha256"]:
+            raise SystemExit(f"{path} is not the labeled file (sha256 differs)")
+        frames, real_view = [], video.gated_pose_view
+
+        def view(image, people, pose, track_ids, *rest):
+            # Full precision, so that replaying the rule reproduces the pipeline's segments exactly.
+            frames.append({"t": rest[-1], "people": [box + [track] for track, box in video.person_boxes(people, track_ids)]})
+            return real_view(image, people, pose, track_ids, *rest)
+
+        video.gated_pose_view = view
+        try:
+            with tempfile.TemporaryDirectory() as output:
+                models = video.load_models((video.POSE_GATE_MODEL, video.MODELS[-1]))
+                video.compare(path, Path(output), models, pipeline=True)
+                report = json.loads((Path(output) / f"{path.stem}_scores.json").read_text())
+        finally:
+            video.gated_pose_view = real_view
         saved[name] = {"fps": report["fps"], "frames": frames, "track_segments": report["track_segments"]}
         print(f"{name}: {len(frames)} frames, {len(report['track_segments'])} segments", flush=True)
     with gzip.open(FRAMES, "wt") as file:
-        json.dump({"format": "per clip: fps; frames [{t seconds, people [[x1, y1, x2, y2, track id or null]], shared "
-                             "[tracks whose box holds a second body]}]; track_segments as the pipeline reported them",
-                   "clips": saved}, file)
-
-
-def run_gmdcsa24():
-    """One clip at a time, at ultralytics' default thread count, as the Stage 2 check ran: another thread count changes
-    the models' arithmetic slightly, enough to move a box by 0.1 pixel, and parallel runs at the default count
-    oversubscribe the cores many times over."""
-    clips = json.loads(GMDCSA24_LABELS.read_text())["clips"]
-    stage2 = json.load(gzip.open(GMDCSA24))
-    shared = {}
-    for done, (key, clip) in enumerate(clips.items(), 1):
-        _, frames = observed(checked_path(clip))
-        rounded = [(round(frame["t"], 4), [[round(value, 1) for value in row[:4]] + [row[4]] for row in frame["people"]])
-                   for frame in frames]
-        if rounded != [(frame["t"], [row[:5] for row in frame["people"]]) for frame in stage2[key]["frames"]]:
-            raise SystemExit(f"The pipeline's boxes or track IDs differ from the Stage 2 frames in {key}; nothing saved")
-        shared[key] = [[index, frame["shared"]] for index, frame in enumerate(frames) if frame["shared"]]
-        print(f"{done}/{len(clips)} {key}: {len(shared[key])} frames with a second body", flush=True)
-    with gzip.open(GMDCSA24_SHARED, "wt") as file:
-        json.dump({"format": "per clip: [[frame index, [tracks whose box holds a second body]]] for the frames that had "
-                             "any; the boxes are those of stage2_checks/gmdcsa24_frames.json.gz", "clips": shared}, file)
+        json.dump({"format": "per clip: fps; frames [{t seconds, people [[x1, y1, x2, y2, track id or null]]}]; "
+                             "track_segments as the pipeline reported them", "clips": saved}, file)
 
 
 def load_frames():
-    return json.load(gzip.open(FRAMES))["clips"] if FRAMES.exists() else {}
-
-
-def load_gmdcsa24():
-    clips = json.load(gzip.open(GMDCSA24))
-    for key, frames in json.load(gzip.open(GMDCSA24_SHARED))["clips"].items():
-        for index, tracks in frames:
-            clips[key]["frames"][index]["shared"] = tracks
+    clips = json.load(gzip.open(FRAMES))["clips"] if FRAMES.exists() else {}
+    for name, path in REUSED.items():
+        data = json.load(gzip.open(path))
+        clips[name] = {"fps": data["fps"], "frames": [{"t": f["t"], "people": [row[:5] for row in f["people"]]}
+                                                      for f in data["frames"]]}
     return clips
 
 
 def replay(clip):
-    """Each frame's {track: segment} and the closed segments, from the saved observations. A frame belongs to a segment
-    when its time lies inside the segment's final span, since a segment can be ended back-dated after the frame."""
+    """Each frame's {track: segment} and the closed segments, from the saved boxes. A frame belongs to a segment when
+    its time lies inside the segment's final span, since a segment can be ended back-dated after the frame."""
     recorder = TrackSegments()
     for frame in clip["frames"]:
-        recorder.observe([(row[4], row[:4]) for row in frame["people"]], frame["t"], frame.get("shared", ()))
+        recorder.observe([(row[4], row[:4]) for row in frame["people"]], frame["t"])
     recorder.close(clip["frames"][-1]["t"] + 1 / clip["fps"])
     spans = defaultdict(list)
     for segment, track, start, end, _ in recorder.segments:
@@ -175,7 +134,6 @@ def score_clip(clip, label):
         "segments_ended_by": {reason: sum(s["ended_by"] == reason for s in segments)
                               for reason in ("crowded", "absent", "coverage")},
         "seconds_scored_for_identity": round(scored, 2),
-        "frames_with_a_second_body": sum(bool(frame.get("shared")) for frame in clip["frames"]),
         "segments_holding_two_people": {str(segment): {person: round(seconds, 2) for person, seconds in people.items()}
                                         for segment, people in sorted(mixed.items())},
         "people": {person: {"tracked_seconds": round(tracked[person], 2),
@@ -229,8 +187,8 @@ def score(labels):
         "tracked_seconds": round(totals["tracked"], 2),
         "largest_segment_seconds": round(totals["largest"], 2),
     }
-    gmdcsa24 = load_gmdcsa24()
-    summary = defaultdict(lambda: [0, 0.0, 0.0, 0, 0])
+    gmdcsa24 = json.load(gzip.open(GMDCSA24))
+    summary = defaultdict(lambda: [0, 0.0, 0.0, 0])
     for key, clip in gmdcsa24.items():
         tracked, largest, count = score_single_person(clip)
         group = summary["ADL" if "/ADL/" in key else "Fall"]
@@ -238,11 +196,9 @@ def score(labels):
         group[1] += tracked
         group[2] += largest
         group[3] += count
-        group[4] += sum(bool(frame.get("shared")) for frame in clip["frames"])
     results["gmdcsa24"] = {group: {"clips": clips, "tracked_seconds": round(tracked, 2),
-                                   "largest_segment_seconds": round(largest, 2), "segments": count,
-                                   "frames_with_a_second_body": second}
-                           for group, (clips, tracked, largest, count, second) in sorted(summary.items())}
+                                   "largest_segment_seconds": round(largest, 2), "segments": count}
+                           for group, (clips, tracked, largest, count) in sorted(summary.items())}
     return results
 
 
@@ -250,15 +206,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--run", action="store_true")
-    action.add_argument("--run-gmdcsa24", action="store_true")
     action.add_argument("--check", action="store_true")
     args = parser.parse_args()
     labels = json.loads((HERE / "labels.json").read_text())
-    if args.run or args.run_gmdcsa24:
-        if args.run:
-            run(labels)
-        else:
-            run_gmdcsa24()
+    if args.run:
+        run(labels)
         results = score(labels)
         RESULTS.write_text(json.dumps(results, indent=1) + "\n")
     else:

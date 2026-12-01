@@ -11,33 +11,23 @@ ROLES = ("parent", "grandparent", "child")
 MAX_NAME_LENGTH = 40
 
 
-def intersection(a, b):
-    """The area two xyxy boxes share."""
-    width = min(a[2], b[2]) - max(a[0], b[0])
-    height = min(a[3], b[3]) - max(a[1], b[1])
-    return width * height if width > 0 and height > 0 else 0.0
-
-
-def area(box):
-    return (box[2] - box[0]) * (box[3] - box[1])
-
-
 def overlap(a, b):
     """The intersection of two xyxy boxes as a share of the smaller box."""
-    shared = intersection(a, b)
-    return shared / min(area(a), area(b)) if shared else 0.0
-
-
-def inside(inner, outer):
-    """The share of the inner xyxy box that lies inside the outer one."""
-    shared = intersection(inner, outer)
-    return shared / area(inner) if shared else 0.0
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return 0.0
+    return width * height / min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
 
 
 def iou(a, b):
     """The intersection of two xyxy boxes over their union: the measure the tracker matches boxes by."""
-    shared = intersection(a, b)
-    return shared / (area(a) + area(b) - shared) if shared else 0.0
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return 0.0
+    intersection = width * height
+    return intersection / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - intersection)
 
 
 class TrackSegments:
@@ -48,8 +38,7 @@ class TrackSegments:
     reappears. So a track is crowded, and its segment ends at that observation, when:
     - its box and another person box overlap by CROWDED_IOU or more of their union;
     - a box beside it (overlapping by NEIGHBOUR_OVERLAP or more of the smaller box) is untracked, or belongs to a
-      track that was not there in the previous observation;
-    - its box holds a second body that no box of its own shows, as the pose step finds (compare_video.shared_tracks).
+      track that was not there in the previous observation.
     A track that vanishes beside others ends their segments and its own at the first observation without it,
     unless it is back within FLICKER_SECONDS: a detection that drops out for a frame or two hides nobody. Whether it
     is back is known only later, so those segments are ended then, back-dated to when it vanished.
@@ -67,9 +56,8 @@ class TrackSegments:
         self.started = 0
         self.last = None
 
-    def observe(self, boxes, now, shared=()):
-        """Record every person box at time now as (track ID or None, xyxy), with the tracks whose box holds a second
-        body. Returns {track: segment}."""
+    def observe(self, boxes, now):
+        """Record every person box at time now as (track ID or None, xyxy). Returns {track: segment}."""
         present = {track for track, _ in boxes if track is not None}
         back = set()
         for track, (since, beside) in list(self.hidden.items()):
@@ -84,7 +72,7 @@ class TrackSegments:
                           if other != track and overlap(box, other_box) >= NEIGHBOUR_OVERLAP}
                 if beside:
                     self.hidden[track] = (now, beside)
-        crowded = set(shared)
+        crowded = set()
         for index, (track, box) in enumerate(boxes):
             if track is not None and any(
                     iou(box, other_box) >= CROWDED_IOU

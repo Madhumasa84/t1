@@ -1,14 +1,13 @@
 {
  "clips": {
   "mixkit_42262": {
-   "segments": 23,
+   "segments": 21,
    "segments_ended_by": {
-    "crowded": 20,
+    "crowded": 18,
     "absent": 1,
     "coverage": 2
    },
    "seconds_scored_for_identity": 13.39,
-   "frames_with_a_second_body": 6,
    "segments_holding_two_people": {},
    "people": {
     "black": {
@@ -18,21 +17,20 @@
     },
     "orange": {
      "tracked_seconds": 13.39,
-     "segments": 8,
-     "largest_segment_seconds": 4.55
+     "segments": 6,
+     "largest_segment_seconds": 6.55
     }
    },
    "replay_matches_pipeline": true
   },
   "mixkit_8722": {
-   "segments": 9,
+   "segments": 10,
    "segments_ended_by": {
-    "crowded": 3,
+    "crowded": 4,
     "absent": 4,
     "coverage": 2
    },
    "seconds_scored_for_identity": 9.0,
-   "frames_with_a_second_body": 2,
    "segments_holding_two_people": {},
    "people": {
     "girl": {
@@ -56,7 +54,6 @@
     "coverage": 2
    },
    "seconds_scored_for_identity": 21.12,
-   "frames_with_a_second_body": 0,
    "segments_holding_two_people": {},
    "people": {
     "girl": {
@@ -80,7 +77,6 @@
     "coverage": 2
    },
    "seconds_scored_for_identity": 9.34,
-   "frames_with_a_second_body": 0,
    "segments_holding_two_people": {},
    "people": {
     "carer": {
@@ -104,7 +100,6 @@
     "coverage": 2
    },
    "seconds_scored_for_identity": 11.22,
-   "frames_with_a_second_body": 0,
    "segments_holding_two_people": {},
    "people": {
     "man": {
@@ -121,14 +116,13 @@
    "replay_matches_pipeline": true
   },
   "mixkit_24441": {
-   "segments": 37,
+   "segments": 19,
    "segments_ended_by": {
-    "crowded": 33,
+    "crowded": 15,
     "absent": 0,
     "coverage": 4
    },
    "seconds_scored_for_identity": 10.48,
-   "frames_with_a_second_body": 25,
    "segments_holding_two_people": {},
    "people": {
     "back": {
@@ -177,7 +171,6 @@
     "coverage": 2
    },
    "seconds_scored_for_identity": 21.64,
-   "frames_with_a_second_body": 0,
    "segments_holding_two_people": {},
    "people": {
     "A": {
@@ -190,29 +183,26 @@
      "segments": 2,
      "largest_segment_seconds": 15.0
     }
-   },
-   "replay_matches_pipeline": true
+   }
   }
  },
  "labeled_clips": {
   "segments_holding_two_people": 0,
   "tracked_seconds": 243.91,
-  "largest_segment_seconds": 191.52
+  "largest_segment_seconds": 193.52
  },
  "gmdcsa24": {
   "ADL": {
    "clips": 81,
    "tracked_seconds": 721.83,
-   "largest_segment_seconds": 652.33,
-   "segments": 157,
-   "frames_with_a_second_body": 110
+   "largest_segment_seconds": 683.61,
+   "segments": 127
   },
   "Fall": {
    "clips": 79,
    "tracked_seconds": 464.03,
-   "largest_segment_seconds": 360.23,
-   "segments": 257,
-   "frames_with_a_second_body": 66
+   "largest_segment_seconds": 389.52,
+   "segments": 213
   }
  }
 }
