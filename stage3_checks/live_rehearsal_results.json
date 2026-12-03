@@ -1,11 +1,11 @@
 {
  "pexels_4008311": {
   "clip_seconds": 24.84,
-  "frames_processed": 156,
-  "processed_per_second": 6.28,
+  "frames_processed": 127,
+  "processed_per_second": 5.11,
   "seconds_between_frames": {
-   "median": 0.15,
-   "p95": 0.214
+   "median": 0.173,
+   "p95": 0.343
   },
   "in_view_changes": [
    [
@@ -13,48 +13,67 @@
     [
      [
       1,
-      3,
+      1,
       null
      ],
      [
       2,
-      4,
+      2,
       null
      ]
     ]
    ],
    [
-    2.32,
+    2.38,
     [
      [
       1,
-      3,
+      1,
       "First"
      ],
      [
       2,
-      4,
+      2,
       "Second"
      ]
     ]
    ],
    [
-    7.68,
+    7.69,
     [
      [
       1,
-      3,
+      1,
       "First"
      ]
     ]
    ],
    [
-    10.09,
+    10.07,
     [
      [
       1,
-      3,
+      1,
       "First"
+     ],
+     [
+      2,
+      3,
+      null
+     ]
+    ]
+   ],
+   [
+    14.47,
+    "restart"
+   ],
+   [
+    14.47,
+    [
+     [
+      1,
+      4,
+      null
      ],
      [
       2,
@@ -64,35 +83,16 @@
     ]
    ],
    [
-    14.13,
-    "restart"
-   ],
-   [
-    14.13,
+    16.92,
     [
      [
       1,
-      6,
-      null
-     ],
-     [
-      2,
-      7,
-      null
-     ]
-    ]
-   ],
-   [
-    16.4,
-    [
-     [
-      1,
-      6,
+      4,
       "First"
      ],
      [
       2,
-      7,
+      5,
       "Second"
      ]
     ]
@@ -100,28 +100,28 @@
   ],
   "assigned": [
    {
-    "seconds": 2.11,
+    "seconds": 2.14,
     "profile": "First",
     "id": 1,
-    "segment": 3
+    "segment": 1
    },
    {
-    "seconds": 2.11,
+    "seconds": 2.14,
     "profile": "Second",
     "id": 2,
+    "segment": 2
+   },
+   {
+    "seconds": 16.5,
+    "profile": "First",
+    "id": 1,
     "segment": 4
    },
    {
-    "seconds": 16.25,
-    "profile": "First",
-    "id": 1,
-    "segment": 6
-   },
-   {
-    "seconds": 16.25,
+    "seconds": 16.5,
     "profile": "Second",
     "id": 2,
-    "segment": 7
+    "segment": 5
    }
   ],
   "sitting_seconds_by_profile": {
@@ -137,7 +137,7 @@
    "new_segments_assigned_only_by_this_script": true
   },
   "correction": {
-   "segment": 3,
+   "segment": 1,
    "segment_sitting_seconds": 0,
    "to_second": {
     "First": 0,
@@ -154,61 +154,47 @@
    {
     "id": 1,
     "ended_by": "coverage",
-    "profile": null,
+    "profile": "First",
     "sitting_seconds": 0,
-    "unclear_seconds": 0
+    "unclear_seconds": 14.57
    },
    {
     "id": 2,
-    "ended_by": "coverage",
-    "profile": null,
+    "ended_by": "absent",
+    "profile": "Second",
     "sitting_seconds": 0,
-    "unclear_seconds": 0
+    "unclear_seconds": 8.2
    },
    {
     "id": 3,
     "ended_by": "coverage",
-    "profile": "First",
+    "profile": null,
     "sitting_seconds": 0,
-    "unclear_seconds": 13.916
+    "unclear_seconds": 1.256
    },
    {
     "id": 4,
-    "ended_by": "absent",
-    "profile": "Second",
+    "ended_by": "coverage",
+    "profile": "First",
     "sitting_seconds": 0,
-    "unclear_seconds": 7.68
+    "unclear_seconds": 10.56
    },
    {
     "id": 5,
     "ended_by": "coverage",
-    "profile": null,
-    "sitting_seconds": 0,
-    "unclear_seconds": 1.247
-   },
-   {
-    "id": 6,
-    "ended_by": "coverage",
-    "profile": "First",
-    "sitting_seconds": 0,
-    "unclear_seconds": 12.966
-   },
-   {
-    "id": 7,
-    "ended_by": "coverage",
     "profile": "Second",
     "sitting_seconds": 0,
-    "unclear_seconds": 4.134
+    "unclear_seconds": 1.966
    }
   ]
  },
  "vv1": {
   "clip_seconds": 36.32,
-  "frames_processed": 272,
-  "processed_per_second": 7.49,
+  "frames_processed": 203,
+  "processed_per_second": 5.59,
   "seconds_between_frames": {
-   "median": 0.134,
-   "p95": 0.154
+   "median": 0.163,
+   "p95": 0.239
   },
   "in_view_changes": [
    [
@@ -222,7 +208,7 @@
     ]
    ],
    [
-    2.27,
+    2.19,
     [
      [
       1,
@@ -232,11 +218,11 @@
     ]
    ],
    [
-    11.97,
+    12.85,
     []
    ],
    [
-    12.05,
+    13.09,
     [
      [
       1,
@@ -246,25 +232,11 @@
     ]
    ],
    [
-    12.93,
-    []
-   ],
-   [
-    13.04,
-    [
-     [
-      1,
-      1,
-      "First"
-     ]
-    ]
-   ],
-   [
-    18.01,
+    18.12,
     "restart"
    ],
    [
-    18.01,
+    18.12,
     [
      [
       1,
@@ -274,7 +246,7 @@
     ]
    ],
    [
-    20.25,
+    20.5,
     [
      [
       1,
@@ -286,36 +258,36 @@
   ],
   "assigned": [
    {
-    "seconds": 2.11,
+    "seconds": 2.03,
     "profile": "First",
     "id": 1,
     "segment": 1
    },
    {
-    "seconds": 20.1,
+    "seconds": 20.21,
     "profile": "First",
     "id": 1,
     "segment": 2
    }
   ],
   "sitting_seconds_by_profile": {
-   "First": 11.968,
+   "First": 12.519,
    "Second": 0
   },
   "restart": {
    "assignments_unchanged": true,
    "closed_segments_unchanged": true,
-   "sitting_seconds_before": 11.968,
-   "sitting_seconds_of_those_segments_after": 11.968,
+   "sitting_seconds_before": 12.519,
+   "sitting_seconds_of_those_segments_after": 12.519,
    "new_segments": 1,
    "new_segments_assigned_only_by_this_script": true
   },
   "correction": {
    "segment": 1,
-   "segment_sitting_seconds": 11.968,
+   "segment_sitting_seconds": 12.519,
    "to_second": {
     "First": 0,
-    "Second": 11.968
+    "Second": 12.519
    },
    "to_nobody": {
     "First": 0,
@@ -329,15 +301,15 @@
     "id": 1,
     "ended_by": "coverage",
     "profile": "First",
-    "sitting_seconds": 11.968,
-    "unclear_seconds": 3.526
+    "sitting_seconds": 12.519,
+    "unclear_seconds": 1.52
    },
    {
     "id": 2,
     "ended_by": "coverage",
     "profile": "First",
     "sitting_seconds": 0,
-    "unclear_seconds": 1.975
+    "unclear_seconds": 1.901
    }
   ]
  }

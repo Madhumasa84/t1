@@ -106,6 +106,14 @@ def test_an_untracked_box_over_a_track_crowds_it():
         (1, 0.0, 0.2, "crowded"), (1, 0.4, 0.6, "coverage")]
 
 
+def test_a_brief_phantom_neighbour_blip_does_not_split_a_track():
+    # At 25 fps, a 1-frame untracked or tracked phantom overlapping < CROWDED_IOU vanishes within FLICKER_SECONDS.
+    untracked = [(0.0, [(1, LEFT)]), (0.04, [(1, LEFT), (None, NEAR_LEFT)]), (0.08, [(1, LEFT)])]
+    assert segments(untracked, end=0.2) == [(1, 0.0, 0.2, "coverage")]
+    tracked = [(0.0, [(1, LEFT)]), (0.04, [(1, LEFT), (9, NEAR_LEFT)]), (0.08, [(1, LEFT)])]
+    assert sorted(segments(tracked, end=0.2)) == [(1, 0.0, 0.2, "coverage"), (9, 0.04, 0.08, "absent")]
+
+
 def test_a_short_absence_keeps_the_segment():
     assert segments([(0.0, [(1, LEFT)]), (0.2, []), (0.6, [(1, LEFT)]), (0.8, [(1, LEFT)])], end=1.0) == [
         (1, 0.0, 1.0, "coverage")]
@@ -350,6 +358,30 @@ def test_a_new_session_ends_every_assignment(room):
     restarted = room.show(0.7, [(1, SOFA_LEFT)], {1: S}, session="another browser")[1]
     assert restarted["profile"] is None and restarted["segment"] != segment
     room.close()
+
+
+def test_camera_preview_warms_models_before_tracking(tmp_path, monkeypatch):
+    calls = []
+    frame = np.zeros((120, 160, 3), np.uint8)
+
+    def predict(model, image, *args):
+        calls.append((model, image.shape))
+        return Results(image, path="warmup.jpg", names={0: "person"},
+                       boxes=torch.empty((0, 6), dtype=torch.float32))
+
+    monkeypatch.setattr(video, "predict_frame", predict)
+    history = PresenceHistory(tmp_path / "history.sqlite3")
+    models = ((video.POSE_GATE_MODEL, "detector", [0]), (video.MODELS[-1], "pose", [0]))
+    try:
+        with patch.object(camera_server.video, "load_models", return_value=models):
+            preview = camera_server.CameraPreview(video.POSE_GATE_MODEL, history, 5)
+        assert calls == [("detector", (480, camera_server.MAX_EDGE, 3)),
+                         ("pose", (480, camera_server.MAX_EDGE, 3))]
+        assert preview.household.segments("") == []
+        preview.annotate("browser", frame)
+        assert len(calls) == 3
+    finally:
+        history.db.close()
 
 
 @pytest.fixture

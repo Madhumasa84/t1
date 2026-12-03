@@ -41,6 +41,7 @@ def record_id(value):
 class CameraPreview:
     def __init__(self, detector, history, grace):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
+        self._warm_up()
         self.room = presence.RoomPresence(grace)
         self.history = history
         self.household = household.Household(history)
@@ -49,6 +50,14 @@ class CameraPreview:
         self.last_frame = 0
         self.last_observation = 0
         self.start_tracking(monotonic())
+
+    def _warm_up(self):
+        """Run one blank frame through both models before ready so the first request does not exceed LIVE_GAP_SECONDS."""
+        if self.detection is None or self.pose is None:
+            return
+        blank = np.zeros((480, MAX_EDGE, 3), dtype=np.uint8)
+        for _, model, class_ids in (self.detection, self.pose):
+            video.predict_frame(model, blank, class_ids, video.DETECTION_CONFIDENCE)
 
     def start_tracking(self, now):
         """A new tracker restarts track IDs, so its intervals get a new run ID."""

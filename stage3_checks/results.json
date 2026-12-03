@@ -1,9 +1,9 @@
 {
  "clips": {
   "mixkit_42262": {
-   "segments": 21,
+   "segments": 19,
    "segments_ended_by": {
-    "crowded": 18,
+    "crowded": 16,
     "absent": 1,
     "coverage": 2
    },
@@ -17,16 +17,16 @@
     },
     "orange": {
      "tracked_seconds": 13.39,
-     "segments": 6,
+     "segments": 7,
      "largest_segment_seconds": 6.55
     }
    },
    "replay_matches_pipeline": true
   },
   "mixkit_8722": {
-   "segments": 10,
+   "segments": 9,
    "segments_ended_by": {
-    "crowded": 4,
+    "crowded": 3,
     "absent": 4,
     "coverage": 2
    },
@@ -35,8 +35,8 @@
    "people": {
     "girl": {
      "tracked_seconds": 9.0,
-     "segments": 4,
-     "largest_segment_seconds": 6.21
+     "segments": 3,
+     "largest_segment_seconds": 7.79
     },
     "woman": {
      "tracked_seconds": 9.0,
@@ -47,9 +47,9 @@
    "replay_matches_pipeline": true
   },
   "mixkit_8727": {
-   "segments": 3,
+   "segments": 2,
    "segments_ended_by": {
-    "crowded": 1,
+    "crowded": 0,
     "absent": 0,
     "coverage": 2
    },
@@ -63,8 +63,8 @@
     },
     "woman": {
      "tracked_seconds": 21.12,
-     "segments": 2,
-     "largest_segment_seconds": 15.25
+     "segments": 1,
+     "largest_segment_seconds": 21.12
     }
    },
    "replay_matches_pipeline": true
@@ -116,9 +116,9 @@
    "replay_matches_pipeline": true
   },
   "mixkit_24441": {
-   "segments": 19,
+   "segments": 17,
    "segments_ended_by": {
-    "crowded": 15,
+    "crowded": 13,
     "absent": 0,
     "coverage": 4
    },
@@ -137,7 +137,7 @@
     },
     "boy": {
      "tracked_seconds": 10.48,
-     "segments": 3,
+     "segments": 4,
      "largest_segment_seconds": 5.96
     },
     "denim": {
@@ -152,7 +152,7 @@
     },
     "polo": {
      "tracked_seconds": 10.48,
-     "segments": 3,
+     "segments": 4,
      "largest_segment_seconds": 5.96
     },
     "red": {
@@ -164,9 +164,9 @@
    "replay_matches_pipeline": true
   },
   "pexels_4008311": {
-   "segments": 4,
+   "segments": 3,
    "segments_ended_by": {
-    "crowded": 1,
+    "crowded": 0,
     "absent": 1,
     "coverage": 2
    },
@@ -175,8 +175,8 @@
    "people": {
     "A": {
      "tracked_seconds": 21.64,
-     "segments": 2,
-     "largest_segment_seconds": 15.04
+     "segments": 1,
+     "largest_segment_seconds": 21.64
     },
     "B": {
      "tracked_seconds": 21.6,
@@ -189,20 +189,20 @@
  "labeled_clips": {
   "segments_holding_two_people": 0,
   "tracked_seconds": 243.91,
-  "largest_segment_seconds": 193.52
+  "largest_segment_seconds": 207.57
  },
  "gmdcsa24": {
   "ADL": {
    "clips": 81,
    "tracked_seconds": 721.83,
-   "largest_segment_seconds": 683.61,
-   "segments": 127
+   "largest_segment_seconds": 706.36,
+   "segments": 104
   },
   "Fall": {
    "clips": 79,
    "tracked_seconds": 464.03,
-   "largest_segment_seconds": 389.52,
-   "segments": 213
+   "largest_segment_seconds": 424.88,
+   "segments": 164
   }
  }
 }

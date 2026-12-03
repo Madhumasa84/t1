@@ -43,6 +43,9 @@ class TrackSegments:
     unless it is back within FLICKER_SECONDS: a detection that drops out for a frame or two hides nobody. Whether it
     is back is known only later, so those segments are ended then, back-dated to when it vanished.
     A box nested inside a much larger one, such as a carer standing behind a chair, is not crowded by itself.
+    A newly appearing or untracked neighbour that vanishes within FLICKER_SECONDS without reaching CROWDED_IOU
+    does not split an established segment; if it stays longer, the neighbour's segment ends back-dated to when
+    it appeared.
     Otherwise a segment ends at the first observation without its track once the track has been missing for more
     than SEGMENT_GAP_SECONDS, or when coverage ends. A crowded track belongs to no segment; once it is clear it
     starts a new one. Segment numbers are unique for the life of the recorder; use a new recorder per tracker.
@@ -53,12 +56,15 @@ class TrackSegments:
         self.open = {}  # track -> [segment, start, missing since or None]
         self.previous = {}  # track -> box in the previous observation
         self.hidden = {}  # track that vanished beside others -> (when, those others)
+        self.confirmed = set()  # tracks that did not just appear overlapping an open track
+        self.appearing = {}  # new track (or None for untracked) beside open tracks -> [when, beside]
         self.started = 0
         self.last = None
 
     def observe(self, boxes, now):
         """Record every person box at time now as (track ID or None, xyxy). Returns {track: segment}."""
         present = {track for track, _ in boxes if track is not None}
+        has_untracked = any(track is None for track, _ in boxes)
         back = set()
         for track, (since, beside) in list(self.hidden.items()):
             if track in present and now - since <= FLICKER_SECONDS:
@@ -67,22 +73,60 @@ class TrackSegments:
             elif now - since > FLICKER_SECONDS:
                 self._end_hidden(track, since, beside)
         for track, box in self.previous.items():
-            if track not in present and track not in self.hidden:
+            if track not in present and track not in self.hidden and track in self.confirmed:
                 beside = {other for other, other_box in self.previous.items()
                           if other != track and overlap(box, other_box) >= NEIGHBOUR_OVERLAP}
                 if beside:
                     self.hidden[track] = (now, beside)
+
+        split_at = {}
+        for key, (since, beside) in list(self.appearing.items()):
+            still_here = has_untracked if key is None else key in present
+            if now - since > FLICKER_SECONDS:
+                del self.appearing[key]
+                if key is not None and still_here:
+                    self.confirmed.add(key)
+                for other in beside:
+                    if other in self.open:
+                        split_at[other] = min(split_at.get(other, since), since)
+            elif not still_here:
+                del self.appearing[key]
+
         crowded = set()
         for index, (track, box) in enumerate(boxes):
             if track is not None and any(
                     iou(box, other_box) >= CROWDED_IOU
-                    or (overlap(box, other_box) >= NEIGHBOUR_OVERLAP and other not in self.previous and other not in back)
+                    or (overlap(box, other_box) >= NEIGHBOUR_OVERLAP and other not in self.previous
+                        and other not in back and other is not None
+                        and (other in self.confirmed or self.last is None))
                     for other_index, (other, other_box) in enumerate(boxes) if other_index != index):
                 crowded.add(track)
+
+        if self.last is None:
+            self.confirmed.update(present)
+        else:
+            for index, (track, box) in enumerate(boxes):
+                if track is not None and track in self.confirmed:
+                    continue
+                beside = {other for other_index, (other, other_box) in enumerate(boxes)
+                          if other_index != index and other is not None and other in self.open
+                          and overlap(box, other_box) >= NEIGHBOUR_OVERLAP}
+                if track is None:
+                    if beside:
+                        entry = self.appearing.setdefault(None, [now, set()])
+                        entry[1].update(beside)
+                elif track not in self.appearing:
+                    if beside:
+                        self.appearing[track] = [now, beside]
+                    else:
+                        self.confirmed.add(track)
+
         for track, entry in list(self.open.items()):
             missing_since = entry[2]
             if missing_since is not None and now - missing_since > SEGMENT_GAP_SECONDS:
                 self._end(track, missing_since, "absent")
+            elif track in split_at:
+                self._end(track, max(split_at[track], entry[1]), "crowded")
             elif track in crowded:
                 self._end(track, now, "crowded")
             elif track in present:
@@ -112,13 +156,20 @@ class TrackSegments:
 
     def close(self, end=None):
         """End coverage. A missing track ends where it went missing; the rest at end, or the last observation."""
+        close_at = self.last if end is None else end
+        for key, (since, beside) in list(self.appearing.items()):
+            del self.appearing[key]
+            if close_at is not None and close_at - since > FLICKER_SECONDS:
+                for other in beside:
+                    if other in self.open:
+                        self._end(other, max(since, self.open[other][1]), "crowded")
         for track, (since, beside) in list(self.hidden.items()):
             self._end_hidden(track, since, beside)
         for track, (_, _, missing_since) in list(self.open.items()):
             if missing_since is not None:
                 self._end(track, missing_since, "absent")
             else:
-                self._end(track, self.last if end is None else end, "coverage")
+                self._end(track, close_at, "coverage")
         self.previous = {}
 
     def _end(self, track, end, ended_by):
