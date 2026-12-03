@@ -1,5 +1,6 @@
 """Household profiles, and the track segments that carry an assignment from a visible track to a person."""
 
+import json
 import sqlite3
 import unicodedata
 
@@ -214,6 +215,17 @@ class Household:
                 started_at_utc TEXT NOT NULL, ended_at_utc TEXT, ended_by TEXT,
                 profile_id INTEGER REFERENCES profiles (id)
             )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY, value TEXT NOT NULL
+            )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS arrivals (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
+                segment_id INTEGER REFERENCES track_segments (id),
+                arrived_at_utc TEXT NOT NULL,
+                profile_id INTEGER REFERENCES profiles (id),
+                visitor INTEGER NOT NULL DEFAULT 0 CHECK (visitor IN (0, 1)),
+                UNIQUE (tracker_run, track_id, arrived_at_utc)
+            )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
                 (SELECT MAX(i.ended_at_utc) FROM posture_intervals i WHERE i.tracker_run = track_segments.tracker_run
@@ -236,8 +248,13 @@ class Household:
 
     def start_segment(self, tracker_run, track, started_at_utc):
         with self.db:
-            return self.db.execute("""INSERT INTO track_segments (tracker_run, track_id, started_at_utc)
+            segment = self.db.execute("""INSERT INTO track_segments (tracker_run, track_id, started_at_utc)
                 VALUES (?, ?, ?)""", (tracker_run, track, started_at_utc)).lastrowid
+            self.db.execute(
+                "UPDATE arrivals SET segment_id = ? WHERE tracker_run = ? AND track_id = ? AND segment_id IS NULL",
+                (segment, tracker_run, track),
+            )
+            return segment
 
     def end_segment(self, segment, ended_at_utc, ended_by):
         with self.db:
@@ -251,6 +268,66 @@ class Household:
                 raise LookupError("No such profile")
             if not self.db.execute("UPDATE track_segments SET profile_id = ? WHERE id = ?", (profile, segment)).rowcount:
                 raise LookupError("No such segment")
+            self.db.execute("""UPDATE arrivals SET profile_id = ?,
+                visitor = CASE WHEN ? IS NOT NULL THEN 0 ELSE visitor END WHERE segment_id = ?""",
+                            (profile, profile, segment))
+
+    def doorway(self):
+        """Saved normalized [x1, y1, x2, y2] doorway box, or None if not configured."""
+        row = self.db.execute("SELECT value FROM settings WHERE key = 'doorway'").fetchone()
+        return json.loads(row[0]) if row else None
+
+    def set_doorway(self, box):
+        """Persist or clear the normalized doorway coordinates."""
+        with self.db:
+            if box is None:
+                self.db.execute("DELETE FROM settings WHERE key = 'doorway'")
+            else:
+                self.db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('doorway', ?)",
+                                (json.dumps(box),))
+
+    def record_arrival(self, tracker_run, track, segment, arrived_at_utc):
+        """Save a confirmed doorway arrival, linked to segment if one is already open."""
+        with self.db:
+            return self.db.execute("""INSERT INTO arrivals (tracker_run, track_id, segment_id, arrived_at_utc)
+                VALUES (?, ?, ?, ?)""", (tracker_run, track, segment, arrived_at_utc)).lastrowid
+
+    def assign_arrival(self, arrival, profile):
+        """Assign an arrival (and its linked track segment, if any) to a profile or None."""
+        with self.db:
+            if profile is not None and not self.db.execute("SELECT 1 FROM profiles WHERE id = ?", (profile,)).fetchone():
+                raise LookupError("No such profile")
+            row = self.db.execute("SELECT segment_id FROM arrivals WHERE id = ?", (arrival,)).fetchone()
+            if row is None:
+                raise LookupError("No such arrival")
+            self.db.execute("""UPDATE arrivals SET profile_id = ?,
+                visitor = CASE WHEN ? IS NOT NULL THEN 0 ELSE visitor END WHERE id = ?""",
+                            (profile, profile, arrival))
+            if row[0] is not None:
+                self.db.execute("UPDATE track_segments SET profile_id = ? WHERE id = ?", (profile, row[0]))
+
+    def mark_visitor(self, arrival, visitor=True):
+        """Mark or unmark an arrival as a household visitor."""
+        if not isinstance(visitor, bool):
+            raise ValueError("visitor must be a boolean")
+        with self.db:
+            row = self.db.execute("SELECT segment_id FROM arrivals WHERE id = ?", (arrival,)).fetchone()
+            if row is None:
+                raise LookupError("No such arrival")
+            self.db.execute("""UPDATE arrivals SET visitor = ?,
+                profile_id = CASE WHEN ? = 1 THEN NULL ELSE profile_id END WHERE id = ?""",
+                            (int(visitor), int(visitor), arrival))
+            if visitor and row[0] is not None:
+                self.db.execute("UPDATE track_segments SET profile_id = NULL WHERE id = ?", (row[0],))
+
+    def arrivals(self, since_utc):
+        """Arrivals confirmed at or after since_utc, newest first."""
+        rows = self.db.execute("""SELECT a.id, a.arrived_at_utc, a.segment_id,
+                COALESCE(s.profile_id, a.profile_id), a.visitor
+            FROM arrivals a LEFT JOIN track_segments s ON s.id = a.segment_id
+            WHERE a.arrived_at_utc >= ?1 ORDER BY a.arrived_at_utc DESC, a.id DESC""", (since_utc,))
+        return [{"id": row[0], "arrived_at_utc": row[1], "segment": row[2],
+                 "profile": row[3], "visitor": bool(row[4])} for row in rows]
 
     def assignments(self, segments):
         """{segment: profile or None} for the given segment IDs."""

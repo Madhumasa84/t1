@@ -14,9 +14,10 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import household, presence
+    from . import arrivals, household, presence
     from . import compare_video as video
 else:
+    import arrivals
     import household
     import presence
     import compare_video as video
@@ -39,12 +40,14 @@ def record_id(value):
 
 
 class CameraPreview:
-    def __init__(self, detector, history, grace):
+    def __init__(self, detector, history, grace, doorway=None):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self._warm_up()
         self.room = presence.RoomPresence(grace)
         self.history = history
         self.household = household.Household(history)
+        if doorway is not None:
+            self.household.set_doorway(arrivals.parse_doorway(doorway))
         self.history.record(presence.UNAVAILABLE)
         self.session = None
         self.last_frame = 0
@@ -70,8 +73,15 @@ class CameraPreview:
         self.segments = household.TrackSegments()
         self.segment_rows = {}  # open segment number -> track_segments row
         self.saved_segments = 0
+        self.arrivals = arrivals.DoorwayArrivals(self.household.doorway())
         self.in_view = []
         self.utc_offset = time() - now
+
+    def set_doorway(self, box):
+        parsed = arrivals.parse_doorway(box)
+        self.household.set_doorway(parsed)
+        self.arrivals.set_doorway(parsed)
+        return parsed
 
     def utc(self, seconds):
         return utc_text(datetime.fromtimestamp(self.utc_offset + seconds, timezone.utc))
@@ -89,6 +99,7 @@ class CameraPreview:
     def end_coverage(self):
         self.intervals.close()
         self.segments.close()
+        self.arrivals.reset_coverage()
         self.save()
         self.in_view = []
         self.history.record(presence.UNAVAILABLE)
@@ -116,10 +127,12 @@ class CameraPreview:
         _, pose, pose_classes = self.pose
         detection = video.predict_frame(detector, frame, object_classes, self.tracker.args.track_low_thresh)
         people, track_ids = video.track_people(frame, detection, self.tracker)
-        segments = self.segments.observe(video.person_boxes(people, track_ids), now)
+        boxes = video.person_boxes(people, track_ids)
+        segments = self.segments.observe(boxes, now)
         for track, segment in segments.items():
             if segment not in self.segment_rows:
                 self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
+        new_arrivals = self.arrivals.observe(boxes, now, (frame.shape[1], frame.shape[0]))
         self.display_ids = video.preview_ids(track_ids, self.display_ids)
         person_id = next(index for index, name in detection.names.items() if name == "person")
         furniture = detection[(detection.boxes.cls != person_id) & (detection.boxes.conf >= video.DETECTION_CONFIDENCE)]
@@ -132,7 +145,12 @@ class CameraPreview:
             annotated, *_ = video.gated_pose_view(
                 annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now
             )
+        arrivals.draw_doorway(annotated, self.arrivals.doorway)
         self.save()
+        for track, arrived_at in new_arrivals:
+            segment = segments.get(track)
+            segment_row = self.segment_rows.get(segment) if segment is not None else None
+            self.household.record_arrival(self.tracker_run, track, segment_row, self.utc(arrived_at))
         # A crowded track holds no segment, so it can't be assigned until it is clear of other people.
         rows = {track: self.segment_rows[segment] for track, segment in segments.items()}
         profiles = self.household.assignments(rows.values())
@@ -186,7 +204,8 @@ class CameraHandler(BaseHTTPRequestHandler):
             since = utc_text(datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS))
             records = self.server.preview.household
             self.send_json({"roles": household.ROLES, "hours": HISTORY_HOURS, "profiles": records.profiles(),
-                            "segments": records.segments(since)})
+                            "segments": records.segments(since), "doorway": records.doorway(),
+                            "arrivals": records.arrivals(since)})
         else:
             self.send_error(404)
 
@@ -195,7 +214,7 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.send_error(403)
         elif self.path == "/frame":
             self.post_frame()
-        elif self.path in ("/profiles", "/assign"):
+        elif self.path in ("/profiles", "/assign", "/doorway", "/arrivals/assign", "/arrivals/visitor"):
             self.post_household()
         else:
             self.send_error(404)
@@ -223,6 +242,25 @@ class CameraHandler(BaseHTTPRequestHandler):
         try:
             if self.path == "/profiles":
                 self.send_json({"id": records.create_profile(body.get("name"), body.get("role"))}, 201)
+                return
+            if self.path == "/doorway":
+                if "doorway" not in body:
+                    raise ValueError("Send doorway coordinates or null")
+                self.send_json({"doorway": self.server.preview.set_doorway(body["doorway"])})
+                return
+            if self.path == "/arrivals/assign":
+                arrival, profile = body.get("arrival"), body.get("profile")
+                if not record_id(arrival) or not (profile is None or record_id(profile)):
+                    raise ValueError("arrival must be an ID, and profile an ID or null")
+                records.assign_arrival(arrival, profile)
+                self.send_json({"arrival": arrival, "profile": profile})
+                return
+            if self.path == "/arrivals/visitor":
+                arrival, visitor = body.get("arrival"), body.get("visitor", True)
+                if not record_id(arrival) or not isinstance(visitor, bool):
+                    raise ValueError("arrival must be an ID, and visitor a boolean")
+                records.mark_visitor(arrival, visitor)
+                self.send_json({"arrival": arrival, "visitor": visitor})
                 return
             segment, profile = body.get("segment"), body.get("profile")
             if not record_id(segment) or not (profile is None or record_id(profile)):
@@ -281,12 +319,14 @@ def main():
     parser.add_argument("--vacancy-grace", type=presence.grace_seconds, default=presence.DEFAULT_GRACE,
                         metavar="SECONDS")
     parser.add_argument("--history", type=Path, default=video.PROJECT_ROOT / "room-presence.sqlite3")
+    parser.add_argument("--doorway", type=arrivals.parse_doorway, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized doorway box x1,y1,x2,y2 in [0, 1]")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("--port must be between 1024 and 65535")
     with PreviewServer(("127.0.0.1", args.port), CameraHandler) as server:
         history = presence.PresenceHistory(args.history)
-        server.preview = CameraPreview(args.detector, history, args.vacancy_grace)
+        server.preview = CameraPreview(args.detector, history, args.vacancy_grace, doorway=args.doorway)
         print(f"Home Tower is ready at http://localhost:{args.port}/ ({args.detector})", flush=True)
         try:
             server.serve_forever()

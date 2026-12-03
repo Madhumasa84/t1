@@ -24,11 +24,13 @@ from ultralytics.utils.metrics import box_iou
 from ultralytics.utils.plotting import Annotator, colors
 
 if __package__:
+    from .arrivals import DoorwayArrivals, draw_doorway, parse_doorway
     from .presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
     from .household import TrackSegments
 else:
+    from arrivals import DoorwayArrivals, draw_doorway, parse_doorway
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
@@ -187,7 +189,7 @@ def check_output_paths(sources, output, pipeline):
 
 
 def compare(source, output, models, *, pipeline=False, preview=False, detector=POSE_GATE_MODEL,
-            vacancy_grace=DEFAULT_GRACE):
+            vacancy_grace=DEFAULT_GRACE, doorway=None):
     camera = isinstance(source, int)
     video = temporary = report_path = None
     if not preview:
@@ -228,6 +230,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         posture_hold = PostureHold(1 if preview else fps)
         intervals = PostureIntervals()
         segments = TrackSegments()
+        arrivals = DoorwayArrivals(doorway)
         started = monotonic()
         posture_counts = {}
         frame_ranges = {}
@@ -257,6 +260,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         presence.disconnect()
                         intervals.close()
                         segments.close()
+                        arrivals.reset_coverage()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
@@ -273,7 +277,9 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             furniture[name].update(labels - {"person"})
                         if name == detector:
                             gate_people, track_ids = track_people(frame, result, tracker)
-                            segments.observe(person_boxes(gate_people, track_ids), timestamp)
+                            boxes = person_boxes(gate_people, track_ids)
+                            segments.observe(boxes, timestamp)
+                            arrivals.observe(boxes, timestamp, (width, height))
                             previous_state = presence.state
                             presence.observe(len(gate_people), timestamp)
                             if not preview and presence.state != previous_state:
@@ -304,6 +310,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             pose_counts["suppressed_pose_boxes"] += len(result.boxes) - shown
                             pose_counts["suppressed_usable_pose_boxes"] += usable - shown
                             pose_counts["pose_only_frames"] += bool(len(result.boxes) and not len(gate_people))
+                            draw_doorway(view, arrivals.doorway)
                             cv2.putText(view, presence.state, (8, height - 12), cv2.FONT_HERSHEY_SIMPLEX,
                                         .65, (0, 0, 0), 4, cv2.LINE_AA)
                             cv2.putText(view, presence.state, (8, height - 12), cv2.FONT_HERSHEY_SIMPLEX,
@@ -375,6 +382,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         "posture": {"hold_seconds": HOLD_SECONDS, "frame_counts_by_track_id": posture_counts},
         "sitting_time_by_track_id": intervals.report(),
         "track_segments": segments.report(),
+        "doorway": arrivals.doorway,
+        "arrivals": arrivals.report(),
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,
@@ -399,6 +408,8 @@ def main():
     parser.add_argument("--detector", choices=MODELS[:2], default=POSE_GATE_MODEL,
                         help="Person and furniture detector for single-view processing")
     parser.add_argument("--vacancy-grace", type=grace_seconds, default=DEFAULT_GRACE, metavar="SECONDS")
+    parser.add_argument("--doorway", type=parse_doorway, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized doorway box x1,y1,x2,y2 in [0, 1]")
     args = parser.parse_args()
     preview = args.preview or args.camera is not None
     if args.camera is not None and (args.camera < 0 or args.videos):
@@ -431,7 +442,7 @@ def main():
     for source in sources:
         try:
             compare(source, output, models, pipeline=pipeline, preview=preview, detector=args.detector,
-                    vacancy_grace=args.vacancy_grace)
+                    vacancy_grace=args.vacancy_grace, doorway=args.doorway)
         except ValueError as error:
             parser.error(str(error))
 
