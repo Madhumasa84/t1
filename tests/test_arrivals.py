@@ -11,7 +11,7 @@ import torch
 from ultralytics.engine.results import Results
 
 from home_tower import camera_server, compare_video as video
-from home_tower.arrivals import DOORWAY_OVERLAP, DoorwayArrivals, draw_doorway, parse_doorway
+from home_tower.arrivals import DOORWAY_OVERLAP, DoorwayArrivals, parse_doorway
 from home_tower.household import Household
 from home_tower.presence import PresenceHistory
 
@@ -192,12 +192,6 @@ def test_startup_existing_and_brief_blip_in_doorway_ignored():
     assert arrivals.report() == []
 
 
-def test_draw_doorway_renders_rectangle():
-    canvas = np.zeros((120, 160, 3), dtype=np.uint8)
-    draw_doorway(canvas, [0.1, 0.2, 0.4, 0.8])
-    assert canvas.any()
-
-
 def test_household_arrivals_persistence_visitor_and_endpoints(arrivals_server):
     httpd, preview, room = arrivals_server
     assert call(httpd, "/profiles", {"name": "Amma", "role": "parent"}) == (201, {"id": 1})
@@ -208,7 +202,7 @@ def test_household_arrivals_persistence_visitor_and_endpoints(arrivals_server):
     # Seed initial empty frame, then two overlapping people entering together through the doorway.
     room.show(0.0, [])
     frame_img = room.show(1.0, [(1, IN_DOOR), (2, IN_DOOR_2)])
-    assert frame_img.any()  # doorway overlay rendered
+    assert not frame_img.any()  # no doorway marker overlay drawn on annotated frame
     room.show(1.25, [(1, IN_DOOR), (2, IN_DOOR_2)])
     room.show(1.55, [(1, IN_DOOR), (2, IN_DOOR_2)])
     # Separate in room later: segments open now and must automatically link to the two arrivals.

@@ -145,7 +145,6 @@ class CameraPreview:
             annotated, *_ = video.gated_pose_view(
                 annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now
             )
-        arrivals.draw_doorway(annotated, self.arrivals.doorway)
         self.save()
         for track, arrived_at in new_arrivals:
             segment = segments.get(track)

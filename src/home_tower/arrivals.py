@@ -2,8 +2,6 @@
 
 import math
 
-import cv2
-
 if __package__:
     from .household import FLICKER_SECONDS, NEIGHBOUR_OVERLAP, overlap
 else:
@@ -151,17 +149,3 @@ class DoorwayArrivals:
         """All confirmed arrivals in arrival order, rounded to milliseconds."""
         return [{"track_id": track, "arrived_seconds": round(arrived, 3)}
                 for track, arrived in sorted(self.arrivals, key=lambda item: (item[1], item[0]))]
-
-
-def draw_doorway(image, doorway):
-    """Draw the configured doorway rectangle and label onto an annotated BGR frame."""
-    if doorway is None:
-        return
-    height, width = image.shape[:2]
-    x1, y1, x2, y2 = doorway_pixels(doorway, width, height)
-    p1 = (max(0, min(width - 1, round(x1))), max(0, min(height - 1, round(y1))))
-    p2 = (max(0, min(width - 1, round(x2))), max(0, min(height - 1, round(y2))))
-    cv2.rectangle(image, p1, p2, (255, 200, 0), 2)
-    label_y = max(18, p1[1] - 6) if p1[1] >= 20 else min(height - 8, p1[1] + 18)
-    cv2.putText(image, "Doorway", (p1[0] + 4, label_y), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 0, 0), 3, cv2.LINE_AA)
-    cv2.putText(image, "Doorway", (p1[0] + 4, label_y), cv2.FONT_HERSHEY_SIMPLEX, .5, (255, 200, 0), 1, cv2.LINE_AA)

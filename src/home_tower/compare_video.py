@@ -24,13 +24,13 @@ from ultralytics.utils.metrics import box_iou
 from ultralytics.utils.plotting import Annotator, colors
 
 if __package__:
-    from .arrivals import DoorwayArrivals, draw_doorway, parse_doorway
+    from .arrivals import DoorwayArrivals, parse_doorway
     from .presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
     from .household import TrackSegments
 else:
-    from arrivals import DoorwayArrivals, draw_doorway, parse_doorway
+    from arrivals import DoorwayArrivals, parse_doorway
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
@@ -310,7 +310,6 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             pose_counts["suppressed_pose_boxes"] += len(result.boxes) - shown
                             pose_counts["suppressed_usable_pose_boxes"] += usable - shown
                             pose_counts["pose_only_frames"] += bool(len(result.boxes) and not len(gate_people))
-                            draw_doorway(view, arrivals.doorway)
                             cv2.putText(view, presence.state, (8, height - 12), cv2.FONT_HERSHEY_SIMPLEX,
                                         .65, (0, 0, 0), 4, cv2.LINE_AA)
                             cv2.putText(view, presence.state, (8, height - 12), cv2.FONT_HERSHEY_SIMPLEX,
