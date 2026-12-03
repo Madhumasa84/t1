@@ -11,8 +11,7 @@ import torch
 from ultralytics.engine.results import Results
 
 from home_tower import camera_server, compare_video as video
-from home_tower.arrivals import DOORWAY_OVERLAP, DoorwayArrivals, parse_doorway
-from home_tower.household import Household
+from home_tower.arrivals import DoorwayArrivals, parse_doorway
 from home_tower.presence import PresenceHistory
 
 FRAME_SIZE = (640, 480)

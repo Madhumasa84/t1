@@ -247,12 +247,13 @@ class CameraHandler(BaseHTTPRequestHandler):
                     raise ValueError("Send doorway coordinates or null")
                 self.send_json({"doorway": self.server.preview.set_doorway(body["doorway"])})
                 return
-            if self.path == "/arrivals/assign":
-                arrival, profile = body.get("arrival"), body.get("profile")
-                if not record_id(arrival) or not (profile is None or record_id(profile)):
-                    raise ValueError("arrival must be an ID, and profile an ID or null")
-                records.assign_arrival(arrival, profile)
-                self.send_json({"arrival": arrival, "profile": profile})
+            if self.path in ("/assign", "/arrivals/assign"):
+                key = "segment" if self.path == "/assign" else "arrival"
+                target, profile = body.get(key), body.get("profile")
+                if not record_id(target) or not (profile is None or record_id(profile)):
+                    raise ValueError(f"{key} must be an ID, and profile an ID or null")
+                (records.assign if key == "segment" else records.assign_arrival)(target, profile)
+                self.send_json({key: target, "profile": profile})
                 return
             if self.path == "/arrivals/visitor":
                 arrival, visitor = body.get("arrival"), body.get("visitor", True)
@@ -261,16 +262,10 @@ class CameraHandler(BaseHTTPRequestHandler):
                 records.mark_visitor(arrival, visitor)
                 self.send_json({"arrival": arrival, "visitor": visitor})
                 return
-            segment, profile = body.get("segment"), body.get("profile")
-            if not record_id(segment) or not (profile is None or record_id(profile)):
-                raise ValueError("segment must be an ID, and profile an ID or null")
-            records.assign(segment, profile)
         except ValueError as error:
             self.send_json({"error": str(error)}, 400)
         except LookupError as error:
             self.send_json({"error": str(error)}, 404)
-        else:
-            self.send_json({"segment": segment, "profile": profile})
 
     def post_frame(self):
         if self.headers.get_content_type() != "image/jpeg":

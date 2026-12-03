@@ -261,11 +261,20 @@ class Household:
             self.db.execute("UPDATE track_segments SET ended_at_utc = ?, ended_by = ? WHERE id = ?",
                             (ended_at_utc, ended_by, segment))
 
+    def _require_profile(self, profile):
+        if profile is not None and not self.db.execute("SELECT 1 FROM profiles WHERE id = ?", (profile,)).fetchone():
+            raise LookupError("No such profile")
+
+    def _arrival_segment(self, arrival):
+        row = self.db.execute("SELECT segment_id FROM arrivals WHERE id = ?", (arrival,)).fetchone()
+        if row is None:
+            raise LookupError("No such arrival")
+        return row[0]
+
     def assign(self, segment, profile):
         """Give a segment to a profile, or to nobody with None. Correcting an assignment is assigning again."""
         with self.db:
-            if profile is not None and not self.db.execute("SELECT 1 FROM profiles WHERE id = ?", (profile,)).fetchone():
-                raise LookupError("No such profile")
+            self._require_profile(profile)
             if not self.db.execute("UPDATE track_segments SET profile_id = ? WHERE id = ?", (profile, segment)).rowcount:
                 raise LookupError("No such segment")
             self.db.execute("""UPDATE arrivals SET profile_id = ?,
@@ -295,30 +304,25 @@ class Household:
     def assign_arrival(self, arrival, profile):
         """Assign an arrival (and its linked track segment, if any) to a profile or None."""
         with self.db:
-            if profile is not None and not self.db.execute("SELECT 1 FROM profiles WHERE id = ?", (profile,)).fetchone():
-                raise LookupError("No such profile")
-            row = self.db.execute("SELECT segment_id FROM arrivals WHERE id = ?", (arrival,)).fetchone()
-            if row is None:
-                raise LookupError("No such arrival")
+            self._require_profile(profile)
+            segment = self._arrival_segment(arrival)
             self.db.execute("""UPDATE arrivals SET profile_id = ?,
                 visitor = CASE WHEN ? IS NOT NULL THEN 0 ELSE visitor END WHERE id = ?""",
                             (profile, profile, arrival))
-            if row[0] is not None:
-                self.db.execute("UPDATE track_segments SET profile_id = ? WHERE id = ?", (profile, row[0]))
+            if segment is not None:
+                self.db.execute("UPDATE track_segments SET profile_id = ? WHERE id = ?", (profile, segment))
 
     def mark_visitor(self, arrival, visitor=True):
         """Mark or unmark an arrival as a household visitor."""
         if not isinstance(visitor, bool):
             raise ValueError("visitor must be a boolean")
         with self.db:
-            row = self.db.execute("SELECT segment_id FROM arrivals WHERE id = ?", (arrival,)).fetchone()
-            if row is None:
-                raise LookupError("No such arrival")
+            segment = self._arrival_segment(arrival)
             self.db.execute("""UPDATE arrivals SET visitor = ?,
                 profile_id = CASE WHEN ? = 1 THEN NULL ELSE profile_id END WHERE id = ?""",
                             (int(visitor), int(visitor), arrival))
-            if visitor and row[0] is not None:
-                self.db.execute("UPDATE track_segments SET profile_id = NULL WHERE id = ?", (row[0],))
+            if visitor and segment is not None:
+                self.db.execute("UPDATE track_segments SET profile_id = NULL WHERE id = ?", (segment,))
 
     def arrivals(self, since_utc):
         """Arrivals confirmed at or after since_utc, newest first."""
