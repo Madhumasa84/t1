@@ -85,8 +85,8 @@ class PostureHold:
         return labels
 
 
-class PostureIntervals:
-    """Turn each track's final posture labels into sitting and unclear intervals.
+class StateIntervals:
+    """Turn each track's timed state labels into contiguous intervals and millisecond-rounded totals.
 
     Times are seconds on one clock: video timestamps for recordings, elapsed time for live input. An
     observation lasts until the next one, so a track whose label changes, or that is missing from an
@@ -95,20 +95,22 @@ class PostureIntervals:
     last frame. Track IDs must be unique for the life of the recorder; use a new recorder per tracker.
     """
 
-    def __init__(self):
-        self.intervals = []  # (track, posture, start, end), in the order they ended
+    def __init__(self, recorded=RECORDED_POSTURES, label_key="posture"):
+        self.recorded = recorded
+        self.label_key = label_key
+        self.intervals = []  # (track, state, start, end), in the order they ended
         self.open = {}
         self.totals = Counter()
         self.last = None
 
-    def observe(self, postures, now):
+    def observe(self, states, now):
         """Record the final label of every visible track at time now."""
-        for track, (posture, _) in list(self.open.items()):
-            if postures.get(track) != posture:
+        for track, (state, _) in list(self.open.items()):
+            if states.get(track) != state:
                 self._end(track, now)
-        for track, posture in postures.items():
-            if posture in RECORDED_POSTURES:
-                self.open.setdefault(track, (posture, now))
+        for track, state in states.items():
+            if state in self.recorded:
+                self.open.setdefault(track, (state, now))
         self.last = now
 
     def close(self, end=None):
@@ -117,25 +119,32 @@ class PostureIntervals:
             self._end(track, self.last if end is None else end)
 
     def _end(self, track, end):
-        posture, start = self.open.pop(track)
+        state, start = self.open.pop(track)
         if end > start:
-            self.intervals.append((track, posture, start, end))
-            self.totals[track, posture] += end - start
+            self.intervals.append((track, state, start, end))
+            self.totals[track, state] += end - start
 
-    def seconds(self, track, posture, now):
+    def seconds(self, track, state, now):
         """Total time so far, including an interval still open at time now."""
-        open_posture, start = self.open.get(track, (None, now))
-        return self.totals[track, posture] + (now - start if open_posture == posture else 0)
+        open_state, start = self.open.get(track, (None, now))
+        return self.totals[track, state] + (now - start if open_state == state else 0)
 
     def report(self):
         """Closed intervals by track, rounded to milliseconds. Each total is the sum of its intervals."""
         intervals = {}
-        for track, posture, start, end in sorted(self.intervals, key=lambda interval: interval[::2]):
-            intervals.setdefault(track, []).append((posture, round(start, 3), round(end, 3)))
+        for track, state, start, end in sorted(self.intervals, key=lambda interval: interval[::2]):
+            intervals.setdefault(track, []).append((state, round(start, 3), round(end, 3)))
         report = {}
         for track, rows in intervals.items():
-            report[track] = {f"{name}_seconds": round(sum(end - start for posture, start, end in rows if posture == name), 3)
-                             for name in RECORDED_POSTURES}
-            report[track]["intervals"] = [{"posture": posture, "start_seconds": start, "end_seconds": end}
-                                          for posture, start, end in rows]
+            report[track] = {f"{name}_seconds": round(sum(end - start for state, start, end in rows if state == name), 3)
+                             for name in self.recorded}
+            report[track]["intervals"] = [{self.label_key: state, "start_seconds": start, "end_seconds": end}
+                                          for state, start, end in rows]
         return report
+
+
+class PostureIntervals(StateIntervals):
+    """Turn each track's final posture labels into sitting and unclear intervals."""
+
+    def __init__(self):
+        super().__init__(RECORDED_POSTURES, "posture")

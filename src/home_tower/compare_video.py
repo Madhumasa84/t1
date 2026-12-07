@@ -29,16 +29,18 @@ if __package__:
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
     from .household import TrackSegments
+    from .tv import AUTO, TV_STATES, TvWatchTracker, filter_screen_people, parse_tv
 else:
     from arrivals import DoorwayArrivals, parse_doorway
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
     from household import TrackSegments
+    from tv import AUTO, TV_STATES, TvWatchTracker, filter_screen_people, parse_tv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("yolo26n", "yolo26s", "yolo11n-pose")
-CLASSES = {"person", "chair", "couch", "bed", "dining table"}
+CLASSES = {"person", "chair", "couch", "bed", "dining table", "tv"}
 POSE_GATE_MODEL = "yolo26s"
 POSE_MATCH_IOU = .50
 MIN_JOINTS = 4
@@ -113,12 +115,17 @@ def clock(seconds):
     return f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes}:{seconds:02}"
 
 
-def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, display_ids=None,
-                    intervals=None, timestamp=None):
-    """Match each usable pose to a distinct detector person box.
+def tv_boxes(detection):
+    """Detected TV boxes [xyxy, ...] above DETECTION_CONFIDENCE from a detector Result."""
+    tv_id = next((index for index, label in detection.names.items() if label == "tv"), None)
+    if tv_id is None or len(detection.boxes) == 0:
+        return []
+    strong = detection[(detection.boxes.cls == tv_id) & (detection.boxes.conf >= DETECTION_CONFIDENCE)]
+    return strong.boxes.xyxy.tolist()
 
-    With an interval recorder, record the final labels at timestamp and show each track's sitting total.
-    """
+
+def _match_poses(people, pose):
+    """Filter usable poses and pair each detector person box with a distinct pose via IoU."""
     confidence = pose.keypoints.conf
     usable = (confidence >= JOINT_CONFIDENCE).sum(dim=1) >= MIN_JOINTS
     poses = pose[usable]
@@ -131,6 +138,29 @@ def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, d
         for person, joint_pose in zip(*linear_sum_assignment(scores, maximize=True)):
             if valid[person, joint_pose]:
                 matches[person] = joint_pose
+    return poses, matches
+
+
+def matched_joints(people, pose, track_ids):
+    """Pair each detector person box with its track ID and matched 17x3 keypoints (or None)."""
+    boxes = people.boxes.xyxy.tolist() if len(people) else []
+    if not boxes:
+        return []
+    if pose is None or pose.keypoints is None:
+        return [(track_ids.get(index), box, None) for index, box in enumerate(boxes)]
+    poses, matches = _match_poses(people, pose)
+    data = poses.keypoints.data.tolist() if len(poses) else []
+    return [(track_ids.get(index), box, data[matches[index]] if index in matches else None)
+            for index, box in enumerate(boxes)]
+
+
+def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, display_ids=None,
+                    intervals=None, timestamp=None):
+    """Match each usable pose to a distinct detector person box.
+
+    With an interval recorder, record the final labels at timestamp and show each track's sitting total.
+    """
+    poses, matches = _match_poses(people, pose)
 
     if matches:
         # Ultralytics draws joints from 0.25 by default; hide weaker joints here.
@@ -189,7 +219,7 @@ def check_output_paths(sources, output, pipeline):
 
 
 def compare(source, output, models, *, pipeline=False, preview=False, detector=POSE_GATE_MODEL,
-            vacancy_grace=DEFAULT_GRACE, doorway=None):
+            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO):
     camera = isinstance(source, int)
     video = temporary = report_path = None
     if not preview:
@@ -231,6 +261,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         intervals = PostureIntervals()
         segments = TrackSegments()
         arrivals = DoorwayArrivals(doorway)
+        tv_tracker = TvWatchTracker(tv, tv_state)
         started = monotonic()
         posture_counts = {}
         frame_ranges = {}
@@ -261,14 +292,18 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         intervals.close()
                         segments.close()
                         arrivals.reset_coverage()
+                        tv_tracker.reset_coverage()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
                     frame = cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA)
                     views = [("Original", frame)]
+                    detected_tv = []
                     for name, model, class_ids in models:
                         confidence = tracker.args.track_low_thresh if name == detector else DETECTION_CONFIDENCE
                         result = predict_frame(model, frame, class_ids, confidence)
+                        if name == detector:
+                            result = filter_screen_people(result, tv_tracker.active_tv_box(width, height))
                         times[name].append(result.speed["inference"])
                         strong = result[result.boxes.conf >= DETECTION_CONFIDENCE]
                         labels = {result.names[int(index)] for index in strong.boxes.cls.tolist()}
@@ -276,6 +311,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         if name in furniture:
                             furniture[name].update(labels - {"person"})
                         if name == detector:
+                            detected_tv = tv_boxes(strong)
                             gate_people, track_ids = track_people(frame, result, tracker)
                             boxes = person_boxes(gate_people, track_ids)
                             segments.observe(boxes, timestamp)
@@ -298,6 +334,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                                 else:
                                     ranges.append([frames, frames])
                         if name == MODELS[-1]:
+                            tv_tracker.observe(frame, matched_joints(gate_people, result, track_ids),
+                                               detected_tv, timestamp)
                             view, usable, shown, unclear, postures = gated_pose_view(
                                 background if pipeline else frame, gate_people, result, track_ids, posture_hold,
                                 observed_at if preview else frames, display_ids, intervals, timestamp,
@@ -348,6 +386,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                 # A recording's last frame lasts one frame period. Live coverage ends at the last observation.
                 intervals.close(None if camera else last_timestamp + 1 / fps)
                 segments.close(None if camera else last_timestamp + 1 / fps)
+                tv_tracker.close(None if camera else last_timestamp + 1 / fps)
                 if encoder is not None:
                     encoder.stdin.close()
                     if encoder.wait():
@@ -383,6 +422,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         "track_segments": segments.report(),
         "doorway": arrivals.doorway,
         "arrivals": arrivals.report(),
+        "tv": tv_tracker.report(),
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,
@@ -409,6 +449,10 @@ def main():
     parser.add_argument("--vacancy-grace", type=grace_seconds, default=DEFAULT_GRACE, metavar="SECONDS")
     parser.add_argument("--doorway", type=parse_doorway, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized doorway box x1,y1,x2,y2 in [0, 1]")
+    parser.add_argument("--tv", type=parse_tv, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized TV box x1,y1,x2,y2 in [0, 1]")
+    parser.add_argument("--tv-state", choices=TV_STATES, default=AUTO,
+                        help="How to treat the TV power state (auto, on, off, uncertain)")
     args = parser.parse_args()
     preview = args.preview or args.camera is not None
     if args.camera is not None and (args.camera < 0 or args.videos):
@@ -441,7 +485,7 @@ def main():
     for source in sources:
         try:
             compare(source, output, models, pipeline=pipeline, preview=preview, detector=args.detector,
-                    vacancy_grace=args.vacancy_grace, doorway=args.doorway)
+                    vacancy_grace=args.vacancy_grace, doorway=args.doorway, tv=args.tv, tv_state=args.tv_state)
         except ValueError as error:
             parser.error(str(error))
 

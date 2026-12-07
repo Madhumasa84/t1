@@ -228,8 +228,14 @@ class Household:
             )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
-                (SELECT MAX(i.ended_at_utc) FROM posture_intervals i WHERE i.tracker_run = track_segments.tracker_run
-                 AND i.track_id = track_segments.track_id AND i.ended_at_utc > track_segments.started_at_utc),
+                NULLIF(MAX(
+                    COALESCE((SELECT MAX(i.ended_at_utc) FROM posture_intervals i
+                        WHERE i.tracker_run = track_segments.tracker_run
+                        AND i.track_id = track_segments.track_id AND i.ended_at_utc > track_segments.started_at_utc), ''),
+                    COALESCE((SELECT MAX(t.ended_at_utc) FROM tv_intervals t
+                        WHERE t.tracker_run = track_segments.tracker_run
+                        AND t.track_id = track_segments.track_id AND t.ended_at_utc > track_segments.started_at_utc), '')
+                ), ''),
                 started_at_utc) WHERE ended_at_utc IS NULL""")
 
     def create_profile(self, name, role):
@@ -281,19 +287,41 @@ class Household:
                 visitor = CASE WHEN ? IS NOT NULL THEN 0 ELSE visitor END WHERE segment_id = ?""",
                             (profile, profile, segment))
 
+    def _setting(self, key, default=None):
+        row = self.db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        return json.loads(row[0]) if row else default
+
+    def _set_setting(self, key, value):
+        with self.db:
+            if value is None:
+                self.db.execute("DELETE FROM settings WHERE key = ?", (key,))
+            else:
+                self.db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+                                (key, json.dumps(value)))
+
     def doorway(self):
         """Saved normalized [x1, y1, x2, y2] doorway box, or None if not configured."""
-        row = self.db.execute("SELECT value FROM settings WHERE key = 'doorway'").fetchone()
-        return json.loads(row[0]) if row else None
+        return self._setting("doorway")
 
     def set_doorway(self, box):
         """Persist or clear the normalized doorway coordinates."""
-        with self.db:
-            if box is None:
-                self.db.execute("DELETE FROM settings WHERE key = 'doorway'")
-            else:
-                self.db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('doorway', ?)",
-                                (json.dumps(box),))
+        self._set_setting("doorway", box)
+
+    def tv(self):
+        """Saved normalized [x1, y1, x2, y2] TV box, or None if not configured."""
+        return self._setting("tv")
+
+    def set_tv(self, box):
+        """Persist or clear the normalized TV coordinates."""
+        self._set_setting("tv", box)
+
+    def tv_state(self):
+        """Configured TV state override ('auto', 'on', 'off', or 'uncertain')."""
+        return self._setting("tv_state", "auto")
+
+    def set_tv_state(self, state):
+        """Persist the configured TV state mode."""
+        self._set_setting("tv_state", state)
 
     def record_arrival(self, tracker_run, track, segment, arrived_at_utc):
         """Save a confirmed doorway arrival, linked to segment if one is already open."""
@@ -340,20 +368,41 @@ class Household:
         return dict(self.db.execute(query, segments).fetchall()) if segments else {}
 
     def segments(self, since_utc):
-        """Segments started at or after since_utc, newest first, with the sitting and unclear seconds inside them."""
-        rows = self.db.execute("""WITH pieces AS (
-                SELECT s.id AS segment, i.posture, (julianday(MIN(i.ended_at_utc, COALESCE(s.ended_at_utc, i.ended_at_utc)))
-                    - julianday(MAX(i.started_at_utc, s.started_at_utc))) * 86400.0 AS seconds
+        """Segments started at or after since_utc, newest first, with sitting, unclear, and TV watch seconds."""
+        rows = self.db.execute("""WITH
+            posture_sums AS (
+                SELECT s.id AS segment,
+                    COALESCE(SUM(CASE WHEN i.posture = 'sitting' THEN
+                        (julianday(MIN(i.ended_at_utc, COALESCE(s.ended_at_utc, i.ended_at_utc)))
+                        - julianday(MAX(i.started_at_utc, s.started_at_utc))) * 86400.0 END), 0) AS sitting_seconds,
+                    COALESCE(SUM(CASE WHEN i.posture = 'unclear' THEN
+                        (julianday(MIN(i.ended_at_utc, COALESCE(s.ended_at_utc, i.ended_at_utc)))
+                        - julianday(MAX(i.started_at_utc, s.started_at_utc))) * 86400.0 END), 0) AS unclear_seconds
                 FROM track_segments s JOIN posture_intervals i ON i.tracker_run = s.tracker_run
                     AND i.track_id = s.track_id AND i.ended_at_utc > s.started_at_utc
                     AND (s.ended_at_utc IS NULL OR i.started_at_utc < s.ended_at_utc)
-                WHERE s.started_at_utc >= ?1)
+                WHERE s.started_at_utc >= ?1 GROUP BY s.id),
+            tv_sums AS (
+                SELECT s.id AS segment,
+                    COALESCE(SUM(CASE WHEN t.state = 'watching' THEN
+                        (julianday(MIN(t.ended_at_utc, COALESCE(s.ended_at_utc, t.ended_at_utc)))
+                        - julianday(MAX(t.started_at_utc, s.started_at_utc))) * 86400.0 END), 0) AS watch_seconds,
+                    COALESCE(SUM(CASE WHEN t.state = 'uncertain' THEN
+                        (julianday(MIN(t.ended_at_utc, COALESCE(s.ended_at_utc, t.ended_at_utc)))
+                        - julianday(MAX(t.started_at_utc, s.started_at_utc))) * 86400.0 END), 0) AS watch_uncertain_seconds
+                FROM track_segments s JOIN tv_intervals t ON t.tracker_run = s.tracker_run
+                    AND t.track_id = s.track_id AND t.ended_at_utc > s.started_at_utc
+                    AND (s.ended_at_utc IS NULL OR t.started_at_utc < s.ended_at_utc)
+                WHERE s.started_at_utc >= ?1 GROUP BY s.id)
             SELECT s.id, s.started_at_utc, s.ended_at_utc, s.ended_by, s.profile_id,
-                COALESCE(SUM(CASE WHEN p.posture = 'sitting' THEN p.seconds END), 0),
-                COALESCE(SUM(CASE WHEN p.posture = 'unclear' THEN p.seconds END), 0)
-            FROM track_segments s LEFT JOIN pieces p ON p.segment = s.id
+                COALESCE(p.sitting_seconds, 0), COALESCE(p.unclear_seconds, 0),
+                COALESCE(tv.watch_seconds, 0), COALESCE(tv.watch_uncertain_seconds, 0)
+            FROM track_segments s
+            LEFT JOIN posture_sums p ON p.segment = s.id
+            LEFT JOIN tv_sums tv ON tv.segment = s.id
             WHERE s.started_at_utc >= ?1
-            GROUP BY s.id ORDER BY s.started_at_utc DESC, s.id DESC""", (since_utc,))
+            ORDER BY s.started_at_utc DESC, s.id DESC""", (since_utc,))
         return [{"id": row[0], "started_at_utc": row[1], "ended_at_utc": row[2], "ended_by": row[3],
-                 "profile": row[4], "sitting_seconds": round(row[5], 3), "unclear_seconds": round(row[6], 3)}
+                 "profile": row[4], "sitting_seconds": round(row[5], 3), "unclear_seconds": round(row[6], 3),
+                 "watch_seconds": round(row[7], 3), "watch_uncertain_seconds": round(row[8], 3)}
                 for row in rows]

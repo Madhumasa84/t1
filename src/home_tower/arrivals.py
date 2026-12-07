@@ -12,39 +12,49 @@ ARRIVAL_CONFIRM_SECONDS = .5
 OCCLUSION_WINDOW_SECONDS = 1.0
 
 
-def parse_doorway(value):
-    """Validate normalized [x1, y1, x2, y2] doorway coordinates in [0, 1], or accept None to clear."""
+def parse_box(value, name="Box"):
+    """Validate normalized [x1, y1, x2, y2] coordinates in [0, 1], or accept None to clear."""
     if value is None:
         return None
     if isinstance(value, str):
         parts = [part.strip() for part in value.split(",")]
         if len(parts) != 4:
-            raise ValueError("Doorway must be four comma-separated numbers: x1,y1,x2,y2")
+            raise ValueError(f"{name} must be four comma-separated numbers: x1,y1,x2,y2")
         try:
             value = [float(part) for part in parts]
         except ValueError as error:
-            raise ValueError("Doorway coordinates must be numbers") from error
+            raise ValueError(f"{name} coordinates must be numbers") from error
     if not isinstance(value, (list, tuple)) or len(value) != 4:
-        raise ValueError("Doorway must be [x1, y1, x2, y2]")
+        raise ValueError(f"{name} must be [x1, y1, x2, y2]")
     coords = []
     for item in value:
         if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
-            raise ValueError("Doorway coordinates must be finite numbers")
+            raise ValueError(f"{name} coordinates must be finite numbers")
         coords.append(float(item))
     x1, y1, x2, y2 = coords
     if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
-        raise ValueError("Doorway coordinates must satisfy 0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1")
+        raise ValueError(f"{name} coordinates must satisfy 0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1")
     if x2 - x1 < .01 or y2 - y1 < .01:
-        raise ValueError("Doorway is too small")
+        raise ValueError(f"{name} is too small")
     return [round(x1, 4), round(y1, 4), round(x2, 4), round(y2, 4)]
+
+
+def box_pixels(box, width, height):
+    """Scale a normalized [x1, y1, x2, y2] region to pixel coordinates."""
+    if box is None:
+        return None
+    x1, y1, x2, y2 = box
+    return [x1 * width, y1 * height, x2 * width, y2 * height]
+
+
+def parse_doorway(value):
+    """Validate normalized [x1, y1, x2, y2] doorway coordinates in [0, 1], or accept None to clear."""
+    return parse_box(value, "Doorway")
 
 
 def doorway_pixels(doorway, width, height):
     """Scale a normalized doorway [x1, y1, x2, y2] to pixel coordinates."""
-    if doorway is None:
-        return None
-    x1, y1, x2, y2 = doorway
-    return [x1 * width, y1 * height, x2 * width, y2 * height]
+    return box_pixels(doorway, width, height)
 
 
 class DoorwayArrivals:
