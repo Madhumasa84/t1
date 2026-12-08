@@ -1,0 +1,278 @@
+"""Household profiles, and the track segments that carry an assignment from a visible track to a person."""
+
+import sqlite3
+import unicodedata
+
+SEGMENT_GAP_SECONDS = .5
+CROWDED_IOU = .5
+NEIGHBOUR_OVERLAP = .25
+FLICKER_SECONDS = .1
+ROLES = ("parent", "grandparent", "child")
+MAX_NAME_LENGTH = 40
+
+
+def overlap(a, b):
+    """The intersection of two xyxy boxes as a share of the smaller box."""
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return 0.0
+    return width * height / min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+
+
+def iou(a, b):
+    """The intersection of two xyxy boxes over their union: the measure the tracker matches boxes by."""
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return 0.0
+    intersection = width * height
+    return intersection / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - intersection)
+
+
+class TrackSegments:
+    """Split each track into segments that hold one person, so that an assignment never outlives that certainty.
+
+    Times are on PostureIntervals' clock: video timestamps for recordings, elapsed time for live input. The tracker
+    can swap two people's IDs when their boxes look alike to it, or when one is hidden behind the other and
+    reappears. So a track is crowded, and its segment ends at that observation, when:
+    - its box and another person box overlap by CROWDED_IOU or more of their union;
+    - a box beside it (overlapping by NEIGHBOUR_OVERLAP or more of the smaller box) is untracked, or belongs to a
+      track that was not there in the previous observation.
+    A track that vanishes beside others ends their segments and its own at the first observation without it,
+    unless it is back within FLICKER_SECONDS: a detection that drops out for a frame or two hides nobody. Whether it
+    is back is known only later, so those segments are ended then, back-dated to when it vanished.
+    A box nested inside a much larger one, such as a carer standing behind a chair, is not crowded by itself.
+    A newly appearing or untracked neighbour that vanishes within FLICKER_SECONDS without reaching CROWDED_IOU
+    does not split an established segment; if it stays longer, the neighbour's segment ends back-dated to when
+    it appeared.
+    Otherwise a segment ends at the first observation without its track once the track has been missing for more
+    than SEGMENT_GAP_SECONDS, or when coverage ends. A crowded track belongs to no segment; once it is clear it
+    starts a new one. Segment numbers are unique for the life of the recorder; use a new recorder per tracker.
+    """
+
+    def __init__(self):
+        self.segments = []  # (segment, track, start, end, ended_by), in the order they ended
+        self.open = {}  # track -> [segment, start, missing since or None]
+        self.previous = {}  # track -> box in the previous observation
+        self.hidden = {}  # track that vanished beside others -> (when, those others)
+        self.confirmed = set()  # tracks that did not just appear overlapping an open track
+        self.appearing = {}  # new track (or None for untracked) beside open tracks -> [when, beside]
+        self.started = 0
+        self.last = None
+
+    def observe(self, boxes, now):
+        """Record every person box at time now as (track ID or None, xyxy). Returns {track: segment}."""
+        present = {track for track, _ in boxes if track is not None}
+        has_untracked = any(track is None for track, _ in boxes)
+        back = set()
+        for track, (since, beside) in list(self.hidden.items()):
+            if track in present and now - since <= FLICKER_SECONDS:
+                back.add(track)
+                del self.hidden[track]
+            elif now - since > FLICKER_SECONDS:
+                self._end_hidden(track, since, beside)
+        for track, box in self.previous.items():
+            if track not in present and track not in self.hidden and track in self.confirmed:
+                beside = {other for other, other_box in self.previous.items()
+                          if other != track and overlap(box, other_box) >= NEIGHBOUR_OVERLAP}
+                if beside:
+                    self.hidden[track] = (now, beside)
+
+        split_at = {}
+        for key, (since, beside) in list(self.appearing.items()):
+            still_here = has_untracked if key is None else key in present
+            if now - since > FLICKER_SECONDS:
+                del self.appearing[key]
+                if key is not None and still_here:
+                    self.confirmed.add(key)
+                for other in beside:
+                    if other in self.open:
+                        split_at[other] = min(split_at.get(other, since), since)
+            elif not still_here:
+                del self.appearing[key]
+
+        crowded = set()
+        for index, (track, box) in enumerate(boxes):
+            if track is not None and any(
+                    iou(box, other_box) >= CROWDED_IOU
+                    or (overlap(box, other_box) >= NEIGHBOUR_OVERLAP and other not in self.previous
+                        and other not in back and other is not None
+                        and (other in self.confirmed or self.last is None))
+                    for other_index, (other, other_box) in enumerate(boxes) if other_index != index):
+                crowded.add(track)
+
+        if self.last is None:
+            self.confirmed.update(present)
+        else:
+            for index, (track, box) in enumerate(boxes):
+                if track is not None and track in self.confirmed:
+                    continue
+                beside = {other for other_index, (other, other_box) in enumerate(boxes)
+                          if other_index != index and other is not None and other in self.open
+                          and overlap(box, other_box) >= NEIGHBOUR_OVERLAP}
+                if track is None:
+                    if beside:
+                        entry = self.appearing.setdefault(None, [now, set()])
+                        entry[1].update(beside)
+                elif track not in self.appearing:
+                    if beside:
+                        self.appearing[track] = [now, beside]
+                    else:
+                        self.confirmed.add(track)
+
+        for track, entry in list(self.open.items()):
+            missing_since = entry[2]
+            if missing_since is not None and now - missing_since > SEGMENT_GAP_SECONDS:
+                self._end(track, missing_since, "absent")
+            elif track in split_at:
+                self._end(track, max(split_at[track], entry[1]), "crowded")
+            elif track in crowded:
+                self._end(track, now, "crowded")
+            elif track in present:
+                entry[2] = None
+            elif missing_since is None:
+                entry[2] = now
+        # Beside someone whose dropout is still undecided, a track may carry on its segment but not start one.
+        waiting = set().union(*(beside for _, beside in self.hidden.values()))
+        current = {}
+        for track in sorted(present - crowded):
+            if track not in self.open:
+                if track in waiting:
+                    continue
+                self.started += 1
+                self.open[track] = [self.started, now, None]
+            current[track] = self.open[track][0]
+        self.previous = {track: box for track, box in boxes if track is not None}
+        self.last = now
+        return current
+
+    def _end_hidden(self, track, since, beside):
+        """A track was hidden beside others for too long: end its and their segments from when it vanished."""
+        del self.hidden[track]
+        for other in beside | {track}:
+            if other in self.open:
+                self._end(other, max(since, self.open[other][1]), "crowded")
+
+    def close(self, end=None):
+        """End coverage. A missing track ends where it went missing; the rest at end, or the last observation."""
+        close_at = self.last if end is None else end
+        for key, (since, beside) in list(self.appearing.items()):
+            del self.appearing[key]
+            if close_at is not None and close_at - since > FLICKER_SECONDS:
+                for other in beside:
+                    if other in self.open:
+                        self._end(other, max(since, self.open[other][1]), "crowded")
+        for track, (since, beside) in list(self.hidden.items()):
+            self._end_hidden(track, since, beside)
+        for track, (_, _, missing_since) in list(self.open.items()):
+            if missing_since is not None:
+                self._end(track, missing_since, "absent")
+            else:
+                self._end(track, close_at, "coverage")
+        self.previous = {}
+
+    def _end(self, track, end, ended_by):
+        segment, start, _ = self.open.pop(track)
+        self.segments.append((segment, track, start, end, ended_by))
+
+    def report(self):
+        """Closed segments in start order, rounded to milliseconds."""
+        return [{"segment": segment, "track_id": track, "start_seconds": round(start, 3),
+                 "end_seconds": round(end, 3), "ended_by": ended_by}
+                for segment, track, start, end, ended_by in sorted(self.segments, key=lambda row: (row[2], row[0]))]
+
+
+def profile_name(value):
+    """Collapse whitespace. Any script is allowed, control characters are not."""
+    if not isinstance(value, str):
+        raise ValueError("Name must be text")
+    name = " ".join(value.split())
+    if not 0 < len(name) <= MAX_NAME_LENGTH or any(unicodedata.category(c) == "Cc" for c in name):
+        raise ValueError(f"Name must be 1-{MAX_NAME_LENGTH} characters with no control characters")
+    return name
+
+
+class Household:
+    """Profiles and segment assignments, kept in a PresenceHistory's SQLite file beside its posture intervals.
+
+    A person's activity is the overlap of their assigned segments with the posture intervals of the same tracker
+    run and track. Time outside an assigned segment counts toward nobody.
+    """
+
+    def __init__(self, history):
+        self.db = db = history.db
+        with db:
+            db.execute("""CREATE TABLE IF NOT EXISTS profiles (
+                id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                role TEXT NOT NULL CHECK (role IN ('parent', 'grandparent', 'child')),
+                created_at_utc TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            )""")
+            # Times use the posture intervals' format, so they compare as text.
+            db.execute("""CREATE TABLE IF NOT EXISTS track_segments (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
+                started_at_utc TEXT NOT NULL, ended_at_utc TEXT, ended_by TEXT,
+                profile_id INTEGER REFERENCES profiles (id)
+            )""")
+            # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
+            db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
+                (SELECT MAX(i.ended_at_utc) FROM posture_intervals i WHERE i.tracker_run = track_segments.tracker_run
+                 AND i.track_id = track_segments.track_id AND i.ended_at_utc > track_segments.started_at_utc),
+                started_at_utc) WHERE ended_at_utc IS NULL""")
+
+    def create_profile(self, name, role):
+        name = profile_name(name)
+        if role not in ROLES:
+            raise ValueError(f"Role must be one of {', '.join(ROLES)}")
+        try:
+            with self.db:
+                return self.db.execute("INSERT INTO profiles (name, role) VALUES (?, ?)", (name, role)).lastrowid
+        except sqlite3.IntegrityError:
+            raise ValueError(f"A profile named {name} already exists") from None
+
+    def profiles(self):
+        return [{"id": row[0], "name": row[1], "role": row[2]}
+                for row in self.db.execute("SELECT id, name, role FROM profiles ORDER BY name")]
+
+    def start_segment(self, tracker_run, track, started_at_utc):
+        with self.db:
+            return self.db.execute("""INSERT INTO track_segments (tracker_run, track_id, started_at_utc)
+                VALUES (?, ?, ?)""", (tracker_run, track, started_at_utc)).lastrowid
+
+    def end_segment(self, segment, ended_at_utc, ended_by):
+        with self.db:
+            self.db.execute("UPDATE track_segments SET ended_at_utc = ?, ended_by = ? WHERE id = ?",
+                            (ended_at_utc, ended_by, segment))
+
+    def assign(self, segment, profile):
+        """Give a segment to a profile, or to nobody with None. Correcting an assignment is assigning again."""
+        with self.db:
+            if profile is not None and not self.db.execute("SELECT 1 FROM profiles WHERE id = ?", (profile,)).fetchone():
+                raise LookupError("No such profile")
+            if not self.db.execute("UPDATE track_segments SET profile_id = ? WHERE id = ?", (profile, segment)).rowcount:
+                raise LookupError("No such segment")
+
+    def assignments(self, segments):
+        """{segment: profile or None} for the given segment IDs."""
+        segments = list(segments)
+        query = f"SELECT id, profile_id FROM track_segments WHERE id IN ({','.join('?' * len(segments))})"
+        return dict(self.db.execute(query, segments).fetchall()) if segments else {}
+
+    def segments(self, since_utc):
+        """Segments started at or after since_utc, newest first, with the sitting and unclear seconds inside them."""
+        rows = self.db.execute("""WITH pieces AS (
+                SELECT s.id AS segment, i.posture, (julianday(MIN(i.ended_at_utc, COALESCE(s.ended_at_utc, i.ended_at_utc)))
+                    - julianday(MAX(i.started_at_utc, s.started_at_utc))) * 86400.0 AS seconds
+                FROM track_segments s JOIN posture_intervals i ON i.tracker_run = s.tracker_run
+                    AND i.track_id = s.track_id AND i.ended_at_utc > s.started_at_utc
+                    AND (s.ended_at_utc IS NULL OR i.started_at_utc < s.ended_at_utc)
+                WHERE s.started_at_utc >= ?1)
+            SELECT s.id, s.started_at_utc, s.ended_at_utc, s.ended_by, s.profile_id,
+                COALESCE(SUM(CASE WHEN p.posture = 'sitting' THEN p.seconds END), 0),
+                COALESCE(SUM(CASE WHEN p.posture = 'unclear' THEN p.seconds END), 0)
+            FROM track_segments s LEFT JOIN pieces p ON p.segment = s.id
+            WHERE s.started_at_utc >= ?1
+            GROUP BY s.id ORDER BY s.started_at_utc DESC, s.id DESC""", (since_utc,))
+        return [{"id": row[0], "started_at_utc": row[1], "ended_at_utc": row[2], "ended_by": row[3],
+                 "profile": row[4], "sitting_seconds": round(row[5], 3), "unclear_seconds": round(row[6], 3)}
+                for row in rows]

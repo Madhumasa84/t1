@@ -1,0 +1,316 @@
+{
+ "pexels_4008311": {
+  "clip_seconds": 24.84,
+  "frames_processed": 127,
+  "processed_per_second": 5.11,
+  "seconds_between_frames": {
+   "median": 0.173,
+   "p95": 0.343
+  },
+  "in_view_changes": [
+   [
+    0.0,
+    [
+     [
+      1,
+      1,
+      null
+     ],
+     [
+      2,
+      2,
+      null
+     ]
+    ]
+   ],
+   [
+    2.38,
+    [
+     [
+      1,
+      1,
+      "First"
+     ],
+     [
+      2,
+      2,
+      "Second"
+     ]
+    ]
+   ],
+   [
+    7.69,
+    [
+     [
+      1,
+      1,
+      "First"
+     ]
+    ]
+   ],
+   [
+    10.07,
+    [
+     [
+      1,
+      1,
+      "First"
+     ],
+     [
+      2,
+      3,
+      null
+     ]
+    ]
+   ],
+   [
+    14.47,
+    "restart"
+   ],
+   [
+    14.47,
+    [
+     [
+      1,
+      4,
+      null
+     ],
+     [
+      2,
+      5,
+      null
+     ]
+    ]
+   ],
+   [
+    16.92,
+    [
+     [
+      1,
+      4,
+      "First"
+     ],
+     [
+      2,
+      5,
+      "Second"
+     ]
+    ]
+   ]
+  ],
+  "assigned": [
+   {
+    "seconds": 2.14,
+    "profile": "First",
+    "id": 1,
+    "segment": 1
+   },
+   {
+    "seconds": 2.14,
+    "profile": "Second",
+    "id": 2,
+    "segment": 2
+   },
+   {
+    "seconds": 16.5,
+    "profile": "First",
+    "id": 1,
+    "segment": 4
+   },
+   {
+    "seconds": 16.5,
+    "profile": "Second",
+    "id": 2,
+    "segment": 5
+   }
+  ],
+  "sitting_seconds_by_profile": {
+   "First": 0,
+   "Second": 0
+  },
+  "restart": {
+   "assignments_unchanged": true,
+   "closed_segments_unchanged": true,
+   "sitting_seconds_before": 0,
+   "sitting_seconds_of_those_segments_after": 0,
+   "new_segments": 2,
+   "new_segments_assigned_only_by_this_script": true
+  },
+  "correction": {
+   "segment": 1,
+   "segment_sitting_seconds": 0,
+   "to_second": {
+    "First": 0,
+    "Second": 0
+   },
+   "to_nobody": {
+    "First": 0,
+    "Second": 0
+   },
+   "other_segments_unchanged": true,
+   "restored": true
+  },
+  "segments": [
+   {
+    "id": 1,
+    "ended_by": "coverage",
+    "profile": "First",
+    "sitting_seconds": 0,
+    "unclear_seconds": 14.57
+   },
+   {
+    "id": 2,
+    "ended_by": "absent",
+    "profile": "Second",
+    "sitting_seconds": 0,
+    "unclear_seconds": 8.2
+   },
+   {
+    "id": 3,
+    "ended_by": "coverage",
+    "profile": null,
+    "sitting_seconds": 0,
+    "unclear_seconds": 1.256
+   },
+   {
+    "id": 4,
+    "ended_by": "coverage",
+    "profile": "First",
+    "sitting_seconds": 0,
+    "unclear_seconds": 10.56
+   },
+   {
+    "id": 5,
+    "ended_by": "coverage",
+    "profile": "Second",
+    "sitting_seconds": 0,
+    "unclear_seconds": 1.966
+   }
+  ]
+ },
+ "vv1": {
+  "clip_seconds": 36.32,
+  "frames_processed": 203,
+  "processed_per_second": 5.59,
+  "seconds_between_frames": {
+   "median": 0.163,
+   "p95": 0.239
+  },
+  "in_view_changes": [
+   [
+    0.0,
+    [
+     [
+      1,
+      1,
+      null
+     ]
+    ]
+   ],
+   [
+    2.19,
+    [
+     [
+      1,
+      1,
+      "First"
+     ]
+    ]
+   ],
+   [
+    12.85,
+    []
+   ],
+   [
+    13.09,
+    [
+     [
+      1,
+      1,
+      "First"
+     ]
+    ]
+   ],
+   [
+    18.12,
+    "restart"
+   ],
+   [
+    18.12,
+    [
+     [
+      1,
+      2,
+      null
+     ]
+    ]
+   ],
+   [
+    20.5,
+    [
+     [
+      1,
+      2,
+      "First"
+     ]
+    ]
+   ]
+  ],
+  "assigned": [
+   {
+    "seconds": 2.03,
+    "profile": "First",
+    "id": 1,
+    "segment": 1
+   },
+   {
+    "seconds": 20.21,
+    "profile": "First",
+    "id": 1,
+    "segment": 2
+   }
+  ],
+  "sitting_seconds_by_profile": {
+   "First": 12.519,
+   "Second": 0
+  },
+  "restart": {
+   "assignments_unchanged": true,
+   "closed_segments_unchanged": true,
+   "sitting_seconds_before": 12.519,
+   "sitting_seconds_of_those_segments_after": 12.519,
+   "new_segments": 1,
+   "new_segments_assigned_only_by_this_script": true
+  },
+  "correction": {
+   "segment": 1,
+   "segment_sitting_seconds": 12.519,
+   "to_second": {
+    "First": 0,
+    "Second": 12.519
+   },
+   "to_nobody": {
+    "First": 0,
+    "Second": 0
+   },
+   "other_segments_unchanged": true,
+   "restored": true
+  },
+  "segments": [
+   {
+    "id": 1,
+    "ended_by": "coverage",
+    "profile": "First",
+    "sitting_seconds": 12.519,
+    "unclear_seconds": 1.52
+   },
+   {
+    "id": 2,
+    "ended_by": "coverage",
+    "profile": "First",
+    "sitting_seconds": 0,
+    "unclear_seconds": 1.901
+   }
+  ]
+ }
+}

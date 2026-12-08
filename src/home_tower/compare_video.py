@@ -27,10 +27,12 @@ if __package__:
     from .presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
+    from .household import TrackSegments
 else:
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
+    from household import TrackSegments
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("yolo26n", "yolo26s", "yolo11n-pose")
@@ -85,6 +87,11 @@ def track_people(frame, result, tracker):
     track_ids = {index: by_detection[detection] for index, detection in enumerate(kept)
                  if detection in by_detection}
     return candidates[kept], track_ids
+
+
+def person_boxes(people, track_ids):
+    """Each kept person box as (track ID or None, xyxy)."""
+    return [(track_ids.get(index), box) for index, box in enumerate(people.boxes.xyxy.tolist())]
 
 
 def preview_ids(track_ids, previous):
@@ -220,9 +227,10 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         # The live preview uses elapsed seconds because processing can run below camera FPS.
         posture_hold = PostureHold(1 if preview else fps)
         intervals = PostureIntervals()
+        segments = TrackSegments()
         started = monotonic()
         posture_counts = {}
-        track_segments = {}
+        frame_ranges = {}
         active_id_counts = Counter()
         detected_without_track = 0
         render_width, render_height = (width, height) if pipeline else (width * 2, panel_height * 2)
@@ -248,6 +256,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                     if frames and timestamp - last_timestamp > gap_limit:
                         presence.disconnect()
                         intervals.close()
+                        segments.close()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
@@ -264,6 +273,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             furniture[name].update(labels - {"person"})
                         if name == detector:
                             gate_people, track_ids = track_people(frame, result, tracker)
+                            segments.observe(person_boxes(gate_people, track_ids), timestamp)
                             previous_state = presence.state
                             presence.observe(len(gate_people), timestamp)
                             if not preview and presence.state != previous_state:
@@ -276,11 +286,11 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             active_id_counts[len(track_ids)] += 1
                             detected_without_track += bool(len(gate_people) and not track_ids)
                             for track_id in track_ids.values():
-                                segments = track_segments.setdefault(track_id, [])
-                                if segments and segments[-1][1] == frames - 1:
-                                    segments[-1][1] = frames
+                                ranges = frame_ranges.setdefault(track_id, [])
+                                if ranges and ranges[-1][1] == frames - 1:
+                                    ranges[-1][1] = frames
                                 else:
-                                    segments.append([frames, frames])
+                                    ranges.append([frames, frames])
                         if name == MODELS[-1]:
                             view, usable, shown, unclear, postures = gated_pose_view(
                                 background if pipeline else frame, gate_people, result, track_ids, posture_hold,
@@ -331,6 +341,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         print(presence.state, flush=True)
                 # A recording's last frame lasts one frame period. Live coverage ends at the last observation.
                 intervals.close(None if camera else last_timestamp + 1 / fps)
+                segments.close(None if camera else last_timestamp + 1 / fps)
                 if encoder is not None:
                     encoder.stdin.close()
                     if encoder.wait():
@@ -358,11 +369,12 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
             "detector": detector,
             "tracker": "ByteTrack",
             "frames_by_active_id_count": active_id_counts,
-            "inclusive_zero_based_frame_ranges_by_id": track_segments,
+            "inclusive_zero_based_frame_ranges_by_id": frame_ranges,
             "person_detection_frames_without_any_active_id": detected_without_track,
         },
         "posture": {"hold_seconds": HOLD_SECONDS, "frame_counts_by_track_id": posture_counts},
         "sitting_time_by_track_id": intervals.report(),
+        "track_segments": segments.report(),
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,

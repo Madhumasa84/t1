@@ -160,6 +160,16 @@ def test_straight_legs_still_stand():
     assert video.estimate_posture(joints, [175, 147, 479, 760]) == "standing"
 
 
+def test_sitting_with_both_knees_drawn_up():
+    joints = front_facing({13: (341, 365), 15: (350, 458), 14: (244, 360), 16: (250, 452)})
+    box = [175, 147, 479, 480]
+    assert video.estimate_posture(joints, box) == "sitting"
+    joints[16, 1] = 400  # One foot is still raised well above the hips.
+    assert video.estimate_posture(joints, box) == "unclear"
+    joints[16] = (250, 452, 0)  # Hidden foot.
+    assert video.estimate_posture(joints, box) == "unclear"
+
+
 def test_track_survives_pose_change_confidence_dip_and_short_gap():
     tracker = video.new_tracker()
     frame = np.zeros((200, 200, 3), np.uint8)

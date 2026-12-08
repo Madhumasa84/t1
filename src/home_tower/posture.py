@@ -34,6 +34,7 @@ def estimate_posture(joints, box):
 
     sitting = standing = False
     shortened_thighs = 0
+    raised_knees = 0
     for hx, hy, torso, vertical, knee, ankle in sides:
         # A leg counts only with its lower leg in view: a knee guessed under a cover or behind furniture,
         # without a confident ankle below it, is no evidence of a seated thigh.
@@ -48,6 +49,9 @@ def estimate_posture(joints, box):
             # Facing the camera, a seated thigh can point almost straight at the lens.
             shortened_thighs += shin >= .25 * torso
             continue
+        # When sitting with knees drawn up, both feet can rest at hip height.
+        if ky < hy and shin >= .25 * torso and abs(joints[ankle][1] - hy) <= .25 * torso:
+            raised_knees += 1
         sitting |= abs(ky - hy) <= .60 * thigh
         if ky - hy >= .60 * thigh and shin >= .25 * torso:
             # Facing the camera, seated thighs project shorter than both torso and shins.
@@ -55,7 +59,7 @@ def estimate_posture(joints, box):
                 shortened_thighs += 1
             else:
                 standing = True
-    sitting |= shortened_thighs == 2
+    sitting |= shortened_thighs == 2 or raised_knees == 2
     if sitting != standing:
         return "sitting" if sitting else "standing"
     return UNCLEAR

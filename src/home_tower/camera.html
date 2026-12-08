@@ -17,6 +17,20 @@
   #result { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
   #result[hidden] { display: none; }
   #placeholder { padding: 5rem 1rem; text-align: center; color: #b5c8c4; }
+  section { margin-top: 28px; }
+  h2 { font-size: 1.2rem; margin: 0 0 6px; }
+  h3 { font-size: 1rem; margin: 18px 0 6px; }
+  .hint, .empty { color: #b5c8c4; margin: 0 0 10px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
+       padding: 8px 0; border-bottom: 1px solid #263136; }
+  select, input { font: inherit; color: #eff4f2; background: #1b2327; border: 1px solid #39464b;
+                  border-radius: .4rem; padding: .4rem .55rem; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  label { display: grid; gap: 4px; color: #b5c8c4; }
+  #add-profile button { background: #92e7cc; color: #102720; }
+  .total { font-variant-numeric: tabular-nums; color: #92e7cc; }
+  .error { color: #ffb4a9; min-height: 1.5em; margin: 8px 0 0; }
 </style>
 <main>
   <header>
@@ -33,6 +47,32 @@
     <img id="result" alt="Camera preview with person IDs, skeletons, posture, and furniture labels" hidden>
   </div>
   <video id="source" autoplay playsinline muted hidden></video>
+
+  <section aria-labelledby="in-view-title">
+    <h2 id="in-view-title">People in view</h2>
+    <p class="hint">Choose who each ID is. An assignment lasts until that ID goes out of view, comes close to
+      someone else, or the camera stops. After that the time waits for review below.</p>
+    <ul id="in-view"><li class="empty">Nobody is being tracked.</li></ul>
+  </section>
+
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Sitting time in the last 24 hours</h2>
+    <p id="household-status" class="error" role="status"></p>
+    <div id="people-history"></div>
+    <h3>Needs review</h3>
+    <p class="hint">Sitting time nobody was assigned to. No footage is kept, so assign it only if you know who it was.</p>
+    <ul id="review"></ul>
+  </section>
+
+  <section aria-labelledby="profiles-title">
+    <h2 id="profiles-title">Household profiles</h2>
+    <form id="add-profile">
+      <label>Name <input name="name" required maxlength="40" autocomplete="off"></label>
+      <label>Role <select name="role" id="role"></select></label>
+      <button>Add profile</button>
+    </form>
+    <p id="profile-status" class="error" role="status"></p>
+  </section>
 </main>
 <script>
   const start = document.querySelector('#start');
@@ -60,6 +100,8 @@
     if (imageURL) URL.revokeObjectURL(imageURL);
     imageURL = null;
     presence.textContent = 'Camera unavailable';
+    lastPeople = '[]';
+    showPeople(lastPeople);
     status.textContent = message;
     start.disabled = false;
     stop.disabled = true;
@@ -122,6 +164,8 @@
         if (active !== run) break;
         watchFrames();
         presence.textContent = response.headers.get('X-Room-Presence') || 'Camera unavailable';
+        lastPeople = response.headers.get('X-People') || '[]';
+        showPeople(lastPeople);
         if (imageURL) URL.revokeObjectURL(imageURL);
         imageURL = URL.createObjectURL(annotated);
         result.src = imageURL;
@@ -136,6 +180,124 @@
       if (active === run) end(error.message);
     }
   }
+
+  const inView = document.querySelector('#in-view');
+  const peopleHistory = document.querySelector('#people-history');
+  const review = document.querySelector('#review');
+  const householdStatus = document.querySelector('#household-status');
+  const addProfile = document.querySelector('#add-profile');
+  const profileStatus = document.querySelector('#profile-status');
+  let household = {profiles: [], segments: [], roles: []};
+  let lastPeople = '[]';  // the people sent with the latest frame
+  let shownPeople = '[]';  // the people the list shows; '' forces a redraw
+
+  function item(...children) {
+    const li = document.createElement('li');
+    li.append(...children);
+    return li;
+  }
+
+  function text(tag, content, className) {
+    const element = document.createElement(tag);
+    element.textContent = content;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function duration(seconds) {
+    const total = Math.round(seconds);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor(total / 60) % 60;
+    const rest = String(total % 60).padStart(2, '0');
+    return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+  }
+
+  function span(segment) {
+    const time = iso => iso ? new Date(iso).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}) : 'now';
+    return `${time(segment.started_at_utc)}–${time(segment.ended_at_utc)}`;
+  }
+
+  // A picker that assigns a segment to a profile, or to nobody.
+  function picker(segment, current, label) {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', label);
+    select.append(new Option('Unassigned', ''));
+    for (const profile of household.profiles) select.append(new Option(profile.name, profile.id));
+    select.value = current ?? '';
+    select.onchange = async () => {
+      select.disabled = true;
+      await send('/assign', {segment, profile: select.value ? Number(select.value) : null}, householdStatus);
+      shownPeople = '';
+      await refresh();
+    };
+    return select;
+  }
+
+  async function send(path, body, statusLine) {
+    const response = await fetch(path, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+    });
+    const reply = await response.json().catch(() => ({}));
+    statusLine.textContent = response.ok ? '' : reply.error || 'The server returned HTTP ' + response.status + '.';
+    return response.ok;
+  }
+
+  function showPeople(json) {
+    if (json === shownPeople) return;
+    shownPeople = json;
+    const people = JSON.parse(json);
+    inView.replaceChildren(...people.map(person => person.segment === null
+      ? item(text('span', `ID ${person.id}`), text('span', 'Too close to someone else to tell apart', 'hint'))
+      : item(text('span', `ID ${person.id}`), picker(person.segment, person.profile, `Who is ID ${person.id}?`))));
+    if (!people.length) inView.replaceChildren(item(text('span', 'Nobody is being tracked.', 'empty')));
+  }
+
+  function showHousehold() {
+    const roles = document.querySelector('#role');
+    if (!roles.options.length) roles.append(...household.roles.map(role => new Option(role, role)));
+    const sat = household.segments.filter(segment => segment.sitting_seconds > 0);
+    peopleHistory.replaceChildren(...household.profiles.map(profile => {
+      const mine = sat.filter(segment => segment.profile === profile.id);
+      const total = mine.reduce((sum, segment) => sum + segment.sitting_seconds, 0);
+      const heading = text('h3', `${profile.name} (${profile.role}) `);
+      heading.append(text('span', duration(total), 'total'));
+      const list = document.createElement('ul');
+      list.append(...mine.map(segment => item(text('span', `${span(segment)} · sat ${duration(segment.sitting_seconds)}`),
+        picker(segment.id, segment.profile, `Who sat ${span(segment)}?`))));
+      const block = document.createElement('div');
+      block.append(heading, list);
+      return block;
+    }));
+    if (!household.profiles.length) peopleHistory.replaceChildren(text('p', 'Add a profile below to start assigning.', 'empty'));
+    const waiting = sat.filter(segment => segment.profile === null);
+    review.replaceChildren(...waiting.map(segment => item(text('span', `${span(segment)} · sat ${duration(segment.sitting_seconds)}`),
+      picker(segment.id, null, `Who sat ${span(segment)}?`))));
+    if (!waiting.length) review.replaceChildren(item(text('span', 'Nothing waiting.', 'empty')));
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/household');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      household = await response.json();
+      showHousehold();
+      if (shownPeople === '') showPeople(lastPeople);
+    } catch (error) {
+      householdStatus.textContent = 'Could not load household history (' + error.message + ').';
+    }
+  }
+
+  addProfile.onsubmit = async event => {
+    event.preventDefault();
+    const form = new FormData(addProfile);
+    if (await send('/profiles', {name: form.get('name'), role: form.get('role')}, profileStatus)) {
+      addProfile.reset();
+      shownPeople = '';
+      await refresh();
+    }
+  };
+  refresh();
+  setInterval(refresh, 5000);
 
   start.onclick = preview;
   stop.onclick = () => end('Camera stopped.');
