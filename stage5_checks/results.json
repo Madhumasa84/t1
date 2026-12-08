@@ -1,0 +1,846 @@
+{
+  "total_clips": 45,
+  "all_replays_match": true,
+  "by_category": {
+    "watching_or_partial": {
+      "clips": 22,
+      "tv_visible_clips": 20,
+      "gt_watch_seconds": 351.59,
+      "watching_seconds": 161.556,
+      "uncertain_seconds": 224.554,
+      "watching_in_gt_seconds": 132.674,
+      "watching_outside_gt_seconds": 28.882,
+      "segment_attributed_watch_seconds": 155.735
+    },
+    "negative_tv_present": {
+      "clips": 8,
+      "tv_visible_clips": 8,
+      "gt_watch_seconds": 0.0,
+      "watching_seconds": 2.085,
+      "uncertain_seconds": 138.889,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 2.085,
+      "segment_attributed_watch_seconds": 2.085
+    },
+    "two_person": {
+      "clips": 12,
+      "tv_visible_clips": 10,
+      "gt_watch_seconds": 264.3,
+      "watching_seconds": 100.789,
+      "uncertain_seconds": 185.225,
+      "watching_in_gt_seconds": 95.622,
+      "watching_outside_gt_seconds": 5.167,
+      "segment_attributed_watch_seconds": 98.719
+    },
+    "negative_no_tv": {
+      "clips": 3,
+      "tv_visible_clips": 3,
+      "gt_watch_seconds": 0.0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 4.099,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0
+    }
+  },
+  "clips": {
+    "charades_0TKKR": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 44.0,
+      "tv_visible_frames": 264,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 166,
+        "uncertain": 98
+      },
+      "gt_watch_seconds": 22.8,
+      "watching_seconds": 18.482,
+      "uncertain_seconds": 20.611,
+      "watching_in_gt_seconds": 18.482,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 14.393,
+      "replay_matches_pipeline": true
+    },
+    "charades_2DO31": {
+      "category": "watching_or_partial",
+      "scene": "Recreation room / Man cave",
+      "length_seconds": 24.17,
+      "tv_visible_frames": 580,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 124,
+        "on": 456
+      },
+      "gt_watch_seconds": 14.2,
+      "watching_seconds": 7.424,
+      "uncertain_seconds": 23.187,
+      "watching_in_gt_seconds": 2.814,
+      "watching_outside_gt_seconds": 4.61,
+      "segment_attributed_watch_seconds": 7.424,
+      "replay_matches_pipeline": true
+    },
+    "charades_2MR5K": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 32.38,
+      "tv_visible_frames": 382,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 295,
+        "off": 86,
+        "on": 1
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 13.151,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_4S3UZ": {
+      "category": "two_person",
+      "scene": "Living room",
+      "length_seconds": 35.25,
+      "tv_visible_frames": 78,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 54,
+        "uncertain": 24
+      },
+      "gt_watch_seconds": 28.0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 6.774,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_57J92": {
+      "category": "two_person",
+      "scene": "Recreation room / Man cave",
+      "length_seconds": 36.62,
+      "tv_visible_frames": 825,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 375,
+        "uncertain": 450
+      },
+      "gt_watch_seconds": 36.62,
+      "watching_seconds": 3.0,
+      "uncertain_seconds": 23.8,
+      "watching_in_gt_seconds": 3.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 3.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_5RPZA": {
+      "category": "two_person",
+      "scene": "Home Office / Study (A room in a house used for work)",
+      "length_seconds": 27.96,
+      "tv_visible_frames": 466,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 435,
+        "uncertain": 31
+      },
+      "gt_watch_seconds": 27.96,
+      "watching_seconds": 8.473,
+      "uncertain_seconds": 10.757,
+      "watching_in_gt_seconds": 8.473,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 8.473,
+      "replay_matches_pipeline": true
+    },
+    "charades_81VSN": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 39.42,
+      "tv_visible_frames": 1174,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 534,
+        "off": 640
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 32.3,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_8YZ8X": {
+      "category": "two_person",
+      "scene": "Living room",
+      "length_seconds": 41.67,
+      "tv_visible_frames": 0,
+      "tv_visible": false,
+      "screen_state_frames": {},
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 0.0,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_9K0B6": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 34.29,
+      "tv_visible_frames": 1029,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 1029
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 33.067,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_AC9NI": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 31.29,
+      "tv_visible_frames": 565,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 565
+      },
+      "gt_watch_seconds": 12.8,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 15.816,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_AHL6X": {
+      "category": "two_person",
+      "scene": "Living room",
+      "length_seconds": 33.08,
+      "tv_visible_frames": 992,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 992
+      },
+      "gt_watch_seconds": 33.08,
+      "watching_seconds": 32.8,
+      "uncertain_seconds": 2.904,
+      "watching_in_gt_seconds": 32.8,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 31.799,
+      "replay_matches_pipeline": true
+    },
+    "charades_AT9UV": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 35.0,
+      "tv_visible_frames": 34,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 1,
+        "on": 33
+      },
+      "gt_watch_seconds": 9.0,
+      "watching_seconds": 3.667,
+      "uncertain_seconds": 2.5,
+      "watching_in_gt_seconds": 3.667,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 3.333,
+      "replay_matches_pipeline": true
+    },
+    "charades_BLLCM": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 32.0,
+      "tv_visible_frames": 801,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 763,
+        "uncertain": 38
+      },
+      "gt_watch_seconds": 22.5,
+      "watching_seconds": 19.6,
+      "uncertain_seconds": 32.28,
+      "watching_in_gt_seconds": 15.82,
+      "watching_outside_gt_seconds": 3.78,
+      "segment_attributed_watch_seconds": 19.52,
+      "replay_matches_pipeline": true
+    },
+    "charades_D6J8Q": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 27.79,
+      "tv_visible_frames": 418,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 409,
+        "on": 9
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 17.865,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_DQTAY": {
+      "category": "two_person",
+      "scene": "Bedroom",
+      "length_seconds": 27.71,
+      "tv_visible_frames": 831,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 552,
+        "uncertain": 279
+      },
+      "gt_watch_seconds": 27.71,
+      "watching_seconds": 12.982,
+      "uncertain_seconds": 28.861,
+      "watching_in_gt_seconds": 12.982,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 12.414,
+      "replay_matches_pipeline": true
+    },
+    "charades_E6Q95": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 25.42,
+      "tv_visible_frames": 607,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 591,
+        "on": 3,
+        "off": 13
+      },
+      "gt_watch_seconds": 5.2,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 23.143,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_ENOLD": {
+      "category": "watching_or_partial",
+      "scene": "Home Office / Study (A room in a house used for work)",
+      "length_seconds": 16.21,
+      "tv_visible_frames": 271,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 147,
+        "on": 62,
+        "off": 62
+      },
+      "gt_watch_seconds": 6.7,
+      "watching_seconds": 3.305,
+      "uncertain_seconds": 6.669,
+      "watching_in_gt_seconds": 3.305,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 3.305,
+      "replay_matches_pipeline": true
+    },
+    "charades_FWQYI": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 38.96,
+      "tv_visible_frames": 936,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 760,
+        "off": 176
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 20.71,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_HJH7H": {
+      "category": "two_person",
+      "scene": "Bedroom",
+      "length_seconds": 25.62,
+      "tv_visible_frames": 0,
+      "tv_visible": false,
+      "screen_state_frames": {},
+      "gt_watch_seconds": 12.0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 0.0,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_JKWJ6": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 31.17,
+      "tv_visible_frames": 936,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 732,
+        "uncertain": 204
+      },
+      "gt_watch_seconds": 9.5,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 20.032,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_LGPWK": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 32.17,
+      "tv_visible_frames": 198,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 166,
+        "uncertain": 32
+      },
+      "gt_watch_seconds": 23.0,
+      "watching_seconds": 11.106,
+      "uncertain_seconds": 25.968,
+      "watching_in_gt_seconds": 9.636,
+      "watching_outside_gt_seconds": 1.47,
+      "segment_attributed_watch_seconds": 10.126,
+      "replay_matches_pipeline": true
+    },
+    "charades_LR0L8": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 40.33,
+      "tv_visible_frames": 592,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 398,
+        "off": 194
+      },
+      "gt_watch_seconds": 29.9,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 3.316,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_MAUMO": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 33.71,
+      "tv_visible_frames": 1000,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 115,
+        "on": 885
+      },
+      "gt_watch_seconds": 19.2,
+      "watching_seconds": 29.851,
+      "uncertain_seconds": 3.035,
+      "watching_in_gt_seconds": 16.637,
+      "watching_outside_gt_seconds": 13.214,
+      "segment_attributed_watch_seconds": 29.513,
+      "replay_matches_pipeline": true
+    },
+    "charades_MFGLZ": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 36.62,
+      "tv_visible_frames": 1084,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 150,
+        "off": 740,
+        "on": 194
+      },
+      "gt_watch_seconds": 25.1,
+      "watching_seconds": 4.597,
+      "uncertain_seconds": 2.095,
+      "watching_in_gt_seconds": 4.597,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 4.597,
+      "replay_matches_pipeline": true
+    },
+    "charades_MMFQA": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 38.67,
+      "tv_visible_frames": 0,
+      "tv_visible": false,
+      "screen_state_frames": {},
+      "gt_watch_seconds": 14.6,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 0.0,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_NGMK1": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 20.21,
+      "tv_visible_frames": 170,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 162,
+        "off": 8
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 9.51,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_PC92A": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 30.67,
+      "tv_visible_frames": 379,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 331,
+        "off": 47,
+        "on": 1
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 4.279,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_QI0EL": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 31.04,
+      "tv_visible_frames": 108,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 103,
+        "off": 5
+      },
+      "gt_watch_seconds": 7.54,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 2.958,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_QN7Y2": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 19.17,
+      "tv_visible_frames": 302,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 160,
+        "on": 142
+      },
+      "gt_watch_seconds": 6.17,
+      "watching_seconds": 7.15,
+      "uncertain_seconds": 10.996,
+      "watching_in_gt_seconds": 6.008,
+      "watching_outside_gt_seconds": 1.142,
+      "segment_attributed_watch_seconds": 7.15,
+      "replay_matches_pipeline": true
+    },
+    "charades_SAK7K": {
+      "category": "negative_tv_present",
+      "scene": "Living room",
+      "length_seconds": 29.38,
+      "tv_visible_frames": 705,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 331,
+        "uncertain": 374
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 2.085,
+      "uncertain_seconds": 8.007,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 2.085,
+      "segment_attributed_watch_seconds": 2.085,
+      "replay_matches_pipeline": true
+    },
+    "charades_URWX9": {
+      "category": "two_person",
+      "scene": "Living room",
+      "length_seconds": 31.42,
+      "tv_visible_frames": 765,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 398,
+        "on": 367
+      },
+      "gt_watch_seconds": 8.3,
+      "watching_seconds": 5.333,
+      "uncertain_seconds": 22.135,
+      "watching_in_gt_seconds": 0.166,
+      "watching_outside_gt_seconds": 5.167,
+      "segment_attributed_watch_seconds": 4.832,
+      "replay_matches_pipeline": true
+    },
+    "charades_VNMNF": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 27.17,
+      "tv_visible_frames": 409,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 262,
+        "uncertain": 62,
+        "off": 85
+      },
+      "gt_watch_seconds": 12.6,
+      "watching_seconds": 15.266,
+      "uncertain_seconds": 2.933,
+      "watching_in_gt_seconds": 10.6,
+      "watching_outside_gt_seconds": 4.666,
+      "segment_attributed_watch_seconds": 15.266,
+      "replay_matches_pipeline": true
+    },
+    "charades_VSLJG": {
+      "category": "two_person",
+      "scene": "Recreation room / Man cave",
+      "length_seconds": 24.62,
+      "tv_visible_frames": 207,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 148,
+        "on": 59
+      },
+      "gt_watch_seconds": 24.62,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 6.85,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_W3I8W": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 30.46,
+      "tv_visible_frames": 176,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 68,
+        "on": 108
+      },
+      "gt_watch_seconds": 21.46,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 3.566,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_WLKEF": {
+      "category": "two_person",
+      "scene": "Living room",
+      "length_seconds": 18.71,
+      "tv_visible_frames": 450,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 450
+      },
+      "gt_watch_seconds": 18.71,
+      "watching_seconds": 36.834,
+      "uncertain_seconds": 0.666,
+      "watching_in_gt_seconds": 36.834,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 36.834,
+      "replay_matches_pipeline": true
+    },
+    "charades_WT46G": {
+      "category": "two_person",
+      "scene": "Living room",
+      "length_seconds": 34.67,
+      "tv_visible_frames": 1034,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 1004,
+        "on": 30
+      },
+      "gt_watch_seconds": 39.6,
+      "watching_seconds": 1.367,
+      "uncertain_seconds": 66.798,
+      "watching_in_gt_seconds": 1.367,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 1.367,
+      "replay_matches_pipeline": true
+    },
+    "charades_X28IF": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 25.88,
+      "tv_visible_frames": 655,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 205,
+        "uncertain": 447,
+        "off": 3
+      },
+      "gt_watch_seconds": 10.0,
+      "watching_seconds": 6.841,
+      "uncertain_seconds": 13.313,
+      "watching_in_gt_seconds": 6.841,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 6.841,
+      "replay_matches_pipeline": true
+    },
+    "charades_X2QWR": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 30.04,
+      "tv_visible_frames": 0,
+      "tv_visible": false,
+      "screen_state_frames": {},
+      "gt_watch_seconds": 26.4,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 0.0,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_YDWIW": {
+      "category": "two_person",
+      "scene": "Recreation room / Man cave",
+      "length_seconds": 16.08,
+      "tv_visible_frames": 377,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 96,
+        "uncertain": 281
+      },
+      "gt_watch_seconds": 7.7,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 15.68,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_YMGGV": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 28.29,
+      "tv_visible_frames": 252,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 148,
+        "on": 104
+      },
+      "gt_watch_seconds": 15.0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 1.635,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_115MY": {
+      "category": "watching_or_partial",
+      "scene": "Living room",
+      "length_seconds": 16.5,
+      "tv_visible_frames": 492,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 378,
+        "uncertain": 114
+      },
+      "gt_watch_seconds": 16.5,
+      "watching_seconds": 2.733,
+      "uncertain_seconds": 7.267,
+      "watching_in_gt_seconds": 2.733,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 2.733,
+      "replay_matches_pipeline": true
+    },
+    "charades_2NXFV": {
+      "category": "negative_no_tv",
+      "scene": "Living room",
+      "length_seconds": 30.5,
+      "tv_visible_frames": 4,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 4
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 0.232,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_GMMVC": {
+      "category": "negative_no_tv",
+      "scene": "Living room",
+      "length_seconds": 17.83,
+      "tv_visible_frames": 197,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "uncertain": 197
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 3.834,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    },
+    "charades_KNDY2": {
+      "category": "watching_or_partial",
+      "scene": "Recreation room / Man cave",
+      "length_seconds": 21.42,
+      "tv_visible_frames": 643,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 530,
+        "uncertain": 113
+      },
+      "gt_watch_seconds": 21.42,
+      "watching_seconds": 31.534,
+      "uncertain_seconds": 3.234,
+      "watching_in_gt_seconds": 31.534,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 31.534,
+      "replay_matches_pipeline": true
+    },
+    "charades_XDFPV": {
+      "category": "negative_no_tv",
+      "scene": "Living room",
+      "length_seconds": 30.5,
+      "tv_visible_frames": 1,
+      "tv_visible": true,
+      "screen_state_frames": {
+        "on": 1
+      },
+      "gt_watch_seconds": 0,
+      "watching_seconds": 0.0,
+      "uncertain_seconds": 0.033,
+      "watching_in_gt_seconds": 0.0,
+      "watching_outside_gt_seconds": 0.0,
+      "segment_attributed_watch_seconds": 0.0,
+      "replay_matches_pipeline": true
+    }
+  }
+}

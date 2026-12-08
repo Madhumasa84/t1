@@ -62,6 +62,14 @@
     <button id="clear-doorway" class="secondary" type="button" disabled>Clear doorway</button>
     <span id="doorway-status" class="hint" style="margin:0">No doorway set. Start the camera to draw one.</span>
   </div>
+  <div class="controls">
+    <button id="set-tv" class="secondary" type="button" disabled>Set TV</button>
+    <button id="clear-tv" class="secondary" type="button" disabled>Clear TV</button>
+    <label style="display:inline-flex;align-items:center;gap:6px;margin:0">TV state
+      <select id="tv-state" aria-label="TV power state"></select>
+    </label>
+    <span id="tv-status" class="hint" style="margin:0">TV auto-detected if in view, or start the camera to mark it.</span>
+  </div>
   <video id="source" autoplay playsinline muted hidden></video>
 
   <section aria-labelledby="arrivals-title">
@@ -78,11 +86,11 @@
   </section>
 
   <section aria-labelledby="history-title">
-    <h2 id="history-title">Sitting time in the last 24 hours</h2>
+    <h2 id="history-title">Sitting &amp; TV time in the last 24 hours</h2>
     <p id="household-status" class="error" role="status"></p>
     <div id="people-history"></div>
     <h3>Needs review</h3>
-    <p class="hint">Sitting time nobody was assigned to. No footage is kept, so assign it only if you know who it was.</p>
+    <p class="hint">Sitting or TV time nobody was assigned to. No footage is kept, so assign it only if you know who it was.</p>
     <ul id="review"></ul>
   </section>
 
@@ -119,8 +127,9 @@
     result.removeAttribute('src');
     result.hidden = true;
     placeholder.hidden = false;
-    setDrawing(false);
+    setDrawing(null);
     setDoorwayBtn.disabled = true;
+    setTvBtn.disabled = true;
     if (imageURL) URL.revokeObjectURL(imageURL);
     imageURL = null;
     presence.textContent = 'Camera unavailable';
@@ -196,6 +205,7 @@
         result.hidden = false;
         placeholder.hidden = true;
         setDoorwayBtn.disabled = false;
+        setTvBtn.disabled = false;
         const currentRate = 1000 / Math.max(1, performance.now() - started);
         rate = rate ? .8 * rate + .2 * currentRate : currentRate;
         status.textContent = 'Live preview · ' + rate.toFixed(1) + ' processed FPS';
@@ -210,6 +220,10 @@
   const setDoorwayBtn = document.querySelector('#set-doorway');
   const clearDoorwayBtn = document.querySelector('#clear-doorway');
   const doorwayStatus = document.querySelector('#doorway-status');
+  const setTvBtn = document.querySelector('#set-tv');
+  const clearTvBtn = document.querySelector('#clear-tv');
+  const tvStateSelect = document.querySelector('#tv-state');
+  const tvStatus = document.querySelector('#tv-status');
   const doorwayDraft = document.querySelector('#doorway-draft');
   const arrivalsList = document.querySelector('#arrivals');
   const inView = document.querySelector('#in-view');
@@ -218,8 +232,8 @@
   const householdStatus = document.querySelector('#household-status');
   const addProfile = document.querySelector('#add-profile');
   const profileStatus = document.querySelector('#profile-status');
-  let household = {profiles: [], segments: [], arrivals: [], doorway: null, roles: []};
-  let drawingDoorway = false;
+  let household = {profiles: [], segments: [], arrivals: [], doorway: null, tv: {box: null, state: 'auto', states: []}, roles: []};
+  let drawingTarget = null;  // 'doorway' | 'tv' | null
   let dragStart = null;
   let lastPeople = '[]';  // the people sent with the latest frame
   let shownPeople = '[]';  // the people the list shows; '' forces a redraw
@@ -269,20 +283,21 @@
     return select;
   }
 
-  function setDrawing(enabled) {
-    drawingDoorway = enabled && !result.hidden;
-    screen.classList.toggle('drawing', drawingDoorway);
-    setDoorwayBtn.setAttribute('aria-pressed', String(drawingDoorway));
-    if (!drawingDoorway) {
+  function setDrawing(target) {
+    drawingTarget = target && !result.hidden ? target : null;
+    screen.classList.toggle('drawing', drawingTarget !== null);
+    setDoorwayBtn.setAttribute('aria-pressed', String(drawingTarget === 'doorway'));
+    setTvBtn.setAttribute('aria-pressed', String(drawingTarget === 'tv'));
+    if (!drawingTarget) {
       dragStart = null;
       doorwayDraft.hidden = true;
     }
-    showDoorwayStatus();
+    showRegionStatus();
   }
 
-  function showDoorwayStatus() {
+  function showRegionStatus() {
     clearDoorwayBtn.disabled = !household.doorway;
-    if (drawingDoorway) {
+    if (drawingTarget === 'doorway') {
       doorwayStatus.textContent = 'Drag a rectangle around the doorway on the preview image.';
     } else if (household.doorway) {
       doorwayStatus.textContent = `Doorway active (${household.doorway.map(n => n.toFixed(2)).join(', ')}).`;
@@ -290,6 +305,23 @@
       doorwayStatus.textContent = 'No doorway set. Start the camera to draw one.';
     } else {
       doorwayStatus.textContent = 'No doorway set. Click "Set doorway" to draw one.';
+    }
+
+    const tvInfo = household.tv || {box: null, state: 'auto', states: []};
+    clearTvBtn.disabled = !tvInfo.box;
+    if (!tvStateSelect.options.length && tvInfo.states?.length) {
+      tvStateSelect.append(...tvInfo.states.map(state => new Option(state, state)));
+    }
+    if (tvStateSelect.options.length) tvStateSelect.value = tvInfo.state || 'auto';
+    if (drawingTarget === 'tv') {
+      tvStatus.textContent = 'Drag a rectangle around the TV screen on the preview image.';
+    } else if (tvInfo.box) {
+      const seen = tvInfo.state === 'auto' && tvInfo.detected_state ? `, detected ${tvInfo.detected_state}` : '';
+      tvStatus.textContent = `TV region (${tvInfo.box.map(n => n.toFixed(2)).join(', ')}, ${tvInfo.state}${seen}).`;
+    } else if (tvInfo.detected_state) {
+      tvStatus.textContent = `TV detected automatically (${tvInfo.detected_state}).`;
+    } else {
+      tvStatus.textContent = `No TV region set (${tvInfo.state}).`;
     }
   }
 
@@ -337,28 +369,41 @@
     arrivalsList.replaceChildren(...(items.length ? items : [item(text('span', 'No arrivals recorded.', 'empty'))]));
   }
 
+  function segmentSummary(segment) {
+    const parts = [span(segment)];
+    if (segment.sitting_seconds > 0) parts.push(`sat ${duration(segment.sitting_seconds)}`);
+    if (segment.watch_seconds > 0) parts.push(`watched TV ${duration(segment.watch_seconds)}`);
+    if (segment.watch_uncertain_seconds > 0) parts.push(`uncertain TV ${duration(segment.watch_uncertain_seconds)}`);
+    return parts.join(' · ');
+  }
+
   function showHousehold() {
     const roles = document.querySelector('#role');
     if (!roles.options.length) roles.append(...household.roles.map(role => new Option(role, role)));
-    showDoorwayStatus();
+    showRegionStatus();
     showArrivals();
-    const sat = household.segments.filter(segment => segment.sitting_seconds > 0);
+    const active = household.segments.filter(segment =>
+      segment.sitting_seconds > 0 || segment.watch_seconds > 0 || segment.watch_uncertain_seconds > 0);
     peopleHistory.replaceChildren(...household.profiles.map(profile => {
-      const mine = sat.filter(segment => segment.profile === profile.id);
-      const total = mine.reduce((sum, segment) => sum + segment.sitting_seconds, 0);
+      const mine = active.filter(segment => segment.profile === profile.id);
+      const satTotal = mine.reduce((sum, segment) => sum + segment.sitting_seconds, 0);
+      const watchTotal = mine.reduce((sum, segment) => sum + segment.watch_seconds, 0);
+      const uncertainTotal = mine.reduce((sum, segment) => sum + segment.watch_uncertain_seconds, 0);
       const heading = text('h3', `${profile.name} (${profile.role}) `);
-      heading.append(text('span', duration(total), 'total'));
+      const summary = [`sat ${duration(satTotal)}`, `TV ${duration(watchTotal)}`];
+      if (uncertainTotal > 0) summary.push(`TV uncertain ${duration(uncertainTotal)}`);
+      heading.append(text('span', summary.join(' · '), 'total'));
       const list = document.createElement('ul');
-      list.append(...mine.map(segment => item(text('span', `${span(segment)} · sat ${duration(segment.sitting_seconds)}`),
-        picker(segment.id, segment.profile, `Who sat ${span(segment)}?`))));
+      list.append(...mine.map(segment => item(text('span', segmentSummary(segment)),
+        picker(segment.id, segment.profile, `Who is ${span(segment)}?`))));
       const block = document.createElement('div');
       block.append(heading, list);
       return block;
     }));
     if (!household.profiles.length) peopleHistory.replaceChildren(text('p', 'Add a profile below to start assigning.', 'empty'));
-    const waiting = sat.filter(segment => segment.profile === null);
-    review.replaceChildren(...waiting.map(segment => item(text('span', `${span(segment)} · sat ${duration(segment.sitting_seconds)}`),
-      picker(segment.id, null, `Who sat ${span(segment)}?`))));
+    const waiting = active.filter(segment => segment.profile === null);
+    review.replaceChildren(...waiting.map(segment => item(text('span', segmentSummary(segment)),
+      picker(segment.id, null, `Who is ${span(segment)}?`))));
     if (!waiting.length) review.replaceChildren(item(text('span', 'Nothing waiting.', 'empty')));
   }
 
@@ -374,18 +419,28 @@
     }
   }
 
-  setDoorwayBtn.onclick = () => setDrawing(!drawingDoorway);
+  setDoorwayBtn.onclick = () => setDrawing(drawingTarget === 'doorway' ? null : 'doorway');
   clearDoorwayBtn.onclick = async () => {
-    setDrawing(false);
+    setDrawing(null);
     await send('/doorway', {doorway: null}, householdStatus);
+    await refresh();
+  };
+  setTvBtn.onclick = () => setDrawing(drawingTarget === 'tv' ? null : 'tv');
+  clearTvBtn.onclick = async () => {
+    setDrawing(null);
+    await send('/tv', {tv: null}, householdStatus);
+    await refresh();
+  };
+  tvStateSelect.onchange = async () => {
+    await send('/tv', {state: tvStateSelect.value}, householdStatus);
     await refresh();
   };
 
   result.onpointerdown = event => {
-    if (!drawingDoorway || event.button !== 0) return;
+    if (!drawingTarget || event.button !== 0) return;
     const rect = result.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    dragStart = {x: event.clientX, y: event.clientY, rect};
+    dragStart = {x: event.clientX, y: event.clientY, rect, target: drawingTarget};
     result.setPointerCapture(event.pointerId);
     doorwayDraft.style.left = `${event.clientX}px`;
     doorwayDraft.style.top = `${event.clientY}px`;
@@ -409,17 +464,17 @@
 
   result.onpointerup = async event => {
     if (!dragStart) return;
-    const {rect, x: startX, y: startY} = dragStart;
-    setDrawing(false);
+    const {rect, x: startX, y: startY, target} = dragStart;
+    setDrawing(null);
     const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
     const nx1 = (clamp(Math.min(startX, event.clientX), rect.left, rect.right) - rect.left) / rect.width;
     const ny1 = (clamp(Math.min(startY, event.clientY), rect.top, rect.bottom) - rect.top) / rect.height;
     const nx2 = (clamp(Math.max(startX, event.clientX), rect.left, rect.right) - rect.left) / rect.width;
     const ny2 = (clamp(Math.max(startY, event.clientY), rect.top, rect.bottom) - rect.top) / rect.height;
-    await send('/doorway', {doorway: [nx1, ny1, nx2, ny2]}, householdStatus);
+    await send(target === 'tv' ? '/tv' : '/doorway', {[target]: [nx1, ny1, nx2, ny2]}, householdStatus);
     await refresh();
   };
-  result.onpointercancel = () => setDrawing(false);
+  result.onpointercancel = () => setDrawing(null);
 
   addProfile.onsubmit = async event => {
     event.preventDefault();

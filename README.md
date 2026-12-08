@@ -58,4 +58,5 @@ Make your change on a branch. In your pull request, describe what changed, which
 | [Evaluation history](docs/evaluation-history.md) | Original measurements, clip sources, experiments and decisions |
 | [Stage 2 checks](stage2_checks/README.md) | Sitting-time labels, scoring methods and reproduction instructions |
 | [Stage 3 checks](stage3_checks/) | Attribution labels and scorer, plus a live rehearsal that requires local clips |
+| [Stage 5 checks](stage5_checks/README.md) | TV watch-time labels from Charades, how the screen is read, results and reproduction instructions |
 | [Tools](tools/) | Photo detection and COCO evaluation scripts |
