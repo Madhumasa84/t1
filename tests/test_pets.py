@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 import torch
 from ultralytics.engine.results import Results
@@ -109,8 +110,10 @@ def test_household_pets_are_assigned_only_when_unambiguous_and_never_make_the_ro
     [segment] = household["pet_segments"]
     # The only cat in the household gets the segment; the first reading needs a second of history.
     assert (segment["species"], segment["pet"], segment["ended_by"]) == ("cat", miso, "absent")
-    assert segment["activity_seconds"] == {pets.RESTING: 8.0}
-    assert {pet["name"]: pet["activity_seconds"][pets.RESTING] for pet in household["pets"]} == {"Miso": 8.0, "Rex": 0}
+    # Times are saved as millisecond UTC text, so a duration can round one millisecond either way.
+    assert segment["activity_seconds"] == {pets.RESTING: pytest.approx(8.0, abs=.002)}
+    assert {pet["name"]: pet["activity_seconds"][pets.RESTING] for pet in household["pets"]} == {
+        "Miso": pytest.approx(8.0, abs=.002), "Rex": 0}
 
     # With a second cat, a new cat segment waits for the household to say which cat it was.
     tofu = call(httpd, "/pets", {"name": "Tofu", "species": "cat"})[1]["id"]
@@ -125,7 +128,7 @@ def test_household_pets_are_assigned_only_when_unambiguous_and_never_make_the_ro
     assert call(httpd, "/pets/assign", {"segment": newest["id"], "pet": tofu}) == (
         200, {"segment": newest["id"], "pet": tofu})
     totals = {pet["name"]: pet["activity_seconds"][pets.RESTING] for pet in call(httpd, "/household")[1]["pets"]}
-    assert totals == {"Miso": 8.0, "Rex": 0, "Tofu": 4.0}
+    assert totals == {"Miso": pytest.approx(8.0, abs=.002), "Rex": 0, "Tofu": pytest.approx(4.0, abs=.002)}
 
 
 def test_a_pet_on_the_tv_screen_is_not_in_the_room():
