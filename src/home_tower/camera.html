@@ -80,6 +80,11 @@
     <button id="clear-table" class="secondary" type="button" disabled>Clear table</button>
     <span id="table-status" class="hint" style="margin:0">No table set. Start the camera to draw one.</span>
   </div>
+  <div class="controls">
+    <button id="set-bowl" class="secondary" type="button" disabled>Set bowl</button>
+    <button id="clear-bowl" class="secondary" type="button" disabled>Clear bowl</button>
+    <span id="bowl-status" class="hint" style="margin:0">No bowl set. Start the camera to draw one.</span>
+  </div>
   <video id="source" autoplay playsinline muted hidden></video>
 
   <section aria-labelledby="arrivals-title">
@@ -107,6 +112,10 @@
       automatically when the household has only one pet of that species; otherwise choose which pet it was.</p>
     <p id="pets-in-view"></p>
     <div id="pet-history"></div>
+    <h3>Feeding</h3>
+    <p class="hint">A visit is a pet staying over the bowl area for at least 5 seconds. A water bowl looks the same,
+      so drinking there counts too. Usual hours are in UTC.</p>
+    <ul id="feeding"><li class="empty">No feeding recorded.</li></ul>
     <h3>Pet time to assign</h3>
     <ul id="pet-review"></ul>
     <form id="add-pet">
@@ -171,6 +180,7 @@
     setTvBtn.disabled = true;
     setBedBtn.disabled = true;
     setTableBtn.disabled = true;
+    setBowlBtn.disabled = true;
     if (imageURL) URL.revokeObjectURL(imageURL);
     imageURL = null;
     presence.textContent = 'Camera unavailable';
@@ -249,6 +259,7 @@
         setTvBtn.disabled = false;
         setBedBtn.disabled = false;
         setTableBtn.disabled = false;
+        setBowlBtn.disabled = false;
         const currentRate = 1000 / Math.max(1, performance.now() - started);
         rate = rate ? .8 * rate + .2 * currentRate : currentRate;
         status.textContent = 'Live preview · ' + rate.toFixed(1) + ' processed FPS';
@@ -275,6 +286,10 @@
   const clearTableBtn = document.querySelector('#clear-table');
   const tableStatus = document.querySelector('#table-status');
   const mealsList = document.querySelector('#meals');
+  const setBowlBtn = document.querySelector('#set-bowl');
+  const clearBowlBtn = document.querySelector('#clear-bowl');
+  const bowlStatus = document.querySelector('#bowl-status');
+  const feedingList = document.querySelector('#feeding');
   const petsInView = document.querySelector('#pets-in-view');
   const petHistory = document.querySelector('#pet-history');
   const petReview = document.querySelector('#pet-review');
@@ -289,7 +304,7 @@
   const addProfile = document.querySelector('#add-profile');
   const profileStatus = document.querySelector('#profile-status');
   let household = {profiles: [], segments: [], arrivals: [], doorway: null, tv: {box: null, state: 'auto', states: []}, roles: []};
-  let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | 'table' | null
+  let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | 'table' | 'bowl' | null
   let dragStart = null;
   let lastPeople = '[]';  // the people sent with the latest frame
   let shownPeople = '[]';  // the people the list shows; '' forces a redraw
@@ -346,6 +361,7 @@
     setTvBtn.setAttribute('aria-pressed', String(drawingTarget === 'tv'));
     setBedBtn.setAttribute('aria-pressed', String(drawingTarget === 'bed'));
     setTableBtn.setAttribute('aria-pressed', String(drawingTarget === 'table'));
+    setBowlBtn.setAttribute('aria-pressed', String(drawingTarget === 'bowl'));
     if (!drawingTarget) {
       dragStart = null;
       doorwayDraft.hidden = true;
@@ -403,6 +419,17 @@
     } else {
       tableStatus.textContent = result.hidden ? 'No table set. Start the camera to draw one.'
         : 'No table set. Click "Set table" to draw one.';
+    }
+
+    clearBowlBtn.disabled = !household.bowl;
+    if (drawingTarget === 'bowl') {
+      bowlStatus.textContent = 'Drag a rectangle around the pet bowl on the preview image.';
+    } else if (household.bowl) {
+      const reading = household.at_bowl ? `, ${household.at_bowl} at it now` : '';
+      bowlStatus.textContent = `Bowl area (${household.bowl.map(n => n.toFixed(2)).join(', ')}${reading}).`;
+    } else {
+      bowlStatus.textContent = result.hidden ? 'No bowl set. Start the camera to draw one.'
+        : 'No bowl set. Click "Set bowl" to draw one.';
     }
   }
 
@@ -544,6 +571,19 @@
       return block;
     }));
     if (!(household.pets || []).length) petHistory.replaceChildren(text('p', 'Add a pet below to record its activity.', 'empty'));
+    const petNames = new Map((household.pets || []).map(pet => [pet.id, pet.name]));
+    const visits = (household.feeding || []).map(visit => {
+      const who = visit.pet !== null ? petNames.get(visit.pet) || 'Assigned' : `Unassigned ${visit.species}`;
+      return item(text('span', `${span(visit)} · ${who} · at the bowl ${duration(visit.at_bowl_seconds)}`));
+    });
+    const habits = (household.feeding_habits || []).map(habit => {
+      const who = habit.pet !== null ? petNames.get(habit.pet) || 'Assigned' : 'Unassigned';
+      const hours = habit.usual_hours_utc.length
+        ? `, usually at ${habit.usual_hours_utc.map(hour => `${String(hour).padStart(2, '0')}:00`).join(', ')} UTC` : '';
+      return item(text('span', `${who}: ${habit.visits} visits in 7 days, ${habit.per_day} a day${hours}`));
+    });
+    const fed = [...visits, ...habits];
+    feedingList.replaceChildren(...(fed.length ? fed : [item(text('span', 'No feeding recorded.', 'empty'))]));
     const waiting = segments.filter(segment => segment.pet === null);
     petReview.replaceChildren(...waiting.map(segment => item(text('span', petSummary(segment)), petPicker(segment))));
     if (!waiting.length) petReview.replaceChildren(item(text('span', 'Nothing waiting.', 'empty')));
@@ -619,6 +659,12 @@
   clearTableBtn.onclick = async () => {
     setDrawing(null);
     await send('/table', {table: null}, householdStatus);
+    await refresh();
+  };
+  setBowlBtn.onclick = () => setDrawing(drawingTarget === 'bowl' ? null : 'bowl');
+  clearBowlBtn.onclick = async () => {
+    setDrawing(null);
+    await send('/bowl', {bowl: null}, householdStatus);
     await refresh();
   };
   clearBedBtn.onclick = async () => {

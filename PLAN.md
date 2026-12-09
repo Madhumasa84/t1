@@ -91,6 +91,8 @@ Mark the bowl area and look for sustained feeding behavior. Record the visit tim
 
 **Ready to merge when** visit counts and times agree with hand labels. Include walking past the bowl, a person refilling it, drinking nearby, two pets sharing the area, and one pet returning for another visit.
 
+**Built, not yet merged.** Set the bowl area with **Set bowl** in the preview or `--bowl` on replay. [How a visit is read and what was measured](stage9_checks/README.md). No false visits were read, but only 1 of 6 labeled visits was found: the at-the-bowl rule fits only a camera looking down on the bowl and needs changing. No household feeding has been checked yet.
+
 ## Stage 10 — Estimate pet sleep time
 
 - [ ] `feature/pet-sleep`

@@ -1,0 +1,80 @@
+{
+ "clips": {
+  "50663": {
+   "labeled_spans": [
+    [
+     7.5,
+     13.1
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": []
+  },
+  "50687": {
+   "labeled_spans": [
+    [
+     0,
+     8.3
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": [
+    {
+     "track_id": 1,
+     "species": "dog",
+     "start_seconds": 0.083,
+     "end_seconds": 8.3,
+     "at_bowl_seconds": 8.175
+    }
+   ]
+  },
+  "50664": {
+   "labeled_spans": [
+    [
+     0,
+     7
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": []
+  },
+  "50677": {
+   "labeled_spans": [
+    [
+     1,
+     9.1
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": []
+  },
+  "1547": {
+   "labeled_spans": [
+    [
+     0,
+     4.5
+    ],
+    [
+     7,
+     15.4
+    ],
+    [
+     4,
+     15.4
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 2,
+   "visits": []
+  }
+ },
+ "at_the_bowl": {
+  "labeled": {
+   "seconds": 44.5,
+   "read_at_the_bowl": 0.277
+  },
+  "not labeled": {
+   "seconds": 9.59,
+   "read_at_the_bowl": 0.0
+  }
+ }
+}

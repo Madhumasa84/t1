@@ -258,6 +258,10 @@ class Household:
                 id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
                 activity TEXT NOT NULL, started_at_utc TEXT NOT NULL, ended_at_utc TEXT NOT NULL
             )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS feeding_visits (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL, species TEXT NOT NULL,
+                started_at_utc TEXT NOT NULL, ended_at_utc TEXT NOT NULL, at_bowl_seconds REAL NOT NULL
+            )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
                 NULLIF(MAX(
@@ -489,6 +493,34 @@ class Household:
             if activity is not None:
                 item["activity_seconds"][activity] = round(seconds, 3)
         return list(segments.values())
+
+    def bowl(self):
+        """Saved normalized [x1, y1, x2, y2] bowl area, or None if not configured."""
+        return self._setting("bowl")
+
+    def set_bowl(self, box):
+        """Persist or clear the normalized bowl area."""
+        self._set_setting("bowl", box)
+
+    def record_feeding_visits(self, tracker_run, rows):
+        """Save closed (track, species, started_at_utc, ended_at_utc, at_bowl_seconds) feeding visits."""
+        if rows:
+            with self.db:
+                self.db.executemany("""INSERT INTO feeding_visits (tracker_run, track_id, species, started_at_utc,
+                    ended_at_utc, at_bowl_seconds) VALUES (?, ?, ?, ?, ?, ?)""", [(tracker_run, *row) for row in rows])
+
+    def feeding_visits(self, since_utc):
+        """Visits started at or after since_utc, newest first. A visit's pet is the one pet that the segments of its
+        track overlapping the visit are assigned to, else None."""
+        visits = []
+        for visit, run, track, species, start, end, seconds in self.db.execute("""SELECT id, tracker_run, track_id,
+                species, started_at_utc, ended_at_utc, at_bowl_seconds FROM feeding_visits
+                WHERE started_at_utc >= ? ORDER BY started_at_utc DESC, id DESC""", (since_utc,)).fetchall():
+            pets = {row[0] for row in self.db.execute("""SELECT pet_id FROM pet_segments WHERE tracker_run = ?
+                AND track_id = ? AND started_at_utc <= ? AND ended_at_utc >= ?""", (run, track, end, start))}
+            visits.append({"id": visit, "species": species, "started_at_utc": start, "ended_at_utc": end,
+                           "at_bowl_seconds": round(seconds, 3), "pet": pets.pop() if len(pets) == 1 else None})
+        return visits
 
     def tracks_profile(self, tracks, started_at_utc, ended_at_utc):
         """The one profile every segment of these (run, track) pairs overlapping the time is assigned to, else None."""

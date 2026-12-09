@@ -14,10 +14,11 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, household, meals, pets, presence, sleep, tv
+    from . import arrivals, feeding, household, meals, pets, presence, sleep, tv
     from . import compare_video as video
 else:
     import arrivals
+    import feeding
     import household
     import meals
     import pets
@@ -47,7 +48,8 @@ _UNSET = object()
 
 
 class CameraPreview:
-    def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None, table=None):
+    def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None, table=None,
+                 bowl=None):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self._warm_up()
         self.room = presence.RoomPresence(grace)
@@ -63,6 +65,8 @@ class CameraPreview:
             self.household.set_bed(sleep.parse_bed(bed))
         if table is not None:
             self.household.set_table(meals.parse_table(table))
+        if bowl is not None:
+            self.household.set_bowl(feeding.parse_bowl(bowl))
         self.history.record(presence.UNAVAILABLE)
         self.session = None
         self.last_frame = 0
@@ -98,6 +102,8 @@ class CameraPreview:
         self.pet_activity = pets.PetActivity(video.new_tracker())
         self.saved_pet_segments = 0
         self.saved_pet_intervals = 0
+        self.bowl_visits = feeding.BowlVisits(self.household.bowl())
+        self.saved_visits = 0
         self.in_view = []
         self.utc_offset = time() - now
 
@@ -126,6 +132,13 @@ class CameraPreview:
         parsed = meals.parse_table(box)
         self.household.set_table(parsed)
         self.table_timeline.set_table(parsed)
+        self.save()
+        return parsed
+
+    def set_bowl(self, box):
+        parsed = feeding.parse_bowl(box)
+        self.household.set_bowl(parsed)
+        self.bowl_visits.set_bowl(parsed)
         self.save()
         return parsed
 
@@ -165,6 +178,11 @@ class CameraPreview:
             self.household.record_pet_intervals(self.tracker_run, [
                 (track, activity, self.utc(start), self.utc(end)) for track, activity, start, end in pet_intervals])
             self.saved_pet_intervals += len(pet_intervals)
+        visits = self.bowl_visits.visits[self.saved_visits:]
+        if visits:
+            self.household.record_feeding_visits(self.tracker_run, [
+                (track, species, self.utc(start), self.utc(end), seconds) for track, species, start, end, seconds in visits])
+            self.saved_visits += len(visits)
         for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
             self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
         self.saved_segments = len(self.segments.segments)
@@ -177,6 +195,7 @@ class CameraPreview:
         self.bed_timeline.close()
         self.table_timeline.close()
         self.pet_activity.close()
+        self.bowl_visits.close()
         self.save()
         self.in_view = []
         self.history.record(presence.UNAVAILABLE)
@@ -209,6 +228,8 @@ class CameraPreview:
         boxes = video.person_boxes(people, track_ids)
         segments = self.segments.observe(boxes, now)
         self.pet_activity.observe(frame, detection, boxes, now, self.tracker.args.track_low_thresh)
+        self.bowl_visits.observe((frame.shape[1], frame.shape[0]), self.pet_activity.last_pets,
+                                 self.pet_activity.states, now)
         for track, segment in segments.items():
             if segment not in self.segment_rows:
                 self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
@@ -303,7 +324,10 @@ class CameraHandler(BaseHTTPRequestHandler):
                             "species": household.PET_SPECIES,
                             **dict(zip(("pets", "pet_segments"), pets.household_pets(records, since))),
                             "pets_in_view": [{"species": species, "activity": preview.pet_activity.states.get(track)}
-                                             for track, _, species in preview.pet_activity.last_pets]})
+                                             for track, _, species in preview.pet_activity.last_pets],
+                            "bowl": records.bowl(), "at_bowl": len(preview.bowl_visits.at_bowl),
+                            **dict(zip(("feeding", "feeding_habits"),
+                                       feeding.household_feeding(records, since_time, datetime.now(timezone.utc))))})
         else:
             self.send_error(404)
 
@@ -313,7 +337,7 @@ class CameraHandler(BaseHTTPRequestHandler):
         elif self.path == "/frame":
             self.post_frame()
         elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/table", "/meals/confirm",
-                           "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign"):
+                           "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign", "/bowl"):
             self.post_household()
         else:
             self.send_error(404)
@@ -366,6 +390,11 @@ class CameraHandler(BaseHTTPRequestHandler):
                 if "table" not in body:
                     raise ValueError("Send table coordinates or null")
                 self.send_json({"table": self.server.preview.set_table(body["table"])})
+                return
+            if self.path == "/bowl":
+                if "bowl" not in body:
+                    raise ValueError("Send bowl coordinates or null")
+                self.send_json({"bowl": self.server.preview.set_bowl(body["bowl"])})
                 return
             if self.path == "/meals/confirm":
                 meal, confirmed = body.get("meal"), body.get("confirmed")
@@ -464,6 +493,8 @@ def main():
                         help="Normalized bed area x1,y1,x2,y2 in [0, 1] for sleep and wake times")
     parser.add_argument("--table", type=meals.parse_table, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized table area x1,y1,x2,y2 in [0, 1] for meal routines")
+    parser.add_argument("--bowl", type=feeding.parse_bowl, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized pet bowl area x1,y1,x2,y2 in [0, 1] for feeding times")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("--port must be between 1024 and 65535")
@@ -471,7 +502,7 @@ def main():
         history = presence.PresenceHistory(args.history)
         server.preview = CameraPreview(args.detector, history, args.vacancy_grace,
                                        doorway=args.doorway, tv_box=args.tv, tv_state=args.tv_state,
-                                       bed=args.bed, table=args.table)
+                                       bed=args.bed, table=args.table, bowl=args.bowl)
         print(f"Home Tower is ready at http://localhost:{args.port}/ ({args.detector})", flush=True)
         try:
             server.serve_forever()

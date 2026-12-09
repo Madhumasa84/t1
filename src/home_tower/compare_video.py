@@ -29,6 +29,7 @@ if __package__:
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
     from .household import TrackSegments
+    from .feeding import BowlVisits, parse_bowl
     from .meals import TableTimeline, parse_table
     from .pets import SPECIES, PetActivity
     from .sleep import BedTimeline, parse_bed
@@ -39,6 +40,7 @@ else:
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
     from household import TrackSegments
+    from feeding import BowlVisits, parse_bowl
     from meals import TableTimeline, parse_table
     from pets import SPECIES, PetActivity
     from sleep import BedTimeline, parse_bed
@@ -254,9 +256,9 @@ def draw_pets(view, pet_activity, placed=None):
 
 
 def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, timestamp, bed_timeline=None,
-                table_timeline=None, pet_activity=None):
-    """Draw what a review checks beyond posture: the bed area and its reading, the table area, the TV box and its
-    screen reading, each pet's box, segment and activity, and for each track its segment (or none while crowded),
+                table_timeline=None, pet_activity=None, bowl_visits=None):
+    """Draw what a review checks beyond posture: the bed area and its reading, the table area, the bowl area and the
+    pets at it, the TV box and its screen reading, each pet's box, segment and activity, and for each track its segment (or none while crowded),
     any doorway arrival, its hand-to-mouth gestures while at the table, and its TV watch state and watched total."""
     tv_box = tv_tracker.last_tv_box
     placed = []
@@ -272,6 +274,12 @@ def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, tim
         cv2.rectangle(view, (x1, y1), (x2, y2), (60, 200, 255), 2)
         _place_label(view, "table", x1 + 4, y1 + 16, placed, (60, 200, 255))
         at_table = table_timeline.last_at_table
+    if bowl_visits is not None and bowl_visits.bowl is not None:
+        height, width = view.shape[:2]
+        x1, y1, x2, y2 = (int(value) for value in box_pixels(bowl_visits.bowl, width, height))
+        cv2.rectangle(view, (x1, y1), (x2, y2), (0, 200, 140), 2)
+        here = len(bowl_visits.at_bowl)
+        _place_label(view, f"bowl, {here} at it" if here else "bowl", x1 + 4, y1 + 16, placed, (0, 200, 140))
     if tv_box is not None:
         x1, y1, x2, y2 = (int(value) for value in tv_box)
         state = tv_tracker.last_screen_state or "uncertain"
@@ -315,7 +323,7 @@ def check_output_paths(sources, output, pipeline):
 
 
 def compare(source, output, models, *, pipeline=False, preview=False, detector=POSE_GATE_MODEL,
-            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO, bed=None, table=None):
+            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO, bed=None, table=None, bowl=None):
     camera = isinstance(source, int)
     video = temporary = report_path = None
     if not preview:
@@ -361,6 +369,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         bed_timeline = BedTimeline(bed)
         table_timeline = TableTimeline(table)
         pet_activity = PetActivity(new_tracker())
+        bowl_visits = BowlVisits(bowl)
         started = monotonic()
         posture_counts = {}
         frame_ranges = {}
@@ -395,6 +404,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         bed_timeline.close()
                         table_timeline.close()
                         pet_activity.close()
+                        bowl_visits.close()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
@@ -418,6 +428,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             boxes = person_boxes(gate_people, track_ids)
                             segment_ids = segments.observe(boxes, timestamp)
                             pet_activity.observe(frame, result, boxes, timestamp, tracker.args.track_low_thresh)
+                            bowl_visits.observe((width, height), pet_activity.last_pets, pet_activity.states,
+                                                timestamp)
                             arrivals.observe(boxes, timestamp, (width, height))
                             previous_state = presence.state
                             presence.observe(len(gate_people), timestamp)
@@ -446,7 +458,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             table_timeline.observe((width, height), people_joints, postures, timestamp)
                             if pipeline:
                                 draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrivals.confirmed,
-                                            timestamp, bed_timeline, table_timeline, pet_activity)
+                                            timestamp, bed_timeline, table_timeline, pet_activity, bowl_visits)
                             for track_id, posture in postures.items():
                                 posture_counts.setdefault(track_id, Counter())[posture] += 1
                             pose_counts["raw_usable_pose_frames"] += bool(usable)
@@ -497,6 +509,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                 bed_timeline.close(None if camera else last_timestamp + 1 / fps)
                 table_timeline.close(None if camera else last_timestamp + 1 / fps)
                 pet_activity.close(None if camera else last_timestamp + 1 / fps)
+                bowl_visits.close(None if camera else last_timestamp + 1 / fps)
                 if encoder is not None:
                     encoder.stdin.close()
                     if encoder.wait():
@@ -536,6 +549,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         "sleep": bed_timeline.report(),
         "meals": table_timeline.report(),
         "pets": pet_activity.report()["pets"],
+        "feeding": bowl_visits.report(),
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,
@@ -570,6 +584,8 @@ def main():
                         help="Normalized bed area x1,y1,x2,y2 in [0, 1] for sleep and wake times")
     parser.add_argument("--table", type=parse_table, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized table area x1,y1,x2,y2 in [0, 1] for meal routines")
+    parser.add_argument("--bowl", type=parse_bowl, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized pet bowl area x1,y1,x2,y2 in [0, 1] for feeding times")
     args = parser.parse_args()
     preview = args.preview or args.camera is not None
     if args.camera is not None and (args.camera < 0 or args.videos):
@@ -603,7 +619,7 @@ def main():
         try:
             compare(source, output, models, pipeline=pipeline, preview=preview, detector=args.detector,
                     vacancy_grace=args.vacancy_grace, doorway=args.doorway, tv=args.tv, tv_state=args.tv_state,
-                    bed=args.bed, table=args.table)
+                    bed=args.bed, table=args.table, bowl=args.bowl)
         except ValueError as error:
             parser.error(str(error))
 
