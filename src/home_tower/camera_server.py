@@ -323,6 +323,7 @@ class CameraHandler(BaseHTTPRequestHandler):
                                        meals.household_meals(records, since_time, datetime.now(timezone.utc)))),
                             "species": household.PET_SPECIES,
                             **dict(zip(("pets", "pet_segments"), pets.household_pets(records, since))),
+                            "pet_sleep": pets.household_pet_sleep(records, since_time),
                             "pets_in_view": [{"species": species, "activity": preview.pet_activity.states.get(track)}
                                              for track, _, species in preview.pet_activity.last_pets],
                             "bowl": records.bowl(), "at_bowl": len(preview.bowl_visits.at_bowl),

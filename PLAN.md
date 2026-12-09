@@ -101,6 +101,8 @@ Record rest intervals and estimate sleep where the camera view supports it. End 
 
 **Ready to merge when** labeled examples cover quiet wakefulness, sleep, changing position, leaving the bed, and disappearing behind furniture. Verify that time out of view adds zero observed sleep.
 
+**Built, not yet merged.** Pet sleep is scored from each pet's assigned activity, with no area to set. [How pet sleep is read and what was measured](stage10_checks/README.md). Time out of view and carried time never count as sleep. Lying awake reads the same as sleep, and one animal can be detected as both a cat and a dog. No household pet's sleep has been checked yet.
+
 ## Stage 11 — Flag activity for review
 
 - [ ] `feature/unclassified-activity`

@@ -208,12 +208,14 @@ class BedTimeline:
                 "episodes": score_sleep(self.epochs)}
 
 
-def score_sleep(epochs):
+def score_sleep(epochs, onset=SLEEP_ONSET_SECONDS, brief_wake=BRIEF_WAKE_SECONDS, episode_gap=EPISODE_GAP_SECONDS,
+                night=NIGHT_SLEEP_SECONDS):
     """Find sleep episodes in [(start, end, kind, tracks)] epochs sorted by start. Time between epochs is uncovered.
 
-    Every run of still epochs lasting SLEEP_ONSET_SECONDS is sleep from its first epoch. Active runs shorter than
-    BRIEF_WAKE_SECONDS with sleep directly on both sides are sleep too. Sleep separated by at most
-    EPISODE_GAP_SECONDS of anything else forms one episode, from its first sleep epoch's start to its last's end.
+    Every run of still epochs lasting onset seconds is sleep from its first epoch. Active runs shorter than
+    brief_wake with sleep directly on both sides are sleep too. Sleep separated by at most episode_gap of anything
+    else forms one episode, from its first sleep epoch's start to its last's end; one with night seconds of sleep is
+    a night. The defaults are for people.
     Stillness can't tell quiet wakefulness from sleep, so the first minutes of a reported onset may be awake.
     """
     items = []
@@ -235,19 +237,19 @@ def score_sleep(epochs):
             index += 1
 
     for first, last in runs(STILL):
-        if items[last][1] - items[first][0] >= SLEEP_ONSET_SECONDS - 1e-9:
+        if items[last][1] - items[first][0] >= onset - 1e-9:
             for item in items[first:last + 1]:
                 item[4] = True
     for first, last in list(runs(ACTIVE)):
         if (first > 0 and last + 1 < len(items) and items[first - 1][4] and items[last + 1][4]
-                and items[last][1] - items[first][0] < BRIEF_WAKE_SECONDS):
+                and items[last][1] - items[first][0] < brief_wake):
             for item in items[first:last + 1]:
                 item[4] = True
 
     sleep = [index for index, item in enumerate(items) if item[4]]
     groups = []
     for index in sleep:
-        if groups and items[index][0] - items[groups[-1][-1]][1] <= EPISODE_GAP_SECONDS:
+        if groups and items[index][0] - items[groups[-1][-1]][1] <= episode_gap:
             groups[-1].append(index)
         else:
             groups.append([index])
@@ -262,7 +264,7 @@ def score_sleep(epochs):
         episodes.append({
             "onset_seconds": round(items[group[0]][0], 3),
             "wake_seconds": round(items[group[-1]][1], 3),
-            "kind": "night" if sleep_seconds >= NIGHT_SLEEP_SECONDS else "nap",
+            "kind": "night" if sleep_seconds >= night else "nap",
             "sleep_seconds": round(sleep_seconds, 3),
             "awake_in_bed_seconds": round(totals[STILL] + totals[ACTIVE], 3),
             "out_of_bed_seconds": round(totals[OUT], 3),

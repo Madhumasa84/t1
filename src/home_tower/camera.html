@@ -112,6 +112,10 @@
       automatically when the household has only one pet of that species; otherwise choose which pet it was.</p>
     <p id="pets-in-view"></p>
     <div id="pet-history"></div>
+    <h3>Sleep</h3>
+    <p class="hint">A pet still for 5 minutes is asleep. Lying awake looks the same, so the first minutes may be
+      awake. Time out of view or carried never counts as sleep.</p>
+    <ul id="pet-sleep"><li class="empty">No pet sleep recorded.</li></ul>
     <h3>Feeding</h3>
     <p class="hint">A visit is a pet staying over the bowl area for at least 5 seconds. A water bowl looks the same,
       so drinking there counts too. Usual hours are in UTC.</p>
@@ -290,6 +294,7 @@
   const clearBowlBtn = document.querySelector('#clear-bowl');
   const bowlStatus = document.querySelector('#bowl-status');
   const feedingList = document.querySelector('#feeding');
+  const petSleepList = document.querySelector('#pet-sleep');
   const petsInView = document.querySelector('#pets-in-view');
   const petHistory = document.querySelector('#pet-history');
   const petReview = document.querySelector('#pet-review');
@@ -582,6 +587,15 @@
         ? `, usually at ${habit.usual_hours_utc.map(hour => `${String(hour).padStart(2, '0')}:00`).join(', ')} UTC` : '';
       return item(text('span', `${who}: ${habit.visits} visits in 7 days, ${habit.per_day} a day${hours}`));
     });
+    const naps = (household.pet_sleep || []).map(episode => {
+      const parts = [`${clock(episode.onset_utc)}–${clock(episode.wake_utc)}`, petNames.get(episode.pet) || 'Assigned',
+        `slept ${duration(episode.sleep_seconds)}`];
+      if (episode.awake_seconds > 0) parts.push(`awake ${duration(episode.awake_seconds)}`);
+      if (episode.uncertain_seconds > 0) parts.push(`uncertain ${duration(episode.uncertain_seconds)}`);
+      if (episode.uncovered_seconds > 0) parts.push(`out of view ${duration(episode.uncovered_seconds)}`);
+      return item(text('span', parts.join(' · ')));
+    });
+    petSleepList.replaceChildren(...(naps.length ? naps : [item(text('span', 'No pet sleep recorded.', 'empty'))]));
     const fed = [...visits, ...habits];
     feedingList.replaceChildren(...(fed.length ? fed : [item(text('span', 'No feeding recorded.', 'empty'))]));
     const waiting = segments.filter(segment => segment.pet === null);

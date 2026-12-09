@@ -9,19 +9,24 @@ Each observation reads each tracked pet as:
 - resting, when it moved less than RESTING_SHARE;
 - otherwise as before, so a pet doesn't flicker between the two around one threshold.
 A pet that leaves the view ends its intervals there: time out of view counts as nothing.
+
+Sleep is scored from the activity intervals after the fact, as Stage 6 scores people: 30-second epochs read still,
+active or uncertain, and a long enough still run is sleep. A carried pet's own movement can't be read, so carried time
+is uncertain, never awake or asleep. Out of view there are no intervals, so it adds no sleep.
 """
 
 from collections import deque
-from math import hypot
+from datetime import timedelta
+from math import floor, hypot
 
 if __package__:
     from .household import TrackSegments
     from .posture import StateIntervals
-    from .sleep import share_inside
+    from .sleep import ACTIVE, EPOCH_SECONDS, STILL, UNCERTAIN, _utc_seconds, _utc_text, score_sleep, share_inside
 else:
     from household import TrackSegments
     from posture import StateIntervals
-    from sleep import share_inside
+    from sleep import ACTIVE, EPOCH_SECONDS, STILL, UNCERTAIN, _utc_seconds, _utc_text, score_sleep, share_inside
 
 SPECIES = ("cat", "dog")
 MOVING, RESTING, CARRIED = "moving", "resting", "carried"
@@ -30,6 +35,12 @@ CARRIED_SHARE = .6
 MOTION_SECONDS = 1.0
 MOVING_SHARE = .15
 RESTING_SHARE = .05
+# Pets sleep in shorter bouts than people: sleep starts after 5 minutes still, a minute of movement between sleep
+# stays sleep, and sleep 10 minutes apart is one episode. These are starting values, not yet checked on a household.
+PET_SLEEP = {"onset": 300.0, "brief_wake": 60.0, "episode_gap": 600.0, "night": 3 * 3600.0}
+# An epoch with at least this much moving time is active; else one with this much carried time is uncertain.
+ACTIVE_EPOCH_SECONDS = 5.0
+SLEEP_LOOKBACK = timedelta(hours=6)
 
 
 def pet_detections(result, low_confidence):
@@ -120,7 +131,9 @@ class PetActivity:
             segments.setdefault(track, []).append({"segment": segment, "start_seconds": round(start, 3),
                                                    "end_seconds": round(end, 3), "ended_by": ended_by})
         return {"pets": [{"track_id": track, "species": species, "segments": segments.get(track, []),
-                          **intervals.get(track, {**{f"{name}_seconds": 0.0 for name in ACTIVITIES}, "intervals": []})}
+                          **intervals.get(track, {**{f"{name}_seconds": 0.0 for name in ACTIVITIES}, "intervals": []}),
+                          "sleep": pet_sleep([(row["activity"], row["start_seconds"], row["end_seconds"])
+                                              for row in intervals.get(track, {}).get("intervals", [])])}
                          for track, species in sorted(self.species.items())]}
 
 
@@ -137,3 +150,51 @@ def household_pets(household, since_utc):
                     totals[activity] = round(totals[activity] + seconds, 3)
         pets.append({**pet, "activity_seconds": totals})
     return pets, segments
+
+
+def pet_epochs(intervals):
+    """30-second epochs [(start, end, kind, [])] from one pet's [(activity, start, end)] intervals. An epoch observed
+    for less than half its length is left out, so it is uncovered."""
+    if not intervals:
+        return []
+    first = floor(min(start for _, start, _ in intervals) / EPOCH_SECONDS) * EPOCH_SECONDS
+    last = max(end for _, _, end in intervals)
+    epochs = []
+    start = first
+    while start < last:
+        end = start + EPOCH_SECONDS
+        seconds = dict.fromkeys(ACTIVITIES, 0.0)
+        for activity, a, b in intervals:
+            seconds[activity] += max(0.0, min(b, end) - max(a, start))
+        if sum(seconds.values()) >= EPOCH_SECONDS / 2:
+            kind = (ACTIVE if seconds[MOVING] >= ACTIVE_EPOCH_SECONDS else
+                    UNCERTAIN if seconds[CARRIED] >= ACTIVE_EPOCH_SECONDS else STILL)
+            epochs.append((start, end, kind, []))
+        start = end
+    return epochs
+
+
+def pet_sleep(intervals):
+    """Sleep episodes from one pet's [(activity, start, end)] intervals: onset, wake, sleep, awake (still or moving
+    but not asleep), uncertain and uncovered seconds."""
+    episodes = []
+    for episode in score_sleep(pet_epochs(intervals), **PET_SLEEP):
+        episodes.append({"onset_seconds": episode["onset_seconds"], "wake_seconds": episode["wake_seconds"],
+                         "sleep_seconds": episode["sleep_seconds"], "awake_seconds": episode["awake_in_bed_seconds"],
+                         "uncertain_seconds": episode["uncertain_seconds"],
+                         "uncovered_seconds": episode["uncovered_seconds"]})
+    return episodes
+
+
+def household_pet_sleep(household, since):
+    """Each pet's sleep episodes ending after since (an aware datetime), from the activity of its assigned segments."""
+    by_pet = {}
+    for pet, activity, start, end in household.assigned_pet_intervals(_utc_text((since - SLEEP_LOOKBACK).timestamp())):
+        by_pet.setdefault(pet, []).append((activity, _utc_seconds(start), _utc_seconds(end)))
+    sleep = []
+    for pet, intervals in sorted(by_pet.items()):
+        for episode in pet_sleep(intervals):
+            if episode["wake_seconds"] > since.timestamp():
+                onset, wake = _utc_text(episode.pop("onset_seconds")), _utc_text(episode.pop("wake_seconds"))
+                sleep.append({"pet": pet, "onset_utc": onset, "wake_utc": wake, **episode})
+    return sorted(sleep, key=lambda episode: episode["onset_utc"], reverse=True)

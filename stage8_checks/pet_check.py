@@ -44,7 +44,8 @@ SAMPLE = {
 }
 
 
-def run(clips):
+def run(clips, names=SAMPLE, frames_path=FRAMES):
+    """Run the pipeline on the named clips and save each frame's pet readings to frames_path."""
     from home_tower import compare_video as video
     saved_rows = []
     original = pets.PetActivity.observe
@@ -61,7 +62,7 @@ def run(clips):
     models = video.load_models((video.POSE_GATE_MODEL, video.MODELS[-1]))
     saved = {}
     with tempfile.TemporaryDirectory() as output:
-        for name in SAMPLE:
+        for name in names:
             clip = clips[name]
             path = ROOT / clip["path"]
             if hashlib.sha256(path.read_bytes()).hexdigest() != clip["sha256"]:
@@ -71,7 +72,7 @@ def run(clips):
             report = json.loads((Path(output) / f"{path.stem}_scores.json").read_text())
             saved[name] = {"end": round(report["frames"] / report["fps"], 4), "frames": list(saved_rows)}
             print(f"{name}: {len(saved_rows)} frames", flush=True)
-    with gzip.GzipFile(FRAMES, "wb", mtime=0) as target:
+    with gzip.GzipFile(frames_path, "wb", mtime=0) as target:
         target.write(json.dumps({"clips": saved}, separators=(",", ":")).encode())
 
 

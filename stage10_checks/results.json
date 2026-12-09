@@ -1,0 +1,27 @@
+{
+ "clips": 10,
+ "by_label": {
+  "moving": {
+   "seconds": 37.41,
+   "moving": 0.027,
+   "resting": 0.545,
+   "carried": 0.005,
+   "unread": 0.108,
+   "not tracked": 0.316
+  },
+  "resting": {
+   "seconds": 75.13,
+   "moving": 0.002,
+   "resting": 0.824,
+   "carried": 0.001,
+   "unread": 0.157,
+   "not tracked": 0.017
+  },
+  "sleeping": {
+   "seconds": 36.52,
+   "resting": 0.748,
+   "unread": 0.243,
+   "not tracked": 0.009
+  }
+ }
+}

@@ -461,6 +461,15 @@ class Household:
                 self.db.executemany("""INSERT INTO pet_intervals (tracker_run, track_id, activity, started_at_utc,
                     ended_at_utc) VALUES (?, ?, ?, ?, ?)""", [(tracker_run, *row) for row in rows])
 
+    def assigned_pet_intervals(self, since_utc):
+        """(pet, activity, started_at_utc, ended_at_utc) of every activity interval inside a pet's assigned segment
+        that ended after since_utc, clipped to the segment, in time order."""
+        return self.db.execute("""SELECT s.pet_id, i.activity, MAX(i.started_at_utc, s.started_at_utc),
+                MIN(i.ended_at_utc, s.ended_at_utc) AS ended
+            FROM pet_segments s JOIN pet_intervals i ON i.tracker_run = s.tracker_run AND i.track_id = s.track_id
+                AND i.ended_at_utc > s.started_at_utc AND i.started_at_utc < s.ended_at_utc
+            WHERE s.pet_id IS NOT NULL AND s.ended_at_utc > ? ORDER BY 3, i.id""", (since_utc,)).fetchall()
+
     def assign_pet(self, segment, pet):
         """Give a pet segment to a pet of the same species, or to nobody with None."""
         with self.db:
