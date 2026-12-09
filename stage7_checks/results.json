@@ -1,0 +1,34 @@
+{
+ "clips": 10,
+ "tables": 4,
+ "hand_to_mouth": {
+  "drinking": {
+   "seconds": 68.51,
+   "readable_share": 0.755,
+   "gestures": 10,
+   "per_readable_minute": 11.6
+  },
+  "eating": {
+   "seconds": 208.15,
+   "readable_share": 0.704,
+   "gestures": 6,
+   "per_readable_minute": 2.46
+  },
+  "neither": {
+   "seconds": 149.7,
+   "readable_share": 0.718,
+   "gestures": 7,
+   "per_readable_minute": 3.91
+  }
+ },
+ "at_table": {
+  "labeled at a table": {
+   "seconds": 96.72,
+   "at_table_share": 0.99
+  },
+  "not labeled": {
+   "seconds": 9.32,
+   "at_table_share": 0.453
+  }
+ }
+}

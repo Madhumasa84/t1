@@ -29,6 +29,7 @@ if __package__:
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
     from .household import TrackSegments
+    from .meals import TableTimeline, parse_table
     from .sleep import BedTimeline, parse_bed
     from .tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 else:
@@ -37,6 +38,7 @@ else:
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
     from household import TrackSegments
+    from meals import TableTimeline, parse_table
     from sleep import BedTimeline, parse_bed
     from tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 
@@ -228,9 +230,11 @@ def _place_label(view, text, x, y, placed, color=(255, 255, 255)):
     _outlined_text(view, text, (x, y), color)
 
 
-def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, timestamp, bed_timeline=None):
-    """Draw what a review checks beyond posture: the bed area and its reading, the TV box and its screen reading, and
-    for each track its segment (or none while crowded), any doorway arrival, and its TV watch state and watched total."""
+def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, timestamp, bed_timeline=None,
+                table_timeline=None):
+    """Draw what a review checks beyond posture: the bed area and its reading, the table area, the TV box and its
+    screen reading, and for each track its segment (or none while crowded), any doorway arrival, its hand-to-mouth
+    gestures while at the table, and its TV watch state and watched total."""
     tv_box = tv_tracker.last_tv_box
     placed = []
     if bed_timeline is not None and bed_timeline.bed is not None:
@@ -238,6 +242,13 @@ def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, tim
         x1, y1, x2, y2 = (int(value) for value in box_pixels(bed_timeline.bed, width, height))
         cv2.rectangle(view, (x1, y1), (x2, y2), (200, 120, 255), 2)
         _place_label(view, f"bed {bed_timeline.last_kind or 'unread'}", x1 + 4, y1 + 16, placed, (200, 120, 255))
+    at_table = {}
+    if table_timeline is not None and table_timeline.table is not None:
+        height, width = view.shape[:2]
+        x1, y1, x2, y2 = (int(value) for value in box_pixels(table_timeline.table, width, height))
+        cv2.rectangle(view, (x1, y1), (x2, y2), (60, 200, 255), 2)
+        _place_label(view, "table", x1 + 4, y1 + 16, placed, (60, 200, 255))
+        at_table = table_timeline.last_at_table
     if tv_box is not None:
         x1, y1, x2, y2 = (int(value) for value in tv_box)
         state = tv_tracker.last_screen_state or "uncertain"
@@ -251,6 +262,8 @@ def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, tim
         parts = [f"seg {segment_ids[track]}" if track in segment_ids else "no segment"]
         if track in arrived:
             parts.append("arrival")
+        if track in at_table:
+            parts.append(f"table {at_table[track]} to mouth")
         watched = tv_tracker.intervals.seconds(track, WATCHING, timestamp)
         if tv_box is not None or watched:
             parts.append(f"TV {watch_states.get(track, NOT_WATCHING)} {clock(watched)}")
@@ -277,7 +290,7 @@ def check_output_paths(sources, output, pipeline):
 
 
 def compare(source, output, models, *, pipeline=False, preview=False, detector=POSE_GATE_MODEL,
-            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO, bed=None):
+            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO, bed=None, table=None):
     camera = isinstance(source, int)
     video = temporary = report_path = None
     if not preview:
@@ -321,6 +334,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         arrivals = DoorwayArrivals(doorway)
         tv_tracker = TvWatchTracker(tv, tv_state)
         bed_timeline = BedTimeline(bed)
+        table_timeline = TableTimeline(table)
         started = monotonic()
         posture_counts = {}
         frame_ranges = {}
@@ -353,6 +367,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         arrivals.reset_coverage()
                         tv_tracker.reset_coverage()
                         bed_timeline.close()
+                        table_timeline.close()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
@@ -394,16 +409,17 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                                 else:
                                     ranges.append([frames, frames])
                         if name == MODELS[-1]:
-                            watch_states = tv_tracker.observe(frame, matched_joints(gate_people, result, track_ids),
-                                                              detected_tv, timestamp)
+                            people_joints = matched_joints(gate_people, result, track_ids)
+                            watch_states = tv_tracker.observe(frame, people_joints, detected_tv, timestamp)
                             view, usable, shown, unclear, postures = gated_pose_view(
                                 background if pipeline else frame, gate_people, result, track_ids, posture_hold,
                                 observed_at if preview else frames, display_ids, intervals, timestamp,
                             )
                             bed_timeline.observe(frame, boxes, postures, timestamp)
+                            table_timeline.observe((width, height), people_joints, postures, timestamp)
                             if pipeline:
                                 draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrivals.confirmed,
-                                            timestamp, bed_timeline)
+                                            timestamp, bed_timeline, table_timeline)
                             for track_id, posture in postures.items():
                                 posture_counts.setdefault(track_id, Counter())[posture] += 1
                             pose_counts["raw_usable_pose_frames"] += bool(usable)
@@ -452,6 +468,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                 segments.close(None if camera else last_timestamp + 1 / fps)
                 tv_tracker.close(None if camera else last_timestamp + 1 / fps)
                 bed_timeline.close(None if camera else last_timestamp + 1 / fps)
+                table_timeline.close(None if camera else last_timestamp + 1 / fps)
                 if encoder is not None:
                     encoder.stdin.close()
                     if encoder.wait():
@@ -489,6 +506,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         "arrivals": arrivals.report(),
         "tv": tv_tracker.report(),
         "sleep": bed_timeline.report(),
+        "meals": table_timeline.report(),
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,
@@ -521,6 +539,8 @@ def main():
                         help="How to treat the TV power state (auto, on, off, uncertain)")
     parser.add_argument("--bed", type=parse_bed, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized bed area x1,y1,x2,y2 in [0, 1] for sleep and wake times")
+    parser.add_argument("--table", type=parse_table, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized table area x1,y1,x2,y2 in [0, 1] for meal routines")
     args = parser.parse_args()
     preview = args.preview or args.camera is not None
     if args.camera is not None and (args.camera < 0 or args.videos):
@@ -554,7 +574,7 @@ def main():
         try:
             compare(source, output, models, pipeline=pipeline, preview=preview, detector=args.detector,
                     vacancy_grace=args.vacancy_grace, doorway=args.doorway, tv=args.tv, tv_state=args.tv_state,
-                    bed=args.bed)
+                    bed=args.bed, table=args.table)
         except ValueError as error:
             parser.error(str(error))
 

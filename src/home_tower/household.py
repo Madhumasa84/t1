@@ -231,6 +231,17 @@ class Household:
                 id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, started_at_utc TEXT NOT NULL,
                 ended_at_utc TEXT NOT NULL, kind TEXT NOT NULL, tracks TEXT NOT NULL
             )""")
+            # Closed meal epochs of one track at the table area; coverage_ended marks the last before coverage ended.
+            db.execute("""CREATE TABLE IF NOT EXISTS meal_epochs (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
+                started_at_utc TEXT NOT NULL, ended_at_utc TEXT NOT NULL, at_table_seconds REAL NOT NULL,
+                readable_seconds REAL NOT NULL, gestures INTEGER NOT NULL,
+                coverage_ended INTEGER NOT NULL CHECK (coverage_ended IN (0, 1))
+            )""")
+            # The household's answer to a meal or possible meal, keyed by the id household_meals gives it.
+            db.execute("""CREATE TABLE IF NOT EXISTS meal_confirmations (
+                meal_id TEXT PRIMARY KEY, confirmed INTEGER NOT NULL CHECK (confirmed IN (0, 1))
+            )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
                 NULLIF(MAX(
@@ -350,6 +361,46 @@ class Household:
             WHERE ended_at_utc > ? ORDER BY started_at_utc, id""", (since_utc,))
         return [(start, end, kind, [(run, track) for track in json.loads(tracks)])
                 for run, start, end, kind, tracks in rows]
+
+    def table(self):
+        """Saved normalized [x1, y1, x2, y2] table area, or None if not configured."""
+        return self._setting("table")
+
+    def set_table(self, box):
+        """Persist or clear the normalized table area."""
+        self._set_setting("table", box)
+
+    def record_meal_epochs(self, tracker_run, rows):
+        """Save (started_at_utc, ended_at_utc, track, at_table, readable, gestures, coverage_ended) epochs."""
+        if rows:
+            with self.db:
+                self.db.executemany("""INSERT INTO meal_epochs (tracker_run, track_id, started_at_utc, ended_at_utc,
+                    at_table_seconds, readable_seconds, gestures, coverage_ended) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    [(tracker_run, track, start, end, at_table, readable, gestures, int(ended))
+                     for start, end, track, at_table, readable, gestures, ended in rows])
+
+    def meal_epochs(self, since_utc):
+        """Epochs that ended after since_utc in time order, as
+        (started_at_utc, ended_at_utc, (run, track), at_table, readable, gestures, coverage_ended)."""
+        rows = self.db.execute("""SELECT started_at_utc, ended_at_utc, tracker_run, track_id, at_table_seconds,
+            readable_seconds, gestures, coverage_ended FROM meal_epochs WHERE ended_at_utc > ?
+            ORDER BY started_at_utc, id""", (since_utc,))
+        return [(start, end, (run, track), at_table, readable, gestures, bool(ended))
+                for start, end, run, track, at_table, readable, gestures, ended in rows]
+
+    def meal_confirmations(self):
+        """{meal id: True for a meal, False for not a meal}."""
+        return {meal: bool(confirmed) for meal, confirmed in self.db.execute(
+            "SELECT meal_id, confirmed FROM meal_confirmations")}
+
+    def confirm_meal(self, meal_id, confirmed):
+        """Record whether a meal or possible meal was a meal; None withdraws the answer."""
+        with self.db:
+            if confirmed is None:
+                self.db.execute("DELETE FROM meal_confirmations WHERE meal_id = ?", (meal_id,))
+            else:
+                self.db.execute("INSERT OR REPLACE INTO meal_confirmations (meal_id, confirmed) VALUES (?, ?)",
+                                (meal_id, int(bool(confirmed))))
 
     def tracks_profile(self, tracks, started_at_utc, ended_at_utc):
         """The one profile every segment of these (run, track) pairs overlapping the time is assigned to, else None."""

@@ -14,11 +14,12 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, household, presence, sleep, tv
+    from . import arrivals, household, meals, presence, sleep, tv
     from . import compare_video as video
 else:
     import arrivals
     import household
+    import meals
     import presence
     import sleep
     import tv
@@ -45,7 +46,7 @@ _UNSET = object()
 
 
 class CameraPreview:
-    def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None):
+    def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None, table=None):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self._warm_up()
         self.room = presence.RoomPresence(grace)
@@ -59,6 +60,8 @@ class CameraPreview:
             self.household.set_tv_state(tv.parse_tv_state(tv_state))
         if bed is not None:
             self.household.set_bed(sleep.parse_bed(bed))
+        if table is not None:
+            self.household.set_table(meals.parse_table(table))
         self.history.record(presence.UNAVAILABLE)
         self.session = None
         self.last_frame = 0
@@ -89,6 +92,8 @@ class CameraPreview:
         self.saved_tv_intervals = 0
         self.bed_timeline = sleep.BedTimeline(self.household.bed())
         self.saved_epochs = 0
+        self.table_timeline = meals.TableTimeline(self.household.table())
+        self.saved_meal_epochs = 0
         self.in_view = []
         self.utc_offset = time() - now
 
@@ -113,6 +118,13 @@ class CameraPreview:
         self.save()
         return parsed
 
+    def set_table(self, box):
+        parsed = meals.parse_table(box)
+        self.household.set_table(parsed)
+        self.table_timeline.set_table(parsed)
+        self.save()
+        return parsed
+
     def utc(self, seconds):
         return utc_text(datetime.fromtimestamp(self.utc_offset + seconds, timezone.utc))
 
@@ -132,6 +144,12 @@ class CameraPreview:
             self.household.record_sleep_epochs(self.tracker_run, [
                 (self.utc(start), self.utc(end), kind, tracks) for start, end, kind, tracks in epochs])
             self.saved_epochs += len(epochs)
+        meal_epochs = self.table_timeline.epochs[self.saved_meal_epochs:]
+        if meal_epochs:
+            self.household.record_meal_epochs(self.tracker_run, [
+                (self.utc(start), self.utc(end), track, at_table, readable, gestures, ended)
+                for start, end, track, at_table, readable, gestures, ended in meal_epochs])
+            self.saved_meal_epochs += len(meal_epochs)
         for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
             self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
         self.saved_segments = len(self.segments.segments)
@@ -142,6 +160,7 @@ class CameraPreview:
         self.arrivals.reset_coverage()
         self.tv_tracker.reset_coverage()
         self.bed_timeline.close()
+        self.table_timeline.close()
         self.save()
         self.in_view = []
         self.history.record(presence.UNAVAILABLE)
@@ -194,6 +213,7 @@ class CameraPreview:
             people_joints = video.matched_joints(people, joints, track_ids)
         watch_states = self.tv_tracker.observe(frame, people_joints, tv_boxes, now)
         self.bed_timeline.observe(frame, boxes, postures, now)
+        self.table_timeline.observe((frame.shape[1], frame.shape[0]), people_joints, postures, now)
         self.save()
         for track, arrived_at in new_arrivals:
             segment = segments.get(track)
@@ -260,7 +280,10 @@ class CameraHandler(BaseHTTPRequestHandler):
                             "tv": {"box": records.tv(), "state": records.tv_state(), "states": tv.TV_STATES,
                                    "detected_state": preview.tv_tracker.last_screen_state},
                             "bed": records.bed(), "bed_state": preview.bed_timeline.last_kind,
-                            "sleep": sleep.household_episodes(records, since_time)})
+                            "sleep": sleep.household_episodes(records, since_time),
+                            "table": records.table(), "at_table": preview.table_timeline.last_at_table,
+                            **dict(zip(("meals", "meal_frequency"),
+                                       meals.household_meals(records, since_time, datetime.now(timezone.utc))))})
         else:
             self.send_error(404)
 
@@ -269,7 +292,8 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.send_error(403)
         elif self.path == "/frame":
             self.post_frame()
-        elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/arrivals/assign", "/arrivals/visitor"):
+        elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/table", "/meals/confirm",
+                           "/arrivals/assign", "/arrivals/visitor"):
             self.post_household()
         else:
             self.send_error(404)
@@ -307,6 +331,23 @@ class CameraHandler(BaseHTTPRequestHandler):
                 if "bed" not in body:
                     raise ValueError("Send bed coordinates or null")
                 self.send_json({"bed": self.server.preview.set_bed(body["bed"])})
+                return
+            if self.path == "/table":
+                if "table" not in body:
+                    raise ValueError("Send table coordinates or null")
+                self.send_json({"table": self.server.preview.set_table(body["table"])})
+                return
+            if self.path == "/meals/confirm":
+                meal, confirmed = body.get("meal"), body.get("confirmed")
+                if not isinstance(meal, str) or not (confirmed is None or isinstance(confirmed, bool)):
+                    raise ValueError("meal must be a meal ID, and confirmed a boolean or null")
+                now = datetime.now(timezone.utc)
+                known, _ = meals.household_meals(records, now - timedelta(days=meals.FREQUENCY_DAYS), now,
+                                                 include_rejected=True)
+                if meal not in {item["id"] for item in known}:
+                    raise LookupError("No such meal")
+                records.confirm_meal(meal, confirmed)
+                self.send_json({"meal": meal, "confirmed": confirmed})
                 return
             if self.path == "/tv":
                 if "tv" not in body and "state" not in body:
@@ -391,6 +432,8 @@ def main():
                         help="How to treat the TV power state (auto, on, off, uncertain)")
     parser.add_argument("--bed", type=sleep.parse_bed, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized bed area x1,y1,x2,y2 in [0, 1] for sleep and wake times")
+    parser.add_argument("--table", type=meals.parse_table, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized table area x1,y1,x2,y2 in [0, 1] for meal routines")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("--port must be between 1024 and 65535")
@@ -398,7 +441,7 @@ def main():
         history = presence.PresenceHistory(args.history)
         server.preview = CameraPreview(args.detector, history, args.vacancy_grace,
                                        doorway=args.doorway, tv_box=args.tv, tv_state=args.tv_state,
-                                       bed=args.bed)
+                                       bed=args.bed, table=args.table)
         print(f"Home Tower is ready at http://localhost:{args.port}/ ({args.detector})", flush=True)
         try:
             server.serve_forever()

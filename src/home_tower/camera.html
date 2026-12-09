@@ -75,6 +75,11 @@
     <button id="clear-bed" class="secondary" type="button" disabled>Clear bed</button>
     <span id="bed-status" class="hint" style="margin:0">No bed set. Start the camera to draw one.</span>
   </div>
+  <div class="controls">
+    <button id="set-table" class="secondary" type="button" disabled>Set table</button>
+    <button id="clear-table" class="secondary" type="button" disabled>Clear table</button>
+    <span id="table-status" class="hint" style="margin:0">No table set. Start the camera to draw one.</span>
+  </div>
   <video id="source" autoplay playsinline muted hidden></video>
 
   <section aria-labelledby="arrivals-title">
@@ -86,8 +91,14 @@
   <section aria-labelledby="sleep-title">
     <h2 id="sleep-title">Sleep in the last 24 hours</h2>
     <p class="hint">Sleep starts after 10 minutes lying still in bed, so the first minutes may be quiet rest.
-      Uncertain time is dark, hidden under covers, or two people in bed; uncovered time is when the camera was off.</p>
+      Uncertain time is dark or two people in bed; uncovered time is when the camera was off.</p>
     <ul id="sleep"><li class="empty">No sleep recorded.</li></ul>
+  </section>
+  <section aria-labelledby="meals-title">
+    <h2 id="meals-title">Meals in the last 24 hours</h2>
+    <p class="hint">A meal is a sitting at the table with repeated hand-to-mouth movements. Drinking or touching the
+      face looks the same, so a sitting with only a few is a possible meal: confirm it or mark it as not a meal.</p>
+    <ul id="meals"><li class="empty">No meals recorded.</li></ul>
   </section>
 
   <section aria-labelledby="in-view-title">
@@ -143,6 +154,7 @@
     setDoorwayBtn.disabled = true;
     setTvBtn.disabled = true;
     setBedBtn.disabled = true;
+    setTableBtn.disabled = true;
     if (imageURL) URL.revokeObjectURL(imageURL);
     imageURL = null;
     presence.textContent = 'Camera unavailable';
@@ -220,6 +232,7 @@
         setDoorwayBtn.disabled = false;
         setTvBtn.disabled = false;
         setBedBtn.disabled = false;
+        setTableBtn.disabled = false;
         const currentRate = 1000 / Math.max(1, performance.now() - started);
         rate = rate ? .8 * rate + .2 * currentRate : currentRate;
         status.textContent = 'Live preview · ' + rate.toFixed(1) + ' processed FPS';
@@ -242,6 +255,10 @@
   const clearBedBtn = document.querySelector('#clear-bed');
   const bedStatus = document.querySelector('#bed-status');
   const sleepList = document.querySelector('#sleep');
+  const setTableBtn = document.querySelector('#set-table');
+  const clearTableBtn = document.querySelector('#clear-table');
+  const tableStatus = document.querySelector('#table-status');
+  const mealsList = document.querySelector('#meals');
   const doorwayDraft = document.querySelector('#doorway-draft');
   const arrivalsList = document.querySelector('#arrivals');
   const inView = document.querySelector('#in-view');
@@ -251,7 +268,7 @@
   const addProfile = document.querySelector('#add-profile');
   const profileStatus = document.querySelector('#profile-status');
   let household = {profiles: [], segments: [], arrivals: [], doorway: null, tv: {box: null, state: 'auto', states: []}, roles: []};
-  let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | null
+  let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | 'table' | null
   let dragStart = null;
   let lastPeople = '[]';  // the people sent with the latest frame
   let shownPeople = '[]';  // the people the list shows; '' forces a redraw
@@ -307,6 +324,7 @@
     setDoorwayBtn.setAttribute('aria-pressed', String(drawingTarget === 'doorway'));
     setTvBtn.setAttribute('aria-pressed', String(drawingTarget === 'tv'));
     setBedBtn.setAttribute('aria-pressed', String(drawingTarget === 'bed'));
+    setTableBtn.setAttribute('aria-pressed', String(drawingTarget === 'table'));
     if (!drawingTarget) {
       dragStart = null;
       doorwayDraft.hidden = true;
@@ -352,6 +370,18 @@
     } else {
       bedStatus.textContent = result.hidden ? 'No bed set. Start the camera to draw one.'
         : 'No bed set. Click "Set bed" to draw one.';
+    }
+
+    clearTableBtn.disabled = !household.table;
+    if (drawingTarget === 'table') {
+      tableStatus.textContent = 'Drag a rectangle around the table top on the preview image.';
+    } else if (household.table) {
+      const seated = Object.keys(household.at_table || {}).length;
+      const reading = seated ? `, ${seated} at the table now` : '';
+      tableStatus.textContent = `Table area (${household.table.map(n => n.toFixed(2)).join(', ')}${reading}).`;
+    } else {
+      tableStatus.textContent = result.hidden ? 'No table set. Start the camera to draw one.'
+        : 'No table set. Click "Set table" to draw one.';
     }
   }
 
@@ -416,6 +446,38 @@
     sleepList.replaceChildren(...(items.length ? items : [item(text('span', 'No sleep recorded.', 'empty'))]));
   }
 
+  function showMeals() {
+    const names = new Map(household.profiles.map(profile => [profile.id, profile.name]));
+    const items = (household.meals || []).map(meal => {
+      const who = meal.profile !== null ? names.get(meal.profile) || 'Assigned' : 'Unassigned';
+      const parts = [`${clock(meal.start_utc)}–${clock(meal.end_utc)}`, meal.confirmed ? 'meal, confirmed' : meal.kind,
+        `at the table ${duration(meal.at_table_seconds)}`, `${meal.gestures} hand-to-mouth`];
+      if (meal.uncovered_seconds > 0) parts.push(`uncovered ${duration(meal.uncovered_seconds)}`);
+      const summary = text('span', `${parts.join(' · ')} · `);
+      summary.append(text('span', who, meal.profile === null ? 'badge' : ''));
+      const controls = text('div', '', 'actions');
+      const answers = meal.confirmed === null ? [['Confirm meal', true], ['Not a meal', false]]
+        : [['Undo confirmation', null]];
+      for (const [label, value] of answers) {
+        const button = text('button', label, 'secondary');
+        button.type = 'button';
+        button.onclick = async () => {
+          button.disabled = true;
+          await send('/meals/confirm', {meal: meal.id, confirmed: value}, householdStatus);
+          await refresh();
+        };
+        controls.append(button);
+      }
+      return item(summary, controls);
+    });
+    const frequency = (household.meal_frequency || []).map(entry => {
+      const who = entry.profile !== null ? names.get(entry.profile) || 'Assigned' : 'Unassigned';
+      return item(text('span', `${who}: ${entry.meals} meals in 7 days, ${entry.per_day} a day`));
+    });
+    const all = [...items, ...frequency];
+    mealsList.replaceChildren(...(all.length ? all : [item(text('span', 'No meals recorded.', 'empty'))]));
+  }
+
   function segmentSummary(segment) {
     const parts = [span(segment)];
     if (segment.sitting_seconds > 0) parts.push(`sat ${duration(segment.sitting_seconds)}`);
@@ -430,6 +492,7 @@
     showRegionStatus();
     showArrivals();
     showSleep();
+    showMeals();
     const active = household.segments.filter(segment =>
       segment.sitting_seconds > 0 || segment.watch_seconds > 0 || segment.watch_uncertain_seconds > 0);
     peopleHistory.replaceChildren(...household.profiles.map(profile => {
@@ -480,6 +543,12 @@
     await refresh();
   };
   setBedBtn.onclick = () => setDrawing(drawingTarget === 'bed' ? null : 'bed');
+  setTableBtn.onclick = () => setDrawing(drawingTarget === 'table' ? null : 'table');
+  clearTableBtn.onclick = async () => {
+    setDrawing(null);
+    await send('/table', {table: null}, householdStatus);
+    await refresh();
+  };
   clearBedBtn.onclick = async () => {
     setDrawing(null);
     await send('/bed', {bed: null}, householdStatus);

@@ -71,6 +71,8 @@ Record when a person appears to eat, how long the meal lasts, and how often meal
 
 **Ready to merge when** meal times and counts agree with the household meal log within the agreed tolerance. Include two diners, cooking, sitting at the table without eating, and a camera gap during a meal. For meals, sleep, and TV viewing, compare two people’s independent labels before setting timing tolerances.
 
+**Built, not yet merged.** Set the table area with **Set table** in the preview or `--table` on replay, and confirm or reject meals in the preview. [How a meal is read and what was measured](stage7_checks/README.md). Sitting at the table reads correctly, but hand-to-mouth gestures don't yet separate eating from other hand-to-face movements, so a long sitting without food can count as a meal. No household meal log has been checked yet.
+
 ## Stage 8 — Track pet activity
 
 - [ ] `feature/pet-activity`

@@ -1,0 +1,820 @@
+{
+ "source": "https://prior.allenai.org/projects/charades (Charades v1 annotations)",
+ "clips": {
+  "0TKKR": {
+   "path": "videos/stage5-charades/charades_0TKKR.mp4",
+   "sha256": "ccd208e3e971bcbf75718953a0b52f05e3c619046f732de3b7b36af011519a42",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 44.0,
+   "eating": [
+    [
+     34.9,
+     45.0
+    ],
+    [
+     0.0,
+     45.0
+    ]
+   ],
+   "drinking": [
+    [
+     30.7,
+     41.5
+    ]
+   ],
+   "at_table": [],
+   "cooking": [],
+   "script": "A sneezing person is in a living room eating a sandwich watching television. They pour a drink in a glass and drink it with their sandwich."
+  },
+  "2DO31": {
+   "path": "videos/stage5-charades/charades_2DO31.mp4",
+   "sha256": "db14109aaa51c6ee0105002726c870940d43b50a2f16493881f47496221772e6",
+   "source": "Charades v1 (test)",
+   "scene": "Recreation room / Man cave",
+   "length_seconds": 24.17,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Person watches television while eating a bag of chips.  Person starts standing and putting the bag of chips on the floor."
+  },
+  "2MR5K": {
+   "path": "videos/stage5-charades/charades_2MR5K.mp4",
+   "sha256": "6979513c9dcdaeec7cffcff3484d03ddb650638c90ec9b3998efc29983e6bc2c",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 32.38,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is working on a laptop. He sets it down, walks to the television and picks up a glass of water that has been set on top of it."
+  },
+  "4S3UZ": {
+   "path": "videos/stage5-charades/charades_4S3UZ.mp4",
+   "sha256": "cd773e2577cf3301007974595515bdc872554351a5fafa21a0632ba66f9a2358",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 35.25,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "One person is sitting down smiling at the television and another person is by the door with a broom."
+  },
+  "57J92": {
+   "path": "videos/stage5-charades/charades_57J92.mp4",
+   "sha256": "b5f23ac7be45084ba0417296c9827f9938203f9c90caa1c3c3484f6d5af85fd9",
+   "source": "Charades v1 (train)",
+   "scene": "Recreation room / Man cave",
+   "length_seconds": 36.62,
+   "eating": [
+    [
+     9.4,
+     38.0
+    ],
+    [
+     29.8,
+     35.4
+    ]
+   ],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "One person grasps a broom and smiles at another person who is eating a sandwich and watching the first person."
+  },
+  "5RPZA": {
+   "path": "videos/stage5-charades/charades_5RPZA.mp4",
+   "sha256": "5ad94ae9740c21da7f300b4560d68cff40a6bb667fa0255c2cf71c52210d0c89",
+   "source": "Charades v1 (test)",
+   "scene": "Home Office / Study (A room in a house used for work)",
+   "length_seconds": 27.96,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Person is lying on floor watching television. Another person is playing with box."
+  },
+  "81VSN": {
+   "path": "videos/stage5-charades/charades_81VSN.mp4",
+   "sha256": "cae86ec592e42ff08bc3955fefd63dbd6186bd806e2c9a6dd8a436af2d06034e",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 39.42,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is fixing a television and then walking through a doorway in the living room."
+  },
+  "8YZ8X": {
+   "path": "videos/stage5-charades/charades_8YZ8X.mp4",
+   "sha256": "4bd8b5f967e8bf8a981a073c9c4b32053395648c2b8c3746cacb401f826642de",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 41.67,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Two persons are snuggling on the couch watching television.  One person is grasping the remote.  The other person gets up and grabs a pillow from the chair and throws it on the couch, then turns off the light and sits back down."
+  },
+  "9K0B6": {
+   "path": "videos/stage5-charades/charades_9K0B6.mp4",
+   "sha256": "7c185fab6795d9e4e5d9013ab87d62f58799e33b4fadbad223519ee721f714d6",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 34.29,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is fixing their television. The person stops, looks in the mirror, and laughs at themselves."
+  },
+  "AC9NI": {
+   "path": "videos/stage5-charades/charades_AC9NI.mp4",
+   "sha256": "2be0f1cb3435e8efe0a48b4450363d70ef28063bca8b9619180b5b745c50f18d",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 31.29,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is standing in the dining room, laughing at something on television. The person turns off the television and walks through the doorway, leaving."
+  },
+  "AHL6X": {
+   "path": "videos/stage5-charades/charades_AHL6X.mp4",
+   "sha256": "ebda4dd7468787c385a21b55623a31596c1be374dd68355ad6c38d651992a183",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 33.08,
+   "eating": [
+    [
+     11.1,
+     34.0
+    ]
+   ],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Two people are snuggling on the couch and  laughing at the television in the living room when the phone rings."
+  },
+  "AT9UV": {
+   "path": "videos/stage5-charades/charades_AT9UV.mp4",
+   "sha256": "505aefa0032c825bdbfe9f598124d2c00d420e9c5eef448a2f72979ea3b51e5d",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 35.0,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person dozing on a sofa with their head on a pillow awakens and then begins to watch television."
+  },
+  "BLLCM": {
+   "path": "videos/stage5-charades/charades_BLLCM.mp4",
+   "sha256": "b5d70e6ec1cdfb439011bc87ad0d7a8c093779d611782684a89ff5c30d2ffed2",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 32.0,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person sits down on a sofa in a living room while watching television. The person decides to then play with a tablet sitting on the coffee table."
+  },
+  "D6J8Q": {
+   "path": "videos/stage5-charades/charades_D6J8Q.mp4",
+   "sha256": "1e56f9c5114218cf729bcaae7939d6a19f506d4f3d3889ece2f94188046a6016",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 27.79,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is in a living room tidying up by the television, they then grasp a pillow and walk out the room."
+  },
+  "DQTAY": {
+   "path": "videos/stage5-charades/charades_DQTAY.mp4",
+   "sha256": "1c95af1fe95c8425d4f8fcdd26853720d9a53d651fe2839df542da15852b10a2",
+   "source": "Charades v1 (train)",
+   "scene": "Bedroom",
+   "length_seconds": 27.71,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is lying in bed and watching television. Another person is leaving for work and drinking a cup of coffee."
+  },
+  "E6Q95": {
+   "path": "videos/stage5-charades/charades_E6Q95.mp4",
+   "sha256": "609e1977d9f9d36a824d2394098bc5a08cf87ab2b2319c96e3ddf1420f420839",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 25.42,
+   "eating": [
+    [
+     14.0,
+     26.0
+    ]
+   ],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is undressing and wrapping herself in a blanket. A person is walking to sit in front of the television and eat a sandwich."
+  },
+  "ENOLD": {
+   "path": "videos/stage5-charades/charades_ENOLD.mp4",
+   "sha256": "a1f0db7e82630d2ba3ffdc567bdddef28f4ef4b67a79e5b5b91bf24a68d02be3",
+   "source": "Charades v1 (test)",
+   "scene": "Home Office / Study (A room in a house used for work)",
+   "length_seconds": 16.21,
+   "eating": [],
+   "drinking": [],
+   "at_table": [
+    [
+     7.2,
+     17.0
+    ]
+   ],
+   "cooking": [],
+   "script": "A person is standing up, watching television.   They turn off the TV, walk to a desk with a book on it, pick it up and start flipping through it."
+  },
+  "FWQYI": {
+   "path": "videos/stage5-charades/charades_FWQYI.mp4",
+   "sha256": "426a8f5799d381a20b3a19368ad215e22795a94bbcfab48cebfa843a303319f0",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 38.96,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is standing and holding a towel. The person walks over to the television and begins dusting it with the towel. Then the person begins tidying the rest of the room."
+  },
+  "HJH7H": {
+   "path": "videos/stage5-charades/charades_HJH7H.mp4",
+   "sha256": "580d06b812d16ae62a18ba4b972fbd1bd555143f486cd70dd0d6ce21adbc463e",
+   "source": "Charades v1 (train)",
+   "scene": "Bedroom",
+   "length_seconds": 25.62,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Two persons are snuggling on their bed. One person reaches over, grasping for the remote, and the turns off the television. The other person grabs a pillow and playfully hits the first person with it."
+  },
+  "JKWJ6": {
+   "path": "videos/stage5-charades/charades_JKWJ6.mp4",
+   "sha256": "2684403304397e77ee08d00fb1835e1d1fe0c8cc69cfd35325ac03d280876d99",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 31.17,
+   "eating": [
+    [
+     13.8,
+     23.1
+    ],
+    [
+     14.1,
+     23.2
+    ]
+   ],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is lying on the couch watching television.  The person gets up and grabs a sandwich and a glass of water from the coffee table.  The person eats a couple bites of their sandwich, then throws the rest into the garbage."
+  },
+  "LGPWK": {
+   "path": "videos/stage5-charades/charades_LGPWK.mp4",
+   "sha256": "699dd73e1a617da30aceabc70e2e4b6ab1d531b1e0eabcfab0f9cd60e3c764ed",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 32.17,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is sitting on a couch watching television and holding a remote. The person stands up, puts the remote on a shelf and then leaves."
+  },
+  "LR0L8": {
+   "path": "videos/stage5-charades/charades_LR0L8.mp4",
+   "sha256": "9b060962599dfbe7a8aa2e057ad55d1d3c6ec0b132c408464c194c59a84be182",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 40.33,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "While lying on the sofa with an old battered pillow, the person picked up the remote and smiled as he turned on the person's favorite sitcom.  The show, no matter how many times the person had seen it always made the person laugh as the person let out a hearty chuckle to one of running jokes on the show."
+  },
+  "MAUMO": {
+   "path": "videos/stage5-charades/charades_MAUMO.mp4",
+   "sha256": "fe0952ba69d248fa498a27f6bdfb60765f1740ad11cd429efdc16b099cd59d60",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 33.71,
+   "eating": [],
+   "drinking": [
+    [
+     0.0,
+     9.6
+    ]
+   ],
+   "at_table": [
+    [
+     0.0,
+     34.9
+    ]
+   ],
+   "cooking": [],
+   "script": "A person is seen sitting on the sofa drinking from a glass. They are watching Television and laughing while they drink."
+  },
+  "MFGLZ": {
+   "path": "videos/stage5-charades/charades_MFGLZ.mp4",
+   "sha256": "fb8c3b81c08468b90a88522d6f810234736d9cce6a34dc69529050f4633af3eb",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 36.62,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person awakens in their home office, grasps the remote control, and turns on the television. The person picks up a bag and removes something from it."
+  },
+  "MMFQA": {
+   "path": "videos/stage5-charades/charades_MMFQA.mp4",
+   "sha256": "641b023ba3bd752a30951bba7b63f557f22bd72941cac4a34fb60d0f31267899",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 38.67,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "The person is sitting on the sofa and watching TV. They stop watching and pick up a book from a nearby desk to read."
+  },
+  "NGMK1": {
+   "path": "videos/stage5-charades/charades_NGMK1.mp4",
+   "sha256": "0c5a2ea23f556429603992c6d59fbb90be3404a486db4c2bf5b972ba0bf3213e",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 20.21,
+   "eating": [],
+   "drinking": [
+    [
+     3.0,
+     10.0
+    ]
+   ],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is standing in the living room, holding a glass of water. The person takes a drink and then sets the glass down on a shelf."
+  },
+  "PC92A": {
+   "path": "videos/stage5-charades/charades_PC92A.mp4",
+   "sha256": "7eb49a72180bab3857376ac07e96dccb4e32e091cd9d9fbbc28d95b9dd104431",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 30.67,
+   "eating": [],
+   "drinking": [],
+   "at_table": [
+    [
+     16.1,
+     32.0
+    ]
+   ],
+   "cooking": [],
+   "script": "a person walks past a television while grasping shoes in their hand, then sits down."
+  },
+  "QI0EL": {
+   "path": "videos/stage5-charades/charades_QI0EL.mp4",
+   "sha256": "5d44f7dae0946653e23a8c4e9cccfb4893ae8674e0f705cd1b53c030ddc54f5d",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 31.04,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person plays with a laptop on a sofa and then watches television."
+  },
+  "QN7Y2": {
+   "path": "videos/stage5-charades/charades_QN7Y2.mp4",
+   "sha256": "c7feda3e09e5c3bae2a6fa395d3959f860128b46477e115df6c2094c2518ccb5",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 19.17,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "One person opens a cabinet with a television and watches it while propped against a pillow."
+  },
+  "SAK7K": {
+   "path": "videos/stage5-charades/charades_SAK7K.mp4",
+   "sha256": "d6bdb86de23ddf1367ab54bfd251a6e045016abcd9a15f68ec866a66d36eb183",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 29.38,
+   "eating": [],
+   "drinking": [
+    [
+     23.5,
+     30.0
+    ]
+   ],
+   "at_table": [],
+   "cooking": [],
+   "script": "Person is standing in the living room vacuuming, they stop and walk over to turn off the television. After turning off the television they start drinking a cup of coffee."
+  },
+  "URWX9": {
+   "path": "videos/stage5-charades/charades_URWX9.mp4",
+   "sha256": "9c9d63f8c81ec150f386c37b3fe546535aca8553830d1b76db99d7bea0c43123",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 31.42,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Two people are watching television in front of a window. The two persons put down their food and start snuggling."
+  },
+  "VNMNF": {
+   "path": "videos/stage5-charades/charades_VNMNF.mp4",
+   "sha256": "ca2f2a76fc1da1d4c643a578b810d44947abeb94d36ba1d0bb8eee1f69fc748e",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 27.17,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is watching television and undressing. They start to play with the TV remote before removing the batteries to try to fix it. They get angry, turn off the TV and start to read a book instead."
+  },
+  "VSLJG": {
+   "path": "videos/stage5-charades/charades_VSLJG.mp4",
+   "sha256": "2f6e704538e929d208f105ba449b91c239a0a61b7aa801e1c4da5e5178b5a0d6",
+   "source": "Charades v1 (test)",
+   "scene": "Recreation room / Man cave",
+   "length_seconds": 24.62,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is lying on a couch watching television. Another person walks in, sits on the couch, and begins grasping for a pillow."
+  },
+  "W3I8W": {
+   "path": "videos/stage5-charades/charades_W3I8W.mp4",
+   "sha256": "de3141081b4848e3533cd90c68bdb783bec53c56045be589c6554cfa89e1f71b",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 30.46,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is lying on a towel watching television. Another person walks into the room and turns off the light."
+  },
+  "WLKEF": {
+   "path": "videos/stage5-charades/charades_WLKEF.mp4",
+   "sha256": "d76a33a89b07caef98aafe4fddf51d74566f42982559f7c1aacc941ac7ead142",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 18.71,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "Two people are standing and laughing in front of the television; one is drinking and both hold dishes."
+  },
+  "WT46G": {
+   "path": "videos/stage5-charades/charades_WT46G.mp4",
+   "sha256": "01d0d0e8a6d6640fc1acef1b2615355314228f2db7fc7d44d2ffc854f30eab32",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 34.67,
+   "eating": [],
+   "drinking": [
+    [
+     13.6,
+     32.9
+    ]
+   ],
+   "at_table": [],
+   "cooking": [],
+   "script": "First person is awakening from long nap, another person turns television on and smiles with coffee in hand."
+  },
+  "X28IF": {
+   "path": "videos/stage5-charades/charades_X28IF.mp4",
+   "sha256": "3e01b60bbcc380b618a7c1a93e654888a0b2e6a97818f69e2eb548c5b7413d4c",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 25.88,
+   "eating": [],
+   "drinking": [],
+   "at_table": [
+    [
+     0.0,
+     27.0
+    ]
+   ],
+   "cooking": [],
+   "script": "A person awakens in a chair in their home office. The person turns off the television, pours a cup of coffee, and begins working on their laptop."
+  },
+  "X2QWR": {
+   "path": "videos/stage5-charades/charades_X2QWR.mp4",
+   "sha256": "68ca21a5a0b5e8be9bc4590d8c0473fc2b22b0d797bddf12d14eeeb29dd036da",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 30.04,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is in a living room watching television while sitting on a sofa, they stand up and before leaving turn off the light."
+  },
+  "YDWIW": {
+   "path": "videos/stage5-charades/charades_YDWIW.mp4",
+   "sha256": "7980a62d34b3b398fe00de94f895dc33bb64095c2f609fdadf681f024b5dd924",
+   "source": "Charades v1 (test)",
+   "scene": "Recreation room / Man cave",
+   "length_seconds": 16.08,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is holding a camera, taking photos of another person who is sitting on a sofa watching TV and holding a plate of food."
+  },
+  "YMGGV": {
+   "path": "videos/stage5-charades/charades_YMGGV.mp4",
+   "sha256": "5624c125e623e75994a18fa56a881efa8c6389dd90f758132154343dcdf253d8",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 28.29,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is watching television and smiling. Then, taking a blanket from the doorway, the person wraps it around herself."
+  },
+  "115MY": {
+   "path": "videos/stage3-20/charades/charades_115MY.mp4",
+   "sha256": "7c88262fda223ae971295d176b540246bd97dcd1042d36c40164dfb5e84b31db",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 16.5,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person opens the door to the living room and turns on the light. Another person, lying on the couch, quickly awakens and stands up."
+  },
+  "2NXFV": {
+   "path": "videos/stage3-20/charades/charades_2NXFV.mp4",
+   "sha256": "13d0a5ba1bf7090ae5fa5773f6f3d87005318f206b6bb0322545b848713a583e",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 30.5,
+   "eating": [
+    [
+     4.7,
+     31.0
+    ]
+   ],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is lying down on their sofa, snuggling a pillow. Another person is sitting in a chair beside them, eating food out of a bag."
+  },
+  "DVBVZ": {
+   "path": "videos/stage3-20/charades/charades_DVBVZ.mp4",
+   "sha256": "bc76f7858adaf749cadaeeb8ab044f46ae5976089de803c824b4be7a408323d0",
+   "source": "Charades v1 (train)",
+   "scene": "Dining room",
+   "length_seconds": 30.83,
+   "eating": [],
+   "drinking": [],
+   "at_table": [
+    [
+     0.0,
+     32.0
+    ]
+   ],
+   "cooking": [],
+   "script": "One person takes a bag from a shelf and closes it while another person takes medicine and sneezes."
+  },
+  "EYV38": {
+   "path": "videos/stage3-20/charades/charades_EYV38.mp4",
+   "sha256": "3edca8c903dbe935d06c29a24964fbe684805dd1637aff9e92b80b26c21e12fe",
+   "source": "Charades v1 (train)",
+   "scene": "Bedroom",
+   "length_seconds": 23.83,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is lying under a blanket just awakening, and another is sitting on the edge of the bed putting on shoes."
+  },
+  "FKK5R": {
+   "path": "videos/stage3-20/charades/charades_FKK5R.mp4",
+   "sha256": "1694d173b3e96785e0ffc658f1525623262ef370ad15fe8e884b2ea14ee64e74",
+   "source": "Charades v1 (test)",
+   "scene": "Bedroom",
+   "length_seconds": 26.38,
+   "eating": [],
+   "drinking": [
+    [
+     0.0,
+     8.1
+    ]
+   ],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is sitting in a chair drinking a cup of coffee.  The person stands up and turns on the light, waking another person on the bed with their head on a pillow.  The person with the coffee laughs."
+  },
+  "GMMVC": {
+   "path": "videos/stage3-20/charades/charades_GMMVC.mp4",
+   "sha256": "cee4f386bb76918282dea65d1be90ce5b2157ec380dbe2dcb0fcc273b8337fa0",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 17.83,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is snuggling in a chair with a blanket.  Another person is closing a book and running to the door."
+  },
+  "I3GIA": {
+   "path": "videos/stage3-20/charades/charades_I3GIA.mp4",
+   "sha256": "2275b28965dc529fb1e218bd693964edb3018316182f0373dc728abb7e142f93",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 31.62,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is in the living room, wrapped in a blanket and smiling while watching another person use the vacuum."
+  },
+  "KNDY2": {
+   "path": "videos/stage3-20/charades/charades_KNDY2.mp4",
+   "sha256": "04d5995312c1714dfe20d37ca52424c293223a440b9ed5e1559e85049b11c7b0",
+   "source": "Charades v1 (train)",
+   "scene": "Recreation room / Man cave",
+   "length_seconds": 21.42,
+   "eating": [],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is sitting in a chair watching television. Another person is using a camera to take pictures."
+  },
+  "N39RU": {
+   "path": "videos/stage3-20/charades/charades_N39RU.mp4",
+   "sha256": "5c7ce4ae1c16a8b8f4c58cebe63a98b789815d28947dddbe58b908bf187b20e6",
+   "source": "Charades v1 (train)",
+   "scene": "Dining room",
+   "length_seconds": 30.33,
+   "eating": [
+    [
+     0.0,
+     13.1
+    ],
+    [
+     0.0,
+     7.3
+    ]
+   ],
+   "drinking": [
+    [
+     9.2,
+     25.2
+    ]
+   ],
+   "at_table": [
+    [
+     0.0,
+     27.7
+    ]
+   ],
+   "cooking": [],
+   "script": "Two people are laughing as they finish up their sandwiches and glasses of wine at the dinner table. They then get up to leave the room."
+  },
+  "ODD3K": {
+   "path": "videos/stage3-20/charades/charades_ODD3K.mp4",
+   "sha256": "5bae208fdbcba81b1bf25a8a1be7341573487ca2927c67d27a5319d38e72a283",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 33.62,
+   "eating": [
+    [
+     1.0,
+     33.5
+    ]
+   ],
+   "drinking": [],
+   "at_table": [],
+   "cooking": [],
+   "script": "A person is laughing as they sit on a sofa. Another person walks into the living room while eating groceries."
+  },
+  "T5ECU": {
+   "path": "videos/stage3-20/charades/charades_T5ECU.mp4",
+   "sha256": "7fb9e140a1d36e2e91d6aeff81599653c467a1f1f5c9b71521ab1f3b74359878",
+   "source": "Charades v1 (test)",
+   "scene": "Living room",
+   "length_seconds": 31.29,
+   "eating": [],
+   "drinking": [
+    [
+     0.5,
+     7.5
+    ],
+    [
+     7.2,
+     13.3
+    ],
+    [
+     13.5,
+     20.3
+    ]
+   ],
+   "at_table": [],
+   "cooking": [],
+   "script": "One person is smiling and drinking while watching out the window, while another person is leaving with a vacuum."
+  },
+  "U6KQ7": {
+   "path": "videos/stage3-20/charades/charades_U6KQ7.mp4",
+   "sha256": "c35644a7d2237a2ae2ad839a1ec5d18fec354ec41d53e5246ede3309a007785c",
+   "source": "Charades v1 (train)",
+   "scene": "Dining room",
+   "length_seconds": 14.08,
+   "eating": [
+    [
+     0.0,
+     4.1
+    ]
+   ],
+   "drinking": [],
+   "at_table": [
+    [
+     0.0,
+     15.0
+    ]
+   ],
+   "cooking": [],
+   "script": "A person is putting the excess food away from the table while they see the other person leaving and closing the door behind them."
+  },
+  "XDFPV": {
+   "path": "videos/stage3-20/charades/charades_XDFPV.mp4",
+   "sha256": "3e84e9971a497461344d641ab04f716ba78557b40aced9ad256b51fd9cd0b241",
+   "source": "Charades v1 (train)",
+   "scene": "Living room",
+   "length_seconds": 30.5,
+   "eating": [],
+   "drinking": [],
+   "at_table": [
+    [
+     0.0,
+     14.2
+    ]
+   ],
+   "cooking": [],
+   "script": "One person leaves the desk as another walks in with a phone and starts playing games."
+  },
+  "ZSJ2I": {
+   "path": "videos/stage3-20/charades/charades_ZSJ2I.mp4",
+   "sha256": "cb6425a24162d2c780ed512c7b70a42a3b7458b47a8b52045010f9d523dfa6f8",
+   "source": "Charades v1 (train)",
+   "scene": "Dining room",
+   "length_seconds": 30.83,
+   "eating": [],
+   "drinking": [
+    [
+     9.8,
+     17.7
+    ],
+    [
+     1.7,
+     15.3
+    ]
+   ],
+   "at_table": [
+    [
+     0.0,
+     19.5
+    ],
+    [
+     0.0,
+     4.6
+    ]
+   ],
+   "cooking": [],
+   "script": "One person was pouring water into their glass. Another was closing the door in the doorway."
+  }
+ }
+}
