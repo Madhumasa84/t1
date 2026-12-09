@@ -93,6 +93,17 @@
     <ul id="arrivals"><li class="empty">No arrivals recorded.</li></ul>
   </section>
 
+  <section aria-labelledby="unexplained-title">
+    <h2 id="unexplained-title">Unexplained activity in the last 24 hours</h2>
+    <p class="hint">Movement that went on for 10 seconds with no person, pet or TV to explain it. A light switching
+      or the camera moving is never flagged. Nothing is recorded, so look at the room if it matters.</p>
+    <form id="room-form">
+      <label>Room <input name="room" id="room-name" required maxlength="40" autocomplete="off"></label>
+      <button class="secondary">Rename</button>
+    </form>
+    <ul id="unexplained"><li class="empty">Nothing flagged.</li></ul>
+  </section>
+
   <section aria-labelledby="sleep-title">
     <h2 id="sleep-title">Sleep in the last 24 hours</h2>
     <p class="hint">Sleep starts after 10 minutes lying still in bed, so the first minutes may be quiet rest.
@@ -286,6 +297,9 @@
   const clearBedBtn = document.querySelector('#clear-bed');
   const bedStatus = document.querySelector('#bed-status');
   const sleepList = document.querySelector('#sleep');
+  const unexplainedList = document.querySelector('#unexplained');
+  const roomForm = document.querySelector('#room-form');
+  const roomName = document.querySelector('#room-name');
   const setTableBtn = document.querySelector('#set-table');
   const clearTableBtn = document.querySelector('#clear-table');
   const tableStatus = document.querySelector('#table-status');
@@ -482,6 +496,23 @@
     arrivalsList.replaceChildren(...(items.length ? items : [item(text('span', 'No arrivals recorded.', 'empty'))]));
   }
 
+  function showUnexplained() {
+    if (document.activeElement !== roomName) roomName.value = household.room || '';
+    const items = (household.review_items || []).map(entry => {
+      const summary = text('span', `${span(entry)} · ${entry.room} · ${entry.reason} · `);
+      summary.append(text('span', entry.dismissed ? 'Dismissed' : 'Needs a look', entry.dismissed ? '' : 'badge'));
+      const button = text('button', entry.dismissed ? 'Restore' : 'Dismiss', 'secondary');
+      button.type = 'button';
+      button.onclick = async () => {
+        button.disabled = true;
+        await send('/review/dismiss', {item: entry.id, dismissed: !entry.dismissed}, householdStatus);
+        await refresh();
+      };
+      return item(summary, button);
+    });
+    unexplainedList.replaceChildren(...(items.length ? items : [item(text('span', 'Nothing flagged.', 'empty'))]));
+  }
+
   function showSleep() {
     const names = new Map(household.profiles.map(profile => [profile.id, profile.name]));
     const items = (household.sleep || []).map(episode => {
@@ -616,6 +647,7 @@
     if (!roles.options.length) roles.append(...household.roles.map(role => new Option(role, role)));
     showRegionStatus();
     showArrivals();
+    showUnexplained();
     showSleep();
     showMeals();
     showPets();
@@ -737,6 +769,13 @@
     if (await send('/profiles', {name: form.get('name'), role: form.get('role')}, profileStatus)) {
       addProfile.reset();
       shownPeople = '';
+      await refresh();
+    }
+  };
+  roomForm.onsubmit = async event => {
+    event.preventDefault();
+    if (await send('/room', {room: roomName.value}, householdStatus)) {
+      roomName.blur();
       await refresh();
     }
   };

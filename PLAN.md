@@ -111,6 +111,8 @@ When visible activity continues and none of the enabled features can explain it,
 
 **Ready to merge when** sustained unfamiliar activity creates one item per incident. Check ordinary movement, a lighting change, and camera movement for false alerts.
 
+**Built, not yet merged.** Sustained movement that no person, pet or TV explains becomes one review item per incident, with the room name set in the preview. [How unexplained activity is read and what was measured](stage11_checks/README.md). No false alerts on 10 clips with ordinary movement, lights switched and a moving camera. No real unexplained incident has been recorded yet, and a lamp switched with nobody beside it would be flagged.
+
 ## Stage 12 — Put the day together
 
 - [ ] `feature/daily-summary`

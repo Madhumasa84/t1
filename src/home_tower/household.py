@@ -262,6 +262,12 @@ class Household:
                 id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL, species TEXT NOT NULL,
                 started_at_utc TEXT NOT NULL, ended_at_utc TEXT NOT NULL, at_bowl_seconds REAL NOT NULL
             )""")
+            # Sustained movement no feature explained, for the household to look at or dismiss.
+            db.execute("""CREATE TABLE IF NOT EXISTS review_items (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, room TEXT NOT NULL, started_at_utc TEXT NOT NULL,
+                ended_at_utc TEXT NOT NULL, reason TEXT NOT NULL, peak_share REAL NOT NULL, area TEXT NOT NULL,
+                dismissed INTEGER NOT NULL DEFAULT 0 CHECK (dismissed IN (0, 1))
+            )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
                 NULLIF(MAX(
@@ -502,6 +508,37 @@ class Household:
             if activity is not None:
                 item["activity_seconds"][activity] = round(seconds, 3)
         return list(segments.values())
+
+    def room(self):
+        """The camera's room name, "Room" until the household names it."""
+        return self._setting("room", "Room")
+
+    def set_room(self, name):
+        self._set_setting("room", name)
+
+    def record_review_items(self, tracker_run, room, reason, rows):
+        """Save closed (started_at_utc, ended_at_utc, peak share, normalized area) review items for room."""
+        if rows:
+            with self.db:
+                self.db.executemany("""INSERT INTO review_items (tracker_run, room, started_at_utc, ended_at_utc,
+                    reason, peak_share, area) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    [(tracker_run, room, start, end, reason, peak, json.dumps(area)) for start, end, peak, area in rows])
+
+    def review_items(self, since_utc):
+        """Review items that ended after since_utc, newest first."""
+        return [{"id": row[0], "room": row[1], "started_at_utc": row[2], "ended_at_utc": row[3], "reason": row[4],
+                 "peak_share": row[5], "area": json.loads(row[6]), "dismissed": bool(row[7])}
+                for row in self.db.execute("""SELECT id, room, started_at_utc, ended_at_utc, reason, peak_share, area,
+                    dismissed FROM review_items WHERE ended_at_utc > ? ORDER BY started_at_utc DESC, id DESC""",
+                                           (since_utc,))]
+
+    def dismiss_review_item(self, item, dismissed=True):
+        """Mark a review item as looked at, or bring it back."""
+        if not isinstance(dismissed, bool):
+            raise ValueError("dismissed must be a boolean")
+        with self.db:
+            if not self.db.execute("UPDATE review_items SET dismissed = ? WHERE id = ?", (int(dismissed), item)).rowcount:
+                raise LookupError("No such review item")
 
     def bowl(self):
         """Saved normalized [x1, y1, x2, y2] bowl area, or None if not configured."""

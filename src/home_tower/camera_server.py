@@ -14,7 +14,7 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, feeding, household, meals, pets, presence, sleep, tv
+    from . import arrivals, feeding, household, meals, pets, presence, review, sleep, tv
     from . import compare_video as video
 else:
     import arrivals
@@ -23,6 +23,7 @@ else:
     import meals
     import pets
     import presence
+    import review
     import sleep
     import tv
     import compare_video as video
@@ -104,6 +105,8 @@ class CameraPreview:
         self.saved_pet_intervals = 0
         self.bowl_visits = feeding.BowlVisits(self.household.bowl())
         self.saved_visits = 0
+        self.unexplained = review.UnexplainedActivity()
+        self.saved_review_items = 0
         self.in_view = []
         self.utc_offset = time() - now
 
@@ -183,6 +186,11 @@ class CameraPreview:
             self.household.record_feeding_visits(self.tracker_run, [
                 (track, species, self.utc(start), self.utc(end), seconds) for track, species, start, end, seconds in visits])
             self.saved_visits += len(visits)
+        items = self.unexplained.items[self.saved_review_items:]
+        if items:
+            self.household.record_review_items(self.tracker_run, self.household.room(), review.REASON, [
+                (self.utc(start), self.utc(end), peak, area) for start, end, peak, area in items])
+            self.saved_review_items += len(items)
         for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
             self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
         self.saved_segments = len(self.segments.segments)
@@ -196,6 +204,7 @@ class CameraPreview:
         self.table_timeline.close()
         self.pet_activity.close()
         self.bowl_visits.close()
+        self.unexplained.close()
         self.save()
         self.in_view = []
         self.history.record(presence.UNAVAILABLE)
@@ -230,6 +239,8 @@ class CameraPreview:
         self.pet_activity.observe(frame, detection, boxes, now, self.tracker.args.track_low_thresh)
         self.bowl_visits.observe((frame.shape[1], frame.shape[0]), self.pet_activity.last_pets,
                                  self.pet_activity.states, now)
+        self.unexplained.observe(frame, review.explaining_boxes(
+            detection, self.tv_tracker.active_tv_box(frame.shape[1], frame.shape[0])), now)
         for track, segment in segments.items():
             if segment not in self.segment_rows:
                 self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
@@ -249,6 +260,7 @@ class CameraPreview:
             people_joints = video.matched_joints(people, joints, track_ids)
         watch_states = self.tv_tracker.observe(frame, people_joints, tv_boxes, now)
         video.draw_pets(annotated, self.pet_activity)
+        video.draw_unexplained(annotated, self.unexplained)
         self.bed_timeline.observe(frame, boxes, postures, now)
         self.table_timeline.observe((frame.shape[1], frame.shape[0]), people_joints, postures, now)
         self.save()
@@ -326,6 +338,7 @@ class CameraHandler(BaseHTTPRequestHandler):
                             "pet_sleep": pets.household_pet_sleep(records, since_time),
                             "pets_in_view": [{"species": species, "activity": preview.pet_activity.states.get(track)}
                                              for track, _, species in preview.pet_activity.last_pets],
+                            "room": records.room(), "review_items": records.review_items(since),
                             "bowl": records.bowl(), "at_bowl": len(preview.bowl_visits.at_bowl),
                             **dict(zip(("feeding", "feeding_habits"),
                                        feeding.household_feeding(records, since_time, datetime.now(timezone.utc))))})
@@ -338,7 +351,8 @@ class CameraHandler(BaseHTTPRequestHandler):
         elif self.path == "/frame":
             self.post_frame()
         elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/table", "/meals/confirm",
-                           "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign", "/bowl"):
+                           "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign", "/bowl", "/room",
+                           "/review/dismiss"):
             self.post_household()
         else:
             self.send_error(404)
@@ -391,6 +405,18 @@ class CameraHandler(BaseHTTPRequestHandler):
                 if "table" not in body:
                     raise ValueError("Send table coordinates or null")
                 self.send_json({"table": self.server.preview.set_table(body["table"])})
+                return
+            if self.path == "/room":
+                name = review.room_name(body.get("room"))
+                records.set_room(name)
+                self.send_json({"room": name})
+                return
+            if self.path == "/review/dismiss":
+                item, dismissed = body.get("item"), body.get("dismissed", True)
+                if not record_id(item) or not isinstance(dismissed, bool):
+                    raise ValueError("item must be an ID, and dismissed a boolean")
+                records.dismiss_review_item(item, dismissed)
+                self.send_json({"item": item, "dismissed": dismissed})
                 return
             if self.path == "/bowl":
                 if "bowl" not in body:

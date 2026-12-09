@@ -1,0 +1,157 @@
+{
+ "clips": 10,
+ "false_alert_items": 0,
+ "blind_items": 2,
+ "by_clip": {
+  "EnterExitCrossingPaths1front": {
+   "explained": {
+    "items": [],
+    "quiet": 0.974,
+    "unexplained": 0.026,
+    "unreadable": 0.0
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.457,
+    "unexplained": 0.543,
+    "unreadable": 0.0
+   }
+  },
+  "Rest_InChair": {
+   "explained": {
+    "items": [],
+    "quiet": 0.75,
+    "unexplained": 0.25,
+    "unreadable": 0.0
+   },
+   "blind": {
+    "items": [
+     [
+      1.04,
+      40.52
+     ]
+    ],
+    "quiet": 0.585,
+    "unexplained": 0.415,
+    "unreadable": 0.0
+   }
+  },
+  "ZSJ2I": {
+   "explained": {
+    "items": [],
+    "quiet": 0.033,
+    "unexplained": 0.001,
+    "unreadable": 0.965
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.032,
+    "unexplained": 0.002,
+    "unreadable": 0.965
+   }
+  },
+  "FKK5R": {
+   "explained": {
+    "items": [],
+    "quiet": 0.041,
+    "unexplained": 0.048,
+    "unreadable": 0.911
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.039,
+    "unexplained": 0.05,
+    "unreadable": 0.911
+   }
+  },
+  "115MY": {
+   "explained": {
+    "items": [],
+    "quiet": 0.069,
+    "unexplained": 0.024,
+    "unreadable": 0.907
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.06,
+    "unexplained": 0.032,
+    "unreadable": 0.907
+   }
+  },
+  "8YZ8X": {
+   "explained": {
+    "items": [],
+    "quiet": 0.938,
+    "unexplained": 0.03,
+    "unreadable": 0.033
+   },
+   "blind": {
+    "items": [
+     [
+      20.167,
+      41.633
+     ]
+    ],
+    "quiet": 0.523,
+    "unexplained": 0.444,
+    "unreadable": 0.033
+   }
+  },
+  "W3I8W": {
+   "explained": {
+    "items": [],
+    "quiet": 0.033,
+    "unexplained": 0.007,
+    "unreadable": 0.961
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.033,
+    "unexplained": 0.007,
+    "unreadable": 0.961
+   }
+  },
+  "X2QWR": {
+   "explained": {
+    "items": [],
+    "quiet": 0.815,
+    "unexplained": 0.095,
+    "unreadable": 0.09
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.746,
+    "unexplained": 0.164,
+    "unreadable": 0.09
+   }
+  },
+  "543": {
+   "explained": {
+    "items": [],
+    "quiet": 0.063,
+    "unexplained": 0.0,
+    "unreadable": 0.937
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.063,
+    "unexplained": 0.0,
+    "unreadable": 0.937
+   }
+  },
+  "3097": {
+   "explained": {
+    "items": [],
+    "quiet": 0.042,
+    "unexplained": 0.005,
+    "unreadable": 0.953
+   },
+   "blind": {
+    "items": [],
+    "quiet": 0.042,
+    "unexplained": 0.005,
+    "unreadable": 0.953
+   }
+  }
+ }
+}

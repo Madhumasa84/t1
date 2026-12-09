@@ -31,6 +31,7 @@ if __package__:
     from .household import TrackSegments
     from .feeding import BowlVisits, parse_bowl
     from .meals import TableTimeline, parse_table
+    from .review import UNEXPLAINED, UnexplainedActivity, explaining_boxes
     from .pets import SPECIES, PetActivity
     from .sleep import BedTimeline, parse_bed
     from .tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
@@ -42,6 +43,7 @@ else:
     from household import TrackSegments
     from feeding import BowlVisits, parse_bowl
     from meals import TableTimeline, parse_table
+    from review import UNEXPLAINED, UnexplainedActivity, explaining_boxes
     from pets import SPECIES, PetActivity
     from sleep import BedTimeline, parse_bed
     from tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
@@ -255,8 +257,22 @@ def draw_pets(view, pet_activity, placed=None):
         _place_label(view, " | ".join(parts), x1 + 4, y1 + 16, placed, (255, 180, 0))
 
 
+def draw_unexplained(view, unexplained, placed=None):
+    """Outline the area of movement nothing explains, and say whether it is part of an open review incident."""
+    if unexplained.last_reading != UNEXPLAINED or unexplained.last_cells is None:
+        return
+    height, width = view.shape[:2]
+    ys, xs = np.nonzero(unexplained.last_cells)
+    columns, rows = unexplained.last_cells.shape[1], unexplained.last_cells.shape[0]
+    x1, y1 = int(xs.min() * width / columns), int(ys.min() * height / rows)
+    x2, y2 = int((xs.max() + 1) * width / columns), int((ys.max() + 1) * height / rows)
+    cv2.rectangle(view, (x1, y1), (x2, y2), (0, 0, 255), 2)
+    label = "unexplained movement, flagged" if unexplained.open is not None else "unexplained movement"
+    _place_label(view, label, x1 + 4, y1 + 16, [] if placed is None else placed, (0, 0, 255))
+
+
 def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, timestamp, bed_timeline=None,
-                table_timeline=None, pet_activity=None, bowl_visits=None):
+                table_timeline=None, pet_activity=None, bowl_visits=None, unexplained=None):
     """Draw what a review checks beyond posture: the bed area and its reading, the table area, the bowl area and the
     pets at it, the TV box and its screen reading, each pet's box, segment and activity, and for each track its segment (or none while crowded),
     any doorway arrival, its hand-to-mouth gestures while at the table, and its TV watch state and watched total."""
@@ -289,6 +305,8 @@ def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, tim
         _place_label(view, f"screen {state}", x1 + 4, max(y1 + 14, y2 - 8), placed, color)
     if pet_activity is not None:
         draw_pets(view, pet_activity, placed)
+    if unexplained is not None:
+        draw_unexplained(view, unexplained, placed)
     for track, box in boxes:
         if track is None:
             continue
@@ -370,6 +388,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         table_timeline = TableTimeline(table)
         pet_activity = PetActivity(new_tracker())
         bowl_visits = BowlVisits(bowl)
+        unexplained = UnexplainedActivity()
         started = monotonic()
         posture_counts = {}
         frame_ranges = {}
@@ -405,6 +424,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         table_timeline.close()
                         pet_activity.close()
                         bowl_visits.close()
+                        unexplained.close()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
@@ -429,6 +449,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             segment_ids = segments.observe(boxes, timestamp)
                             pet_activity.observe(frame, result, boxes, timestamp, tracker.args.track_low_thresh)
                             bowl_visits.observe((width, height), pet_activity.last_pets, pet_activity.states,
+                                                timestamp)
+                            unexplained.observe(frame, explaining_boxes(result, tv_tracker.active_tv_box(width, height)),
                                                 timestamp)
                             arrivals.observe(boxes, timestamp, (width, height))
                             previous_state = presence.state
@@ -458,7 +480,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             table_timeline.observe((width, height), people_joints, postures, timestamp)
                             if pipeline:
                                 draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrivals.confirmed,
-                                            timestamp, bed_timeline, table_timeline, pet_activity, bowl_visits)
+                                            timestamp, bed_timeline, table_timeline, pet_activity, bowl_visits,
+                                            unexplained)
                             for track_id, posture in postures.items():
                                 posture_counts.setdefault(track_id, Counter())[posture] += 1
                             pose_counts["raw_usable_pose_frames"] += bool(usable)
@@ -510,6 +533,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                 table_timeline.close(None if camera else last_timestamp + 1 / fps)
                 pet_activity.close(None if camera else last_timestamp + 1 / fps)
                 bowl_visits.close(None if camera else last_timestamp + 1 / fps)
+                unexplained.close()
                 if encoder is not None:
                     encoder.stdin.close()
                     if encoder.wait():
@@ -550,6 +574,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         "meals": table_timeline.report(),
         "pets": pet_activity.report()["pets"],
         "feeding": bowl_visits.report(),
+        "review": unexplained.report(),
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,
