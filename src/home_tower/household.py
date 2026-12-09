@@ -226,6 +226,11 @@ class Household:
                 visitor INTEGER NOT NULL DEFAULT 0 CHECK (visitor IN (0, 1)),
                 UNIQUE (tracker_run, track_id, arrived_at_utc)
             )""")
+            # Closed sleep epochs of the bed area; tracks is a JSON list of the run's track IDs seen in bed.
+            db.execute("""CREATE TABLE IF NOT EXISTS sleep_epochs (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, started_at_utc TEXT NOT NULL,
+                ended_at_utc TEXT NOT NULL, kind TEXT NOT NULL, tracks TEXT NOT NULL
+            )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
                 NULLIF(MAX(
@@ -322,6 +327,38 @@ class Household:
     def set_tv_state(self, state):
         """Persist the configured TV state mode."""
         self._set_setting("tv_state", state)
+
+    def bed(self):
+        """Saved normalized [x1, y1, x2, y2] bed area, or None if not configured."""
+        return self._setting("bed")
+
+    def set_bed(self, box):
+        """Persist or clear the normalized bed area."""
+        self._set_setting("bed", box)
+
+    def record_sleep_epochs(self, tracker_run, rows):
+        """Save (started_at_utc, ended_at_utc, kind, [track IDs]) epochs."""
+        if rows:
+            with self.db:
+                self.db.executemany("""INSERT INTO sleep_epochs (tracker_run, started_at_utc, ended_at_utc, kind, tracks)
+                    VALUES (?, ?, ?, ?, ?)""", [(tracker_run, start, end, kind, json.dumps(tracks))
+                                                for start, end, kind, tracks in rows])
+
+    def sleep_epochs(self, since_utc):
+        """Epochs that ended after since_utc in time order, as (started_at_utc, ended_at_utc, kind, [(run, track)])."""
+        rows = self.db.execute("""SELECT tracker_run, started_at_utc, ended_at_utc, kind, tracks FROM sleep_epochs
+            WHERE ended_at_utc > ? ORDER BY started_at_utc, id""", (since_utc,))
+        return [(start, end, kind, [(run, track) for track in json.loads(tracks)])
+                for run, start, end, kind, tracks in rows]
+
+    def tracks_profile(self, tracks, started_at_utc, ended_at_utc):
+        """The one profile every segment of these (run, track) pairs overlapping the time is assigned to, else None."""
+        profiles = set()
+        for run, track in tracks:
+            profiles.update(row[0] for row in self.db.execute("""SELECT profile_id FROM track_segments
+                WHERE tracker_run = ? AND track_id = ? AND started_at_utc < ?
+                AND (ended_at_utc IS NULL OR ended_at_utc > ?)""", (run, track, ended_at_utc, started_at_utc)))
+        return profiles.pop() if len(profiles) == 1 else None
 
     def record_arrival(self, tracker_run, track, segment, arrived_at_utc):
         """Save a confirmed doorway arrival, linked to segment if one is already open."""

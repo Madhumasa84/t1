@@ -59,6 +59,8 @@ Count viewing time for each assigned person while the TV is on and the person re
 
 For an assigned person in an agreed sleeping area, estimate sleep onset, wake time, overnight duration, and naps. Keep uncertainty visible when quiet wakefulness looks like sleep.
 
+**Built, not yet merged.** Set the sleeping area with **Set bed** in the preview or `--bed` on replay. [How the bed is read and what was measured](stage6_checks/README.md). No household night has been checked against a sleep log yet, and darkness reads uncertain until a night-capable camera is chosen.
+
 **Ready to merge when** estimates meet the agreed timing tolerance against a household sleep log. Include an empty bed, resting awake, a short trip out of bed, a nap, a night spanning midnight, and loss of camera coverage.
 
 ## Stage 7 — Record meal routines

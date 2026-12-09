@@ -1,0 +1,37 @@
+{
+ "clips": 114,
+ "states": {
+  "lying on the bed": {
+   "seconds": 26.03,
+   "share_by_reading": {
+    "active": 0.101,
+    "still": 0.516,
+    "uncertain": 0.383
+   }
+  },
+  "lying on the floor": {
+   "seconds": 0.28,
+   "share_by_reading": {
+    "still": 1.0
+   }
+  },
+  "sitting": {
+   "seconds": 245.62,
+   "share_by_reading": {
+    "active": 0.779,
+    "out of bed": 0.02,
+    "still": 0.119,
+    "uncertain": 0.081
+   }
+  },
+  "upright": {
+   "seconds": 146.61,
+   "share_by_reading": {
+    "active": 0.712,
+    "out of bed": 0.209,
+    "still": 0.003,
+    "uncertain": 0.076
+   }
+  }
+ }
+}

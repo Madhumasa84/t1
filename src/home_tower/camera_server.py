@@ -14,12 +14,13 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, household, presence, tv
+    from . import arrivals, household, presence, sleep, tv
     from . import compare_video as video
 else:
     import arrivals
     import household
     import presence
+    import sleep
     import tv
     import compare_video as video
 
@@ -44,7 +45,7 @@ _UNSET = object()
 
 
 class CameraPreview:
-    def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None):
+    def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self._warm_up()
         self.room = presence.RoomPresence(grace)
@@ -56,6 +57,8 @@ class CameraPreview:
             self.household.set_tv(tv.parse_tv(tv_box))
         if tv_state is not None:
             self.household.set_tv_state(tv.parse_tv_state(tv_state))
+        if bed is not None:
+            self.household.set_bed(sleep.parse_bed(bed))
         self.history.record(presence.UNAVAILABLE)
         self.session = None
         self.last_frame = 0
@@ -84,6 +87,8 @@ class CameraPreview:
         self.arrivals = arrivals.DoorwayArrivals(self.household.doorway())
         self.tv_tracker = tv.TvWatchTracker(self.household.tv(), self.household.tv_state())
         self.saved_tv_intervals = 0
+        self.bed_timeline = sleep.BedTimeline(self.household.bed())
+        self.saved_epochs = 0
         self.in_view = []
         self.utc_offset = time() - now
 
@@ -101,6 +106,13 @@ class CameraPreview:
         self.tv_tracker.set_tv(self.household.tv(), self.household.tv_state())
         return self.household.tv(), self.household.tv_state()
 
+    def set_bed(self, box):
+        parsed = sleep.parse_bed(box)
+        self.household.set_bed(parsed)
+        self.bed_timeline.set_bed(parsed)
+        self.save()
+        return parsed
+
     def utc(self, seconds):
         return utc_text(datetime.fromtimestamp(self.utc_offset + seconds, timezone.utc))
 
@@ -115,6 +127,11 @@ class CameraPreview:
             self.history.record_tv_intervals(self.tracker_run, [
                 (track, state, self.utc(start), self.utc(end), end - start) for track, state, start, end in ended_tv])
             self.saved_tv_intervals += len(ended_tv)
+        epochs = self.bed_timeline.epochs[self.saved_epochs:]
+        if epochs:
+            self.household.record_sleep_epochs(self.tracker_run, [
+                (self.utc(start), self.utc(end), kind, tracks) for start, end, kind, tracks in epochs])
+            self.saved_epochs += len(epochs)
         for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
             self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
         self.saved_segments = len(self.segments.segments)
@@ -124,6 +141,7 @@ class CameraPreview:
         self.segments.close()
         self.arrivals.reset_coverage()
         self.tv_tracker.reset_coverage()
+        self.bed_timeline.close()
         self.save()
         self.in_view = []
         self.history.record(presence.UNAVAILABLE)
@@ -167,13 +185,15 @@ class CameraPreview:
             self.posture.update({}, now)
             self.intervals.observe({}, now)
             people_joints = []
+            postures = {}
         else:
             joints = video.predict_frame(pose, frame, pose_classes, video.DETECTION_CONFIDENCE)
-            annotated, *_ = video.gated_pose_view(
+            annotated, _, _, _, postures = video.gated_pose_view(
                 annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now
             )
             people_joints = video.matched_joints(people, joints, track_ids)
         watch_states = self.tv_tracker.observe(frame, people_joints, tv_boxes, now)
+        self.bed_timeline.observe(frame, boxes, postures, now)
         self.save()
         for track, arrived_at in new_arrivals:
             segment = segments.get(track)
@@ -230,14 +250,17 @@ class CameraHandler(BaseHTTPRequestHandler):
         elif self.path == "/":
             self.send_bytes(PAGE, "text/html; charset=utf-8")
         elif self.path == "/household":
-            since = utc_text(datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS))
+            since_time = datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS)
+            since = utc_text(since_time)
             preview = self.server.preview
             records = preview.household
             self.send_json({"roles": household.ROLES, "hours": HISTORY_HOURS, "profiles": records.profiles(),
                             "segments": records.segments(since), "doorway": records.doorway(),
                             "arrivals": records.arrivals(since),
                             "tv": {"box": records.tv(), "state": records.tv_state(), "states": tv.TV_STATES,
-                                   "detected_state": preview.tv_tracker.last_screen_state}})
+                                   "detected_state": preview.tv_tracker.last_screen_state},
+                            "bed": records.bed(), "bed_state": preview.bed_timeline.last_kind,
+                            "sleep": sleep.household_episodes(records, since_time)})
         else:
             self.send_error(404)
 
@@ -246,7 +269,7 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.send_error(403)
         elif self.path == "/frame":
             self.post_frame()
-        elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/arrivals/assign", "/arrivals/visitor"):
+        elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/arrivals/assign", "/arrivals/visitor"):
             self.post_household()
         else:
             self.send_error(404)
@@ -279,6 +302,11 @@ class CameraHandler(BaseHTTPRequestHandler):
                 if "doorway" not in body:
                     raise ValueError("Send doorway coordinates or null")
                 self.send_json({"doorway": self.server.preview.set_doorway(body["doorway"])})
+                return
+            if self.path == "/bed":
+                if "bed" not in body:
+                    raise ValueError("Send bed coordinates or null")
+                self.send_json({"bed": self.server.preview.set_bed(body["bed"])})
                 return
             if self.path == "/tv":
                 if "tv" not in body and "state" not in body:
@@ -361,13 +389,16 @@ def main():
                         help="Normalized TV box x1,y1,x2,y2 in [0, 1]")
     parser.add_argument("--tv-state", choices=tv.TV_STATES, default=None,
                         help="How to treat the TV power state (auto, on, off, uncertain)")
+    parser.add_argument("--bed", type=sleep.parse_bed, default=None, metavar="X1,Y1,X2,Y2",
+                        help="Normalized bed area x1,y1,x2,y2 in [0, 1] for sleep and wake times")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("--port must be between 1024 and 65535")
     with PreviewServer(("127.0.0.1", args.port), CameraHandler) as server:
         history = presence.PresenceHistory(args.history)
         server.preview = CameraPreview(args.detector, history, args.vacancy_grace,
-                                       doorway=args.doorway, tv_box=args.tv, tv_state=args.tv_state)
+                                       doorway=args.doorway, tv_box=args.tv, tv_state=args.tv_state,
+                                       bed=args.bed)
         print(f"Home Tower is ready at http://localhost:{args.port}/ ({args.detector})", flush=True)
         try:
             server.serve_forever()
