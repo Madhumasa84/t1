@@ -390,7 +390,8 @@ def test_auto_detected_tv_through_compare_video(tmp_path, monkeypatch):
     cap = Capture()
     monkeypatch.setattr(video.cv2, "VideoCapture", lambda *_: cap)
     monkeypatch.setattr(video.subprocess, "Popen", DummyEncoder)
-    monkeypatch.setattr(video, "new_tracker", lambda: video.SimpleNamespace(args=video.SimpleNamespace(track_low_thresh=0.1)))
+    monkeypatch.setattr(video, "new_tracker", lambda: video.SimpleNamespace(
+        args=video.SimpleNamespace(track_low_thresh=0.1), update=lambda boxes, frame: np.zeros((0, 8))))
 
     def predict(model, frame, *args):
         idx = cap.index

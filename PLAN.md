@@ -81,6 +81,8 @@ Support the household’s pet species and record visible movement and rest. Keep
 
 **Ready to merge when** the system handles a pet alone, two pets crossing, a person carrying a pet, and a pet leaving the view. Check the activity intervals, pet assignments, and human occupancy for each clip.
 
+**Built, not yet merged.** Add pets in the preview; a pet's time goes to it automatically when it is the household's only pet of its species. [How a pet is read and what was measured](stage8_checks/README.md). People's results are unchanged by pet detection, and resting, two pets and leaving the view read as intended. Moving in place reads as resting, and carrying can be missed in close-ups or misread when someone kneels beside a pet. No household pet has been checked yet.
+
 ## Stage 9 — Record pet feeding times
 
 - [ ] `feature/pet-feeding`

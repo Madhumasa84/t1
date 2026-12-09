@@ -1,0 +1,460 @@
+{
+ "clips": {
+  "1657": {
+   "path": "videos/stage8-mixkit/mixkit_1657.mp4",
+   "sha256": "c3eb774cc186cc08c86ff9b58659de55650b865b0ac2884e2c1f6fa79bbbba5c",
+   "source": "https://mixkit.co/free-stock-video/person-carrying-a-little-dog-1657/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "carried",
+       0,
+       17.5
+      ]
+     ]
+    }
+   ]
+  },
+  "10362": {
+   "path": "videos/stage8-mixkit/mixkit_10362.mp4",
+   "sha256": "7f5051363a05c0c45c583580567a5468fc4a297696f9b3edd92818176c33a84c",
+   "source": "https://mixkit.co/free-stock-video/young-woman-in-a-park-carrying-her-schnauzer-dog-10362/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "carried",
+       0,
+       13.5
+      ]
+     ]
+    }
+   ]
+  },
+  "10360": {
+   "path": "videos/stage8-mixkit/mixkit_10360.mp4",
+   "sha256": "195bf22dd199ff6ac385d4a23d7041b0fa2e1036e1528aa25dcf539d34bf2035",
+   "source": "https://mixkit.co/free-stock-video/girl-in-a-park-carrying-and-petting-her-cocker-spaniel-10360/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "carried",
+       0,
+       10.2
+      ]
+     ]
+    }
+   ]
+  },
+  "543": {
+   "path": "videos/stage8-mixkit/mixkit_543.mp4",
+   "sha256": "6ec4d7135eff120d7dbcd1ef1a6589a85cfb390a635f45cdf5f30726987ce9fa",
+   "source": "https://mixkit.co/free-stock-video/woman-sitting-on-couch-petting-dog-543/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "carried",
+       4,
+       15.9
+      ]
+     ]
+    }
+   ],
+   "note": "The camera dollies past a wooden post; the dog is out of sight for the first 4 seconds."
+  },
+  "10359": {
+   "path": "videos/stage8-mixkit/mixkit_10359.mp4",
+   "sha256": "b190ed367a51027c2e06a0c05f0e9d25de1477ecb92dd45a0ebe7a1d0659932d",
+   "source": "https://mixkit.co/free-stock-video/two-dogs-resting-with-their-owners-on-a-park-bench-10359/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "carried",
+       0,
+       12.3
+      ]
+     ]
+    },
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       12.3
+      ]
+     ]
+    }
+   ],
+   "note": "A dachshund on a lap behind a labrador resting in the foreground."
+  },
+  "50663": {
+   "path": "videos/stage8-mixkit/mixkit_50663.mp4",
+   "sha256": "44665b60b2855132e002c02fac8e6136f26687d72d0f278deed888c681520dfd",
+   "source": "https://mixkit.co/free-stock-video/a-cute-border-collie-on-the-lying-ground-stands-and-50663/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       1.5
+      ],
+      [
+       "moving",
+       1.5,
+       7.5
+      ],
+      [
+       "feeding",
+       7.5,
+       13.1
+      ]
+     ]
+    }
+   ]
+  },
+  "50687": {
+   "path": "videos/stage8-mixkit/mixkit_50687.mp4",
+   "sha256": "f07ea996d99a6cf4b7936e8a72aa8d13107ec30cef2db166dc56d25457a6647d",
+   "source": "https://mixkit.co/free-stock-video/border-collie-canine-eating-from-a-bowl-50687/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "feeding",
+       0,
+       8.3
+      ]
+     ]
+    }
+   ]
+  },
+  "50664": {
+   "path": "videos/stage8-mixkit/mixkit_50664.mp4",
+   "sha256": "9cb22ed2ef136c243c8ea878f8ceb046accb6e64a758c9f17dbd314118fe1427",
+   "source": "https://mixkit.co/free-stock-video/a-cute-border-collie-canine-drinking-water-from-a-bowl-50664/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "drinking",
+       0,
+       7
+      ]
+     ]
+    }
+   ],
+   "note": "A water bowl: drinking, not feeding."
+  },
+  "50677": {
+   "path": "videos/stage8-mixkit/mixkit_50677.mp4",
+   "sha256": "5e97d292db5f4c9d811f34607fe63b8502c5838658b57b25ca7f613f14a3df84",
+   "source": "https://mixkit.co/free-stock-video/a-brown-pitbull-dog-reaches-the-bowl-of-water-and-50677/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "moving",
+       0,
+       1
+      ],
+      [
+       "drinking",
+       1,
+       9.1
+      ]
+     ]
+    }
+   ],
+   "note": "A water bowl: drinking, not feeding."
+  },
+  "1547": {
+   "path": "videos/stage8-mixkit/mixkit_1547.mp4",
+   "sha256": "a5a72f3a7dee1a16486e84a8ad9196307f67e963d2817b29abef545e5eda8fc8",
+   "source": "https://mixkit.co/free-stock-video/two-cats-eating-1547/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "feeding",
+       0,
+       4.5
+      ],
+      [
+       "resting",
+       4.5,
+       7
+      ],
+      [
+       "feeding",
+       7,
+       15.4
+      ]
+     ]
+    },
+    {
+     "species": "cat",
+     "states": [
+      [
+       "feeding",
+       4,
+       15.4
+      ]
+     ]
+    }
+   ],
+   "note": "Two cats share one bowl; the black cat looks up from 4.5 to 7 seconds."
+  },
+  "1490": {
+   "path": "videos/stage8-mixkit/mixkit_1490.mp4",
+   "sha256": "46e75f1ce9a14057e212c53cd9d6017c8c948f2c6e4d6a6b376a3f15fe46c1d6",
+   "source": "https://mixkit.co/free-stock-video/a-man-feeding-and-peting-his-dog-at-a-forest-1490/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       2.5
+      ],
+      [
+       "moving",
+       2.5,
+       5.5
+      ]
+     ]
+    }
+   ],
+   "note": "From 5.5 seconds a man feeds the dog from his hand: no bowl, left unlabeled."
+  },
+  "3097": {
+   "path": "videos/stage8-mixkit/mixkit_3097.mp4",
+   "sha256": "6a354e13d10a7dc3b33f4e5e776160cc96277463c5e93c610390ba0303661419",
+   "source": "https://mixkit.co/free-stock-video/women-feeding-a-puppy-in-a-christmas-park-at-night-3097/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "moving",
+       0,
+       24
+      ]
+     ]
+    }
+   ],
+   "note": "A puppy eats treats from a hand and the ground; the camera moves."
+  },
+  "1212": {
+   "path": "videos/stage8-mixkit/mixkit_1212.mp4",
+   "sha256": "5f2aac7510d74d36344536a450c02072382afe8cc43fd05d9e80417cddffd093",
+   "source": "https://mixkit.co/free-stock-video/french-bulldog-eating-a-treat-in-slow-motion-1212/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       8.5
+      ],
+      [
+       "moving",
+       8.5,
+       24.9
+      ]
+     ]
+    }
+   ],
+   "note": "Close-up of a head chewing a treat, then the dog sinks out of the bottom of the frame."
+  },
+  "4102": {
+   "path": "videos/stage8-mixkit/mixkit_4102.mp4",
+   "sha256": "1e9b5858579292c0eb49cb69fc08d0e70ad0d31f2dfe73b6e6d74cb7cc1a2054",
+   "source": "https://mixkit.co/free-stock-video/cat-taking-a-nap-4102/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "sleeping",
+       0,
+       18.9
+      ]
+     ]
+    }
+   ],
+   "note": "Eyes closed throughout."
+  },
+  "4130": {
+   "path": "videos/stage8-mixkit/mixkit_4130.mp4",
+   "sha256": "3347d30cc8736a081a619b0ef832d750159f5e38840d69037f99939ba074249c",
+   "source": "https://mixkit.co/free-stock-video/albino-dog-sleeping-4130/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "sleeping",
+       0,
+       17.6
+      ]
+     ]
+    }
+   ],
+   "note": "Eyes closed throughout."
+  },
+  "1479": {
+   "path": "videos/stage8-mixkit/mixkit_1479.mp4",
+   "sha256": "c7c6ccbd4c670d852db35d2277a5c9df4c60f0e08b201f7b5dc55c7d6b4c83b3",
+   "source": "https://mixkit.co/free-stock-video/a-dog-resting-on-the-grass-next-to-a-dog-1479/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       15
+      ]
+     ]
+    }
+   ]
+  },
+  "50685": {
+   "path": "videos/stage8-mixkit/mixkit_50685.mp4",
+   "sha256": "bcc9b5444232fb4a7eebe14f981c7d4abbf0a94d81f89a04e60a3311245dcd51",
+   "source": "https://mixkit.co/free-stock-video/a-panting-border-collie-canine-resting-on-the-ground-with-50685/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  "100641": {
+   "path": "videos/stage8-mixkit/mixkit_100641.mp4",
+   "sha256": "ac88c3244548ba41497c70b6f5deffbaa648c9aa14c4110d415386fb2867d464",
+   "source": "https://mixkit.co/free-stock-video/border-collie-resting-on-grass-next-to-a-chair-100641/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       9.5
+      ]
+     ]
+    },
+    {
+     "species": "dog",
+     "states": [
+      [
+       "moving",
+       3.8,
+       6.2
+      ]
+     ]
+    }
+   ],
+   "note": "A second dog runs past in the blurred foreground from 3.8 to 6.2 seconds, hiding the first."
+  },
+  "1541": {
+   "path": "videos/stage8-mixkit/mixkit_1541.mp4",
+   "sha256": "ab5dd91a99812e7f92a27b1d0ca9925a62a4fe76d2591d60263888949766f004",
+   "source": "https://mixkit.co/free-stock-video/black-cat-in-a-cat-house-1541/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "resting",
+       0,
+       11
+      ]
+     ]
+    }
+   ]
+  },
+  "1537": {
+   "path": "videos/stage8-mixkit/mixkit_1537.mp4",
+   "sha256": "9d192563a1f2cf8b87e1d8ff89b89a340d0e487a1242924f219c72bfdbae5347",
+   "source": "https://mixkit.co/free-stock-video/black-cat-sitting-on-a-white-bed-1537/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "resting",
+       1,
+       20.6
+      ]
+     ]
+    }
+   ],
+   "note": "The first second is a black fade-in."
+  },
+  "1779": {
+   "path": "videos/stage8-mixkit/mixkit_1779.mp4",
+   "sha256": "edebb8d82c9488ab53ec558196e09ff1bc122227f88db44a1786f7c98884bf6e",
+   "source": "https://mixkit.co/free-stock-video/pet-owner-playing-with-a-cute-cat-1779/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "moving",
+       0,
+       15
+      ]
+     ]
+    }
+   ],
+   "note": "Plays with a string held by a hand."
+  }
+ }
+}

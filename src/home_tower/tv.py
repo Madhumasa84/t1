@@ -90,15 +90,15 @@ def is_on_screen_person(person_box, tv_box):
 
 
 def filter_screen_people(detection, tv_box):
-    """Drop person detections inside tv_box so actors on screen do not count as room occupants."""
+    """Drop person, cat and dog detections inside tv_box, so actors and animals on screen are not in the room."""
     if tv_box is None or len(detection.boxes) == 0:
         return detection
-    person_id = next((index for index, label in detection.names.items() if label == "person"), None)
-    if person_id is None:
+    subject_ids = {index for index, label in detection.names.items() if label in ("person", "cat", "dog")}
+    if not subject_ids:
         return detection
     classes = detection.boxes.cls.tolist()
     boxes = detection.boxes.xyxy.tolist()
-    keep = [cls != person_id or not is_on_screen_person(box, tv_box) for cls, box in zip(classes, boxes)]
+    keep = [int(cls) not in subject_ids or not is_on_screen_person(box, tv_box) for cls, box in zip(classes, boxes)]
     if all(keep):
         return detection
     return detection[keep]

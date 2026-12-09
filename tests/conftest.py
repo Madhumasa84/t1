@@ -6,8 +6,8 @@ import pytest
 def preview_server(tmp_path, monkeypatch):
     """A preview server fed scripted, lit frames once every two seconds, with real SQLite persistence.
 
-    show(httpd, boxes, seconds, joints, postures) shows [(track, xyxy)] boxes with optional {track: 17x3 joints} and
-    {track: posture} for that long.
+    show(httpd, boxes, seconds, joints, postures, pets) shows [(track, xyxy)] boxes with optional {track: 17x3 joints},
+    {track: posture} and [[x1, y1, x2, y2, "cat" or "dog"]] pets for that long. Pets go through the real pet tracker.
     """
     import torch
     from unittest.mock import patch
@@ -15,16 +15,18 @@ def preview_server(tmp_path, monkeypatch):
     from home_tower import camera_server, compare_video as video
     from home_tower.presence import PresenceHistory
 
-    state = {"boxes": [], "joints": {}, "postures": {}, "now": 0.0}
+    state = {"boxes": [], "joints": {}, "postures": {}, "pets": [], "now": 0.0}
+    names = {0: "person", 15: "cat", 16: "dog"}
     frame = np.full((480, 640, 3), 120, np.uint8)
 
     def predict(model, image, *args):
         boxes = [box + [.9, 0] for _, box in state["boxes"]]
-        return Results(image, path="room.jpg", names={0: "person"},
+        boxes += [[*pet[:4], .9, 15 if pet[4] == "cat" else 16] for pet in state["pets"]]
+        return Results(image, path="room.jpg", names=names,
                        boxes=torch.tensor(boxes, dtype=torch.float32).reshape(-1, 6))
 
     def track(image, result, tracker):
-        return result, {index: track for index, (track, _) in enumerate(state["boxes"])}
+        return result[result.boxes.cls == 0], {index: track for index, (track, _) in enumerate(state["boxes"])}
 
     def view(image, people, pose, track_ids, hold, now, display_ids, intervals, timestamp):
         intervals.observe({}, timestamp)
@@ -50,9 +52,10 @@ def preview_server(tmp_path, monkeypatch):
         opened.append(httpd)
         return httpd
 
-    def show(httpd, boxes, seconds, joints=None, postures=None):
+    def show(httpd, boxes, seconds, joints=None, postures=None, pets=None):
         for _ in range(int(seconds / 2)):
             state["boxes"], state["joints"], state["postures"] = boxes, joints or {}, postures or {}
+            state["pets"] = pets or []
             httpd.preview.annotate("browser", frame.copy())
             state["now"] += 2.0
 

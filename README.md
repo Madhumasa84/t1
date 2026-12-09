@@ -50,6 +50,7 @@ python stage2_checks/score.py --check
 python stage3_checks/attribution_check.py --check
 python stage6_checks/bed_check.py --check
 python stage7_checks/meal_check.py --check
+python stage8_checks/pet_check.py --check
 ```
 
 Make your change on a branch. In your pull request, describe what changed, which checks you ran and any remaining limits. For a tracking or posture change, include the clip or dataset name, the expected result and the observed timing or attribution error. Keep raw household recordings, model weights, generated videos and local history out of Git.
@@ -63,4 +64,5 @@ Make your change on a branch. In your pull request, describe what changed, which
 | [Stage 5 checks](stage5_checks/README.md) | TV watch-time labels from Charades, how the screen is read, results and reproduction instructions |
 | [Stage 6 checks](stage6_checks/README.md) | How the bed is read, bed-reading results on GMDCSA24, limits and reproduction instructions |
 | [Stage 7 checks](stage7_checks/README.md) | How a meal is read, table and gesture results on 10 Charades clips, limits and reproduction instructions |
+| [Stage 8 checks](stage8_checks/README.md) | How a pet is read, pet activity results on 10 Mixkit clips, limits and reproduction instructions |
 | [Tools](tools/) | Photo detection and COCO evaluation scripts |

@@ -30,6 +30,7 @@ if __package__:
                            estimate_posture)
     from .household import TrackSegments
     from .meals import TableTimeline, parse_table
+    from .pets import SPECIES, PetActivity
     from .sleep import BedTimeline, parse_bed
     from .tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 else:
@@ -39,12 +40,13 @@ else:
                          estimate_posture)
     from household import TrackSegments
     from meals import TableTimeline, parse_table
+    from pets import SPECIES, PetActivity
     from sleep import BedTimeline, parse_bed
     from tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("yolo26n", "yolo26s", "yolo11n-pose")
-CLASSES = {"person", "chair", "couch", "bed", "dining table", "tv"}
+CLASSES = {"person", "chair", "couch", "bed", "dining table", "tv", "cat", "dog"}
 POSE_GATE_MODEL = "yolo26s"
 POSE_MATCH_IOU = .50
 MIN_JOINTS = 4
@@ -95,6 +97,15 @@ def track_people(frame, result, tracker):
     track_ids = {index: by_detection[detection] for index, detection in enumerate(kept)
                  if detection in by_detection}
     return candidates[kept], track_ids
+
+
+def scene_detections(result):
+    """The detections that are neither people nor pets, at or above DETECTION_CONFIDENCE: furniture and screens."""
+    moving = [index for index, label in result.names.items() if label == "person" or label in SPECIES]
+    keep = result.boxes.conf >= DETECTION_CONFIDENCE
+    for index in moving:
+        keep &= result.boxes.cls != index
+    return result[keep]
 
 
 def person_boxes(people, track_ids):
@@ -230,11 +241,23 @@ def _place_label(view, text, x, y, placed, color=(255, 255, 255)):
     _outlined_text(view, text, (x, y), color)
 
 
+def draw_pets(view, pet_activity, placed=None):
+    """Draw each pet in view: its box, species, segment (or none while crowded) and activity."""
+    placed = [] if placed is None else placed
+    for track, box, species in pet_activity.last_pets:
+        x1, y1, x2, y2 = (int(value) for value in box)
+        cv2.rectangle(view, (x1, y1), (x2, y2), (255, 180, 0), 2)
+        segment = pet_activity.last_segments.get(track)
+        parts = [species, f"pet seg {segment}" if segment is not None else "no segment",
+                 pet_activity.states.get(track, "unread")]
+        _place_label(view, " | ".join(parts), x1 + 4, y1 + 16, placed, (255, 180, 0))
+
+
 def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, timestamp, bed_timeline=None,
-                table_timeline=None):
+                table_timeline=None, pet_activity=None):
     """Draw what a review checks beyond posture: the bed area and its reading, the table area, the TV box and its
-    screen reading, and for each track its segment (or none while crowded), any doorway arrival, its hand-to-mouth
-    gestures while at the table, and its TV watch state and watched total."""
+    screen reading, each pet's box, segment and activity, and for each track its segment (or none while crowded),
+    any doorway arrival, its hand-to-mouth gestures while at the table, and its TV watch state and watched total."""
     tv_box = tv_tracker.last_tv_box
     placed = []
     if bed_timeline is not None and bed_timeline.bed is not None:
@@ -256,6 +279,8 @@ def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, tim
         cv2.rectangle(view, (x1, y1), (x2, y2), color, 2)
         # Inside the box's bottom edge, clear of labels drawn above boxes.
         _place_label(view, f"screen {state}", x1 + 4, max(y1 + 14, y2 - 8), placed, color)
+    if pet_activity is not None:
+        draw_pets(view, pet_activity, placed)
     for track, box in boxes:
         if track is None:
             continue
@@ -335,6 +360,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         tv_tracker = TvWatchTracker(tv, tv_state)
         bed_timeline = BedTimeline(bed)
         table_timeline = TableTimeline(table)
+        pet_activity = PetActivity(new_tracker())
         started = monotonic()
         posture_counts = {}
         frame_ranges = {}
@@ -368,6 +394,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         tv_tracker.reset_coverage()
                         bed_timeline.close()
                         table_timeline.close()
+                        pet_activity.close()
                         if not preview:
                             presence_events.append({"seconds": last_timestamp + gap_limit, "state": UNAVAILABLE})
                     last_timestamp = timestamp
@@ -384,12 +411,13 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         labels = {result.names[int(index)] for index in strong.boxes.cls.tolist()}
                         person_frames[name] += "person" in labels
                         if name in furniture:
-                            furniture[name].update(labels - {"person"})
+                            furniture[name].update(labels - {"person", *SPECIES})
                         if name == detector:
                             detected_tv = tv_boxes(strong)
                             gate_people, track_ids = track_people(frame, result, tracker)
                             boxes = person_boxes(gate_people, track_ids)
                             segment_ids = segments.observe(boxes, timestamp)
+                            pet_activity.observe(frame, result, boxes, timestamp, tracker.args.track_low_thresh)
                             arrivals.observe(boxes, timestamp, (width, height))
                             previous_state = presence.state
                             presence.observe(len(gate_people), timestamp)
@@ -398,8 +426,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             if preview:
                                 display_ids = preview_ids(track_ids, display_ids)
                             if pipeline:
-                                person_id = next(index for index, label in result.names.items() if label == "person")
-                                background = plot_detections(strong[strong.boxes.cls != person_id])
+                                background = plot_detections(scene_detections(result))
                             active_id_counts[len(track_ids)] += 1
                             detected_without_track += bool(len(gate_people) and not track_ids)
                             for track_id in track_ids.values():
@@ -419,7 +446,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             table_timeline.observe((width, height), people_joints, postures, timestamp)
                             if pipeline:
                                 draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrivals.confirmed,
-                                            timestamp, bed_timeline, table_timeline)
+                                            timestamp, bed_timeline, table_timeline, pet_activity)
                             for track_id, posture in postures.items():
                                 posture_counts.setdefault(track_id, Counter())[posture] += 1
                             pose_counts["raw_usable_pose_frames"] += bool(usable)
@@ -469,6 +496,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                 tv_tracker.close(None if camera else last_timestamp + 1 / fps)
                 bed_timeline.close(None if camera else last_timestamp + 1 / fps)
                 table_timeline.close(None if camera else last_timestamp + 1 / fps)
+                pet_activity.close(None if camera else last_timestamp + 1 / fps)
                 if encoder is not None:
                     encoder.stdin.close()
                     if encoder.wait():
@@ -507,6 +535,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         "tv": tv_tracker.report(),
         "sleep": bed_timeline.report(),
         "meals": table_timeline.report(),
+        "pets": pet_activity.report()["pets"],
         "pose_gate": {
             "detector": detector, "minimum_box_iou": POSE_MATCH_IOU,
             "minimum_joint_confidence": JOINT_CONFIDENCE, "minimum_joints": MIN_JOINTS,

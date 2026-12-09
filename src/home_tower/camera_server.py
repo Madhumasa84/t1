@@ -14,12 +14,13 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, household, meals, presence, sleep, tv
+    from . import arrivals, household, meals, pets, presence, sleep, tv
     from . import compare_video as video
 else:
     import arrivals
     import household
     import meals
+    import pets
     import presence
     import sleep
     import tv
@@ -94,6 +95,9 @@ class CameraPreview:
         self.saved_epochs = 0
         self.table_timeline = meals.TableTimeline(self.household.table())
         self.saved_meal_epochs = 0
+        self.pet_activity = pets.PetActivity(video.new_tracker())
+        self.saved_pet_segments = 0
+        self.saved_pet_intervals = 0
         self.in_view = []
         self.utc_offset = time() - now
 
@@ -150,6 +154,17 @@ class CameraPreview:
                 (self.utc(start), self.utc(end), track, at_table, readable, gestures, ended)
                 for start, end, track, at_table, readable, gestures, ended in meal_epochs])
             self.saved_meal_epochs += len(meal_epochs)
+        pet_segments = self.pet_activity.segments.segments[self.saved_pet_segments:]
+        if pet_segments:
+            self.household.record_pet_segments(self.tracker_run, [
+                (track, self.pet_activity.species[track], self.utc(start), self.utc(end), ended_by)
+                for _, track, start, end, ended_by in pet_segments])
+            self.saved_pet_segments += len(pet_segments)
+        pet_intervals = self.pet_activity.intervals.intervals[self.saved_pet_intervals:]
+        if pet_intervals:
+            self.household.record_pet_intervals(self.tracker_run, [
+                (track, activity, self.utc(start), self.utc(end)) for track, activity, start, end in pet_intervals])
+            self.saved_pet_intervals += len(pet_intervals)
         for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
             self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
         self.saved_segments = len(self.segments.segments)
@@ -161,6 +176,7 @@ class CameraPreview:
         self.tv_tracker.reset_coverage()
         self.bed_timeline.close()
         self.table_timeline.close()
+        self.pet_activity.close()
         self.save()
         self.in_view = []
         self.history.record(presence.UNAVAILABLE)
@@ -192,14 +208,13 @@ class CameraPreview:
         people, track_ids = video.track_people(frame, detection, self.tracker)
         boxes = video.person_boxes(people, track_ids)
         segments = self.segments.observe(boxes, now)
+        self.pet_activity.observe(frame, detection, boxes, now, self.tracker.args.track_low_thresh)
         for track, segment in segments.items():
             if segment not in self.segment_rows:
                 self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
         new_arrivals = self.arrivals.observe(boxes, now, (frame.shape[1], frame.shape[0]))
         self.display_ids = video.preview_ids(track_ids, self.display_ids)
-        person_id = next(index for index, name in detection.names.items() if name == "person")
-        furniture = detection[(detection.boxes.cls != person_id) & (detection.boxes.conf >= video.DETECTION_CONFIDENCE)]
-        annotated = video.plot_detections(furniture)
+        annotated = video.plot_detections(video.scene_detections(detection))
         if len(people) == 0:
             self.posture.update({}, now)
             self.intervals.observe({}, now)
@@ -212,6 +227,7 @@ class CameraPreview:
             )
             people_joints = video.matched_joints(people, joints, track_ids)
         watch_states = self.tv_tracker.observe(frame, people_joints, tv_boxes, now)
+        video.draw_pets(annotated, self.pet_activity)
         self.bed_timeline.observe(frame, boxes, postures, now)
         self.table_timeline.observe((frame.shape[1], frame.shape[0]), people_joints, postures, now)
         self.save()
@@ -283,7 +299,11 @@ class CameraHandler(BaseHTTPRequestHandler):
                             "sleep": sleep.household_episodes(records, since_time),
                             "table": records.table(), "at_table": preview.table_timeline.last_at_table,
                             **dict(zip(("meals", "meal_frequency"),
-                                       meals.household_meals(records, since_time, datetime.now(timezone.utc))))})
+                                       meals.household_meals(records, since_time, datetime.now(timezone.utc)))),
+                            "species": household.PET_SPECIES,
+                            **dict(zip(("pets", "pet_segments"), pets.household_pets(records, since))),
+                            "pets_in_view": [{"species": species, "activity": preview.pet_activity.states.get(track)}
+                                             for track, _, species in preview.pet_activity.last_pets]})
         else:
             self.send_error(404)
 
@@ -293,7 +313,7 @@ class CameraHandler(BaseHTTPRequestHandler):
         elif self.path == "/frame":
             self.post_frame()
         elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/table", "/meals/confirm",
-                           "/arrivals/assign", "/arrivals/visitor"):
+                           "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign"):
             self.post_household()
         else:
             self.send_error(404)
@@ -321,6 +341,16 @@ class CameraHandler(BaseHTTPRequestHandler):
         try:
             if self.path == "/profiles":
                 self.send_json({"id": records.create_profile(body.get("name"), body.get("role"))}, 201)
+                return
+            if self.path == "/pets":
+                self.send_json({"id": records.create_pet(body.get("name"), body.get("species"))}, 201)
+                return
+            if self.path == "/pets/assign":
+                segment, pet = body.get("segment"), body.get("pet")
+                if not record_id(segment) or not (pet is None or record_id(pet)):
+                    raise ValueError("segment must be an ID, and pet an ID or null")
+                records.assign_pet(segment, pet)
+                self.send_json({"segment": segment, "pet": pet})
                 return
             if self.path == "/doorway":
                 if "doorway" not in body:

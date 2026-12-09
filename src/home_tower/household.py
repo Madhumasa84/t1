@@ -9,6 +9,7 @@ CROWDED_IOU = .5
 NEIGHBOUR_OVERLAP = .25
 FLICKER_SECONDS = .1
 ROLES = ("parent", "grandparent", "child")
+PET_SPECIES = ("cat", "dog")
 MAX_NAME_LENGTH = 40
 
 
@@ -242,6 +243,21 @@ class Household:
             db.execute("""CREATE TABLE IF NOT EXISTS meal_confirmations (
                 meal_id TEXT PRIMARY KEY, confirmed INTEGER NOT NULL CHECK (confirmed IN (0, 1))
             )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS pet_profiles (
+                id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                species TEXT NOT NULL CHECK (species IN ('cat', 'dog'))
+            )""")
+            # Closed pet track segments, saved once they end. Pet tracks come from their own tracker, so their IDs
+            # are apart from people's.
+            db.execute("""CREATE TABLE IF NOT EXISTS pet_segments (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
+                species TEXT NOT NULL, started_at_utc TEXT NOT NULL, ended_at_utc TEXT NOT NULL,
+                ended_by TEXT NOT NULL, pet_id INTEGER REFERENCES pet_profiles (id)
+            )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS pet_intervals (
+                id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
+                activity TEXT NOT NULL, started_at_utc TEXT NOT NULL, ended_at_utc TEXT NOT NULL
+            )""")
             # A segment left open by a crash ends at its last saved interval; nothing after that was saved.
             db.execute("""UPDATE track_segments SET ended_by = 'coverage', ended_at_utc = COALESCE(
                 NULLIF(MAX(
@@ -401,6 +417,78 @@ class Household:
             else:
                 self.db.execute("INSERT OR REPLACE INTO meal_confirmations (meal_id, confirmed) VALUES (?, ?)",
                                 (meal_id, int(bool(confirmed))))
+
+    def create_pet(self, name, species):
+        name = profile_name(name)
+        if species not in PET_SPECIES:
+            raise ValueError(f"Species must be one of {', '.join(PET_SPECIES)}")
+        try:
+            with self.db:
+                return self.db.execute("INSERT INTO pet_profiles (name, species) VALUES (?, ?)",
+                                       (name, species)).lastrowid
+        except sqlite3.IntegrityError:
+            raise ValueError(f"A pet named {name} already exists") from None
+
+    def pets(self):
+        return [{"id": row[0], "name": row[1], "species": row[2]}
+                for row in self.db.execute("SELECT id, name, species FROM pet_profiles ORDER BY name")]
+
+    def record_pet_segments(self, tracker_run, rows):
+        """Save closed (track, species, started_at_utc, ended_at_utc, ended_by) pet segments. A segment goes to the
+        household's pet of its species when there is exactly one; otherwise it waits to be assigned."""
+        if rows:
+            with self.db:
+                only = {species: ids[0] for species, ids in self._pets_by_species().items() if len(ids) == 1}
+                self.db.executemany("""INSERT INTO pet_segments (tracker_run, track_id, species, started_at_utc,
+                    ended_at_utc, ended_by, pet_id) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    [(tracker_run, track, species, start, end, ended_by, only.get(species))
+                     for track, species, start, end, ended_by in rows])
+
+    def _pets_by_species(self):
+        by_species = {}
+        for pet, species in self.db.execute("SELECT id, species FROM pet_profiles ORDER BY id"):
+            by_species.setdefault(species, []).append(pet)
+        return by_species
+
+    def record_pet_intervals(self, tracker_run, rows):
+        """Save closed (track, activity, started_at_utc, ended_at_utc) pet activity intervals."""
+        if rows:
+            with self.db:
+                self.db.executemany("""INSERT INTO pet_intervals (tracker_run, track_id, activity, started_at_utc,
+                    ended_at_utc) VALUES (?, ?, ?, ?, ?)""", [(tracker_run, *row) for row in rows])
+
+    def assign_pet(self, segment, pet):
+        """Give a pet segment to a pet of the same species, or to nobody with None."""
+        with self.db:
+            row = self.db.execute("SELECT species FROM pet_segments WHERE id = ?", (segment,)).fetchone()
+            if row is None:
+                raise LookupError("No such pet segment")
+            if pet is not None:
+                species = self.db.execute("SELECT species FROM pet_profiles WHERE id = ?", (pet,)).fetchone()
+                if species is None:
+                    raise LookupError("No such pet")
+                if species[0] != row[0]:
+                    raise ValueError(f"That segment shows a {row[0]}")
+            self.db.execute("UPDATE pet_segments SET pet_id = ? WHERE id = ?", (pet, segment))
+
+    def pet_segments(self, since_utc):
+        """Pet segments that ended after since_utc, newest first, with each activity's seconds inside the segment."""
+        rows = self.db.execute("""SELECT s.id, s.species, s.started_at_utc, s.ended_at_utc, s.ended_by, s.pet_id,
+                i.activity, SUM((julianday(MIN(i.ended_at_utc, s.ended_at_utc))
+                    - julianday(MAX(i.started_at_utc, s.started_at_utc))) * 86400.0)
+            FROM pet_segments s LEFT JOIN pet_intervals i ON i.tracker_run = s.tracker_run
+                AND i.track_id = s.track_id AND i.ended_at_utc > s.started_at_utc
+                AND i.started_at_utc < s.ended_at_utc
+            WHERE s.ended_at_utc > ? GROUP BY s.id, i.activity
+            ORDER BY s.started_at_utc DESC, s.id DESC""", (since_utc,))
+        segments = {}
+        for segment, species, start, end, ended_by, pet, activity, seconds in rows:
+            item = segments.setdefault(segment, {"id": segment, "species": species, "started_at_utc": start,
+                                                 "ended_at_utc": end, "ended_by": ended_by, "pet": pet,
+                                                 "activity_seconds": {}})
+            if activity is not None:
+                item["activity_seconds"][activity] = round(seconds, 3)
+        return list(segments.values())
 
     def tracks_profile(self, tracks, started_at_utc, ended_at_utc):
         """The one profile every segment of these (run, track) pairs overlapping the time is assigned to, else None."""
