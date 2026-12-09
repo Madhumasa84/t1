@@ -8,6 +8,11 @@
   body { max-width: 960px; padding: 20px; margin: 32px auto; }
   header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); margin: 0; }
+  .summary-scroll { overflow-x: auto; }
+  #summary-people, #summary-pets { border-collapse: collapse; margin: .75rem 0; min-width: 100%; }
+  #summary-people caption, #summary-pets caption { text-align: left; font-weight: 650; padding-bottom: .25rem; }
+  #summary-people th, #summary-people td, #summary-pets th, #summary-pets td {
+    text-align: left; padding: .35rem .75rem .35rem 0; border-bottom: 1px solid #2b363d; }
   button { font: inherit; font-weight: 650; padding: .65rem 1.1rem; border: 0; border-radius: .45rem; cursor: pointer; }
   #start { background: #92e7cc; color: #102720; }
   #stop { background: #2a343a; color: #eff4f2; }
@@ -86,6 +91,27 @@
     <span id="bowl-status" class="hint" style="margin:0">No bowl set. Start the camera to draw one.</span>
   </div>
   <video id="source" autoplay playsinline muted hidden></video>
+
+  <section aria-labelledby="day-title">
+    <h2 id="day-title">Day summary</h2>
+    <p class="hint">Totals for one day from midnight, from what the camera saw. Sitting and TV time overlap, so they
+      don't add up. Sleep counts on the day it ends; meals and feeding on the day they start.</p>
+    <label>Day <input type="date" id="summary-day"></label>
+    <p id="summary-coverage" aria-live="polite"></p>
+    <div class="summary-scroll"><table id="summary-people">
+      <caption>People</caption>
+      <thead><tr><th scope="col">Who</th><th scope="col">Sitting</th><th scope="col">TV</th><th scope="col">Sleep</th>
+        <th scope="col">Meals</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="summary-scroll"><table id="summary-pets">
+      <caption>Pets</caption>
+      <thead><tr><th scope="col">Pet</th><th scope="col">Moving</th><th scope="col">Resting</th>
+        <th scope="col">Carried</th><th scope="col">Sleep</th><th scope="col">Feeding visits</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p id="summary-review"></p>
+  </section>
 
   <section aria-labelledby="arrivals-title">
     <h2 id="arrivals-title">Arrivals in the last 24 hours</h2>
@@ -676,7 +702,61 @@
     if (!waiting.length) review.replaceChildren(item(text('span', 'Nothing waiting.', 'empty')));
   }
 
+  const summaryDay = document.querySelector('#summary-day');
+  const summaryCoverage = document.querySelector('#summary-coverage');
+  const summaryPeople = document.querySelector('#summary-people tbody');
+  const summaryPets = document.querySelector('#summary-pets tbody');
+  const summaryReview = document.querySelector('#summary-review');
+
+  function localDay(moment) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
+  }
+
+  function row(cells) {
+    const tr = document.createElement('tr');
+    cells.forEach((cell, index) => tr.append(text(index ? 'td' : 'th', cell)));
+    tr.firstChild.scope = 'row';
+    return tr;
+  }
+
+  function withUncertain(seconds, uncertain) {
+    return uncertain > 0 ? `${duration(seconds)} (+${duration(uncertain)} unsure)` : duration(seconds);
+  }
+
+  async function showSummary() {
+    if (!summaryDay.value) summaryDay.value = localDay(new Date());
+    const response = await fetch('/summary?date=' + encodeURIComponent(summaryDay.value));
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const day = await response.json();
+    const seen = day.coverage;
+    const parts = [`Camera saw ${duration(seen.observed_seconds)}`, `missed ${duration(seen.unobserved_seconds)}`];
+    if (seen.not_yet_seconds > 0) parts.push(`${duration(seen.not_yet_seconds)} still to come`);
+    summaryCoverage.textContent = parts.join(' · ') + (seen.gaps.length ? ` · ${seen.gaps.length} gap(s)` : '');
+    const people = day.members.map(member => row([member.name,
+      withUncertain(member.sitting_seconds, member.posture_unclear_seconds),
+      withUncertain(member.watch_seconds, member.watch_uncertain_seconds),
+      member.sleep_episodes ? `${duration(member.sleep_seconds)} in ${member.sleep_episodes}` : '–',
+      member.possible_meals ? `${member.meals} (+${member.possible_meals} possible)` : String(member.meals)]));
+    summaryPeople.replaceChildren(...(people.length ? people : [row(['No profiles yet', '', '', '', ''])]));
+    const animals = day.pets.map(pet => row([pet.name, duration(pet.moving_seconds), duration(pet.resting_seconds),
+      duration(pet.carried_seconds), pet.sleep_episodes ? `${duration(pet.sleep_seconds)} in ${pet.sleep_episodes}` : '–',
+      String(pet.feeding_visits)]));
+    summaryPets.replaceChildren(...(animals.length ? animals : [row(['No pets yet', '', '', '', '', ''])]));
+    const review = day.review_items;
+    summaryReview.textContent = review.items
+      ? `${review.items} unexplained activity item(s), ${review.needs_a_look} not yet looked at.`
+      : 'No unexplained activity flagged.';
+  }
+
+  summaryDay.onchange = () => showSummary().catch(error => {
+    summaryCoverage.textContent = 'Could not load the day summary (' + error.message + ').';
+  });
+
   async function refresh() {
+    showSummary().catch(error => {
+      summaryCoverage.textContent = 'Could not load the day summary (' + error.message + ').';
+    });
     try {
       const response = await fetch('/household');
       if (!response.ok) throw new Error('HTTP ' + response.status);

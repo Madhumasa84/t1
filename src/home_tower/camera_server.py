@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
 from time import monotonic, time
+from urllib.parse import parse_qs, urlsplit
 from uuid import UUID, uuid4
 
 import cv2
@@ -14,7 +15,7 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, feeding, household, meals, pets, presence, review, sleep, tv
+    from . import arrivals, feeding, household, meals, pets, presence, review, sleep, summary, tv
     from . import compare_video as video
 else:
     import arrivals
@@ -25,6 +26,7 @@ else:
     import presence
     import review
     import sleep
+    import summary
     import tv
     import compare_video as video
 
@@ -278,6 +280,8 @@ class CameraPreview:
         state = self.room.observe(len(people), now)
         if previous != state:
             self.history.record(state)
+        else:
+            self.history.touch()
         self.last_observation = now
         self.last_frame = monotonic()
         return annotated
@@ -318,6 +322,15 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.send_error(403)
         elif self.path == "/":
             self.send_bytes(PAGE, "text/html; charset=utf-8")
+        elif urlsplit(self.path).path == "/summary":
+            now = datetime.now(timezone.utc)
+            dates = parse_qs(urlsplit(self.path).query).get("date", [])
+            try:
+                day = summary.parse_day(dates[0]) if dates else now.astimezone().date()
+            except ValueError as error:
+                self.send_json({"error": str(error)}, 400)
+                return
+            self.send_json(summary.daily_summary(self.server.preview.household, day, now))
         elif self.path == "/household":
             since_time = datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS)
             since = utc_text(since_time)

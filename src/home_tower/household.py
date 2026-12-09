@@ -203,6 +203,7 @@ class Household:
     """
 
     def __init__(self, history):
+        self.history = history
         self.db = db = history.db
         with db:
             db.execute("""CREATE TABLE IF NOT EXISTS profiles (
@@ -620,6 +621,22 @@ class Household:
         segments = list(segments)
         query = f"SELECT id, profile_id FROM track_segments WHERE id IN ({','.join('?' * len(segments))})"
         return dict(self.db.execute(query, segments).fetchall()) if segments else {}
+
+    def person_activity(self, start_utc, end_utc):
+        """[(profile or None, kind, state, seconds)]: seconds of each posture and TV state inside [start_utc, end_utc)
+        and inside a segment, by the segment's profile, kind "posture" or "tv". A crowded track holds no segment, so
+        its time counts toward nobody."""
+        totals = []
+        for kind, table, column in (("posture", "posture_intervals", "posture"), ("tv", "tv_intervals", "state")):
+            totals += self.db.execute(f"""SELECT profile_id, ?3, state, SUM((julianday(ended) - julianday(started)) * 86400.0)
+                FROM (SELECT s.profile_id, i.{column} AS state,
+                        MAX(i.started_at_utc, s.started_at_utc, ?1) AS started,
+                        MIN(i.ended_at_utc, COALESCE(s.ended_at_utc, i.ended_at_utc), ?2) AS ended
+                    FROM track_segments s JOIN {table} i ON i.tracker_run = s.tracker_run AND i.track_id = s.track_id
+                    WHERE i.ended_at_utc > ?1 AND i.started_at_utc < ?2)
+                WHERE ended > started GROUP BY profile_id, state ORDER BY profile_id, state""",
+                                      (start_utc, end_utc, kind)).fetchall()
+        return [(profile, kind, state, seconds) for profile, kind, state, seconds in totals]
 
     def segments(self, since_utc):
         """Segments started at or after since_utc, newest first, with sitting, unclear, and TV watch seconds."""

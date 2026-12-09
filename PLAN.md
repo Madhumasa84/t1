@@ -120,3 +120,5 @@ When visible activity continues and none of the enabled features can explain it,
 Show sitting, TV viewing, sleep, and meal routines by household member, along with pet activity, feeding, and sleep. Show gaps in coverage alongside the totals so the household can tell how much of the day was observed.
 
 **Ready to merge when** every total can be reconciled with the underlying events. Check a night crossing midnight, overlapping activities such as sitting while watching TV, a corrected profile, a restart, and replaying the same recording twice. A replay must leave the totals unchanged.
+
+**Built, not yet merged.** The preview opens with a day summary: each member's sitting, TV, sleep and meals, each pet's activity, sleep and feeding, review items, and how much of the day the camera saw. [How a day is summed up and what was checked](stage12_checks/README.md). Every total reconciled with its events in tests and on two recordings through the real server. No household day has been checked yet, and recordings can't be added to a day.

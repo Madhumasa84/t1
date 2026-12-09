@@ -54,6 +54,7 @@ python stage8_checks/pet_check.py --check
 python stage9_checks/feeding_check.py --check
 python stage10_checks/pet_sleep_check.py --check
 python stage11_checks/review_check.py --check
+python stage12_checks/summary_check.py videos/stage5-charades/charades_0TKKR.mp4  # needs models
 ```
 
 Make your change on a branch. In your pull request, describe what changed, which checks you ran and any remaining limits. For a tracking or posture change, include the clip or dataset name, the expected result and the observed timing or attribution error. Keep raw household recordings, model weights, generated videos and local history out of Git.
@@ -71,4 +72,5 @@ Make your change on a branch. In your pull request, describe what changed, which
 | [Stage 9 checks](stage9_checks/README.md) | How a feeding visit is read, results on 5 bowl clips, limits and reproduction instructions |
 | [Stage 10 checks](stage10_checks/README.md) | How pet sleep is read, readings of sleeping and resting pets on 10 clips, limits and reproduction instructions |
 | [Stage 11 checks](stage11_checks/README.md) | How unexplained activity is read, false alerts on 10 clips with lights and camera movement, limits and reproduction instructions |
+| [Stage 12 checks](stage12_checks/README.md) | How a day is summed up, reconciliation with the underlying events, limits and reproduction instructions |
 | [Tools](tools/) | Photo detection and COCO evaluation scripts |
