@@ -29,14 +29,14 @@ if __package__:
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                            estimate_posture)
     from .household import TrackSegments
-    from .tv import AUTO, TV_STATES, TvWatchTracker, filter_screen_people, parse_tv
+    from .tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 else:
     from arrivals import DoorwayArrivals, parse_doorway
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
                          estimate_posture)
     from household import TrackSegments
-    from tv import AUTO, TV_STATES, TvWatchTracker, filter_screen_people, parse_tv
+    from tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("yolo26n", "yolo26s", "yolo11n-pose")
@@ -200,6 +200,57 @@ def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, d
     return view, len(poses), len(matches), unclear_people, postures
 
 
+def _outlined_text(view, text, origin, color=(255, 255, 255)):
+    cv2.putText(view, text, origin, cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 0, 0), 4, cv2.LINE_AA)
+    cv2.putText(view, text, origin, cv2.FONT_HERSHEY_SIMPLEX, .5, color, 1, cv2.LINE_AA)
+
+
+def _place_label(view, text, x, y, placed, color=(255, 255, 255)):
+    """Draw text with its baseline starting near (x, y), inside the frame and moved down a line at a time past the
+    labels in placed, which gains this label's rectangle. If no free line remains above the frame bottom, it overlaps."""
+    (text_width, text_height), baseline = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, .5, 4)
+    height, width = view.shape[:2]
+    x = min(max(2, x), max(2, width - text_width - 2))
+    y = min(max(text_height + 2, y), height - baseline - 2)
+    step = text_height + baseline + 2
+
+    def collides(top):
+        return any(x < right and left < x + text_width and top - text_height < bottom and upper < top + baseline
+                   for left, upper, right, bottom in placed)
+
+    free = y
+    while collides(free) and free + step <= height - baseline - 2:
+        free += step
+    y = free if not collides(free) else y
+    placed.append((x, y - text_height, x + text_width, y + baseline))
+    _outlined_text(view, text, (x, y), color)
+
+
+def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, timestamp):
+    """Draw what a review checks beyond posture: the TV box and its screen reading, and for each track its segment
+    (or none while crowded), any doorway arrival, and its TV watch state and watched total."""
+    tv_box = tv_tracker.last_tv_box
+    placed = []
+    if tv_box is not None:
+        x1, y1, x2, y2 = (int(value) for value in tv_box)
+        state = tv_tracker.last_screen_state or "uncertain"
+        color = {TV_ON: (0, 220, 0), TV_OFF: (160, 160, 160)}.get(state, (0, 165, 255))
+        cv2.rectangle(view, (x1, y1), (x2, y2), color, 2)
+        # Inside the box's bottom edge, clear of labels drawn above boxes.
+        _place_label(view, f"screen {state}", x1 + 4, max(y1 + 14, y2 - 8), placed, color)
+    for track, box in boxes:
+        if track is None:
+            continue
+        parts = [f"seg {segment_ids[track]}" if track in segment_ids else "no segment"]
+        if track in arrived:
+            parts.append("arrival")
+        watched = tv_tracker.intervals.seconds(track, WATCHING, timestamp)
+        if tv_box is not None or watched:
+            parts.append(f"TV {watch_states.get(track, NOT_WATCHING)} {clock(watched)}")
+        # Below the box's own label, which may sit inside the box when the box touches the frame top.
+        _place_label(view, " | ".join(parts), int(box[0]) + 4, int(box[1]) + 40, placed)
+
+
 def output_paths(source, output, pipeline):
     suffix = "annotated" if pipeline else "comparison"
     video = output / f"{source.stem}_{suffix}.mp4"
@@ -314,7 +365,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             detected_tv = tv_boxes(strong)
                             gate_people, track_ids = track_people(frame, result, tracker)
                             boxes = person_boxes(gate_people, track_ids)
-                            segments.observe(boxes, timestamp)
+                            segment_ids = segments.observe(boxes, timestamp)
                             arrivals.observe(boxes, timestamp, (width, height))
                             previous_state = presence.state
                             presence.observe(len(gate_people), timestamp)
@@ -334,12 +385,15 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                                 else:
                                     ranges.append([frames, frames])
                         if name == MODELS[-1]:
-                            tv_tracker.observe(frame, matched_joints(gate_people, result, track_ids),
-                                               detected_tv, timestamp)
+                            watch_states = tv_tracker.observe(frame, matched_joints(gate_people, result, track_ids),
+                                                              detected_tv, timestamp)
                             view, usable, shown, unclear, postures = gated_pose_view(
                                 background if pipeline else frame, gate_people, result, track_ids, posture_hold,
                                 observed_at if preview else frames, display_ids, intervals, timestamp,
                             )
+                            if pipeline:
+                                draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrivals.confirmed,
+                                            timestamp)
                             for track_id, posture in postures.items():
                                 posture_counts.setdefault(track_id, Counter())[posture] += 1
                             pose_counts["raw_usable_pose_frames"] += bool(usable)

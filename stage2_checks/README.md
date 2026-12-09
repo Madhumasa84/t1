@@ -31,7 +31,7 @@ Set up the runtime and weights as described under Stage 0 in `PLAN.md`. The Mixk
 .venv/bin/python stage2_checks/run_versions.py --check
 ```
 
-Each clip reports whether a fresh run gives the same labels as the saved file. All 18 clips take about 40 minutes on CPU. Add clip names to run a few, and `--videos-root DIR` when the videos live in another checkout. The script stops if `posture.estimate_posture` no longer matches the copy it carries, so update that copy before testing a changed estimator. The November 2026 change described at the end of this file means it now stops. The saved labels describe the estimator before that change, so to reproduce them, check out `src/home_tower/posture.py` from commit `512abd4` first.
+Each clip reports whether a fresh run gives the same labels as the saved file. All 18 clips take about 40 minutes on CPU. Add clip names to run a few, and `--videos-root DIR` when the videos live in another checkout. The saved labels describe the estimator before the November 2026 change described at the end of this file. The script carries that estimator and runs it in place of `posture.estimate_posture`, so later estimator changes don't affect the reproduction.
 
 ## How time is counted
 

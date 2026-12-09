@@ -221,3 +221,61 @@ def test_table_overlay_keeps_original_model_category(monkeypatch):
     video.plot_detections(detections)
     assert labels == ["table 0.52"]
     assert detections.names == {0: "dining table"}
+
+
+def test_review_overlay_labels_segments_arrivals_and_tv(monkeypatch):
+    from home_tower.tv import TvWatchTracker, WATCHING
+
+    drawn = []
+    monkeypatch.setattr(video, "_outlined_text", lambda view, text, origin, color=None: drawn.append(text))
+    tv = TvWatchTracker()
+    frame = np.zeros((120, 160, 3), np.uint8)
+    boxes = [(7, (10, 10, 50, 90)), (8, (60, 10, 100, 90)), (None, (110, 10, 150, 90))]
+
+    # No TV in view and nothing watched: segments and arrivals only; untracked boxes get no label.
+    video.draw_review(frame, boxes, {7: 3}, {}, tv, {8}, 0.0)
+    assert drawn == ["seg 3", "no segment | arrival"]
+
+    # TV in view: its screen reading, then each track's watch state and watched total.
+    tv.intervals.observe({7: WATCHING}, 0.0)
+    tv.last_tv_box, tv.last_screen_state = (100, 0, 150, 40), "on"
+    drawn.clear()
+    video.draw_review(frame, boxes, {7: 3, 8: 4}, {7: WATCHING}, tv, set(), 65.0)
+    assert drawn == ["screen on", "seg 3 | TV watching 1:05", "seg 4 | TV not watching 0:00"]
+
+    # The TV leaves view: earlier watched time stays visible, and an unread screen shows as uncertain.
+    tv.intervals.observe({}, 65.0)
+    tv.last_tv_box = None
+    drawn.clear()
+    video.draw_review(frame, boxes, {7: 3, 8: 4}, {}, tv, set(), 70.0)
+    assert drawn == ["seg 3 | TV not watching 1:05", "seg 4"]
+    tv.last_tv_box, tv.last_screen_state = (100, 0, 150, 40), None
+    drawn.clear()
+    video.draw_review(frame, [], {}, {}, tv, set(), 70.0)
+    assert drawn == ["screen uncertain"]
+
+
+def test_review_labels_stay_in_frame_and_apart(monkeypatch):
+    import cv2
+    from home_tower.tv import TvWatchTracker, WATCHING
+
+    drawn = []
+    monkeypatch.setattr(video, "_outlined_text", lambda view, text, origin, color=None: drawn.append((text, origin)))
+    tv = TvWatchTracker()
+    tv.last_tv_box, tv.last_screen_state = (300, 10, 330, 30), None  # a small TV whose label is wider than its box
+    frame = np.zeros((240, 360, 3), np.uint8)
+    # Two people side by side with level box tops, one box past the right edge, one at the bottom edge,
+    # and one whose label would start on the TV's label.
+    boxes = [(1, (40, 50, 120, 230)), (2, (60, 52, 140, 230)), (3, (330, 50, 400, 230)), (4, (10, 235, 50, 260)),
+             (5, (280, -20, 340, 100))]
+    video.draw_review(frame, boxes, {1: 1, 2: 2, 3: 3, 4: 4, 5: 5}, {1: WATCHING, 2: WATCHING}, tv, {3}, 0.0)
+
+    rects = []
+    for text, (x, y) in drawn:
+        (width, height), baseline = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, .5, 4)
+        assert 0 <= x and x + width <= frame.shape[1] and 0 <= y - height and y + baseline <= frame.shape[0], text
+        rects.append((x, y - height, x + width, y + baseline))
+    assert len(rects) == 6
+    for index, a in enumerate(rects):
+        for b in rects[index + 1:]:
+            assert not (a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]), (a, b)

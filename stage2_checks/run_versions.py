@@ -5,10 +5,10 @@
     python stage2_checks/run_versions.py --write                replace the saved file (all clips)
 
 Each clip in clips.json goes through this checkout's saved-video pipeline (compare_video.compare with
-pipeline=True) twice: once as the code is, and once with the rule under test, where a flat thigh counts as sitting
-only when the matched pose box confidence is at least GATE. The rule lives in this file. Nothing in the pipeline is
-edited; estimate_posture is swapped at run time, and every call checks that the copy below still equals the real
-estimator when the rule is off.
+pipeline=True) twice: once with the estimator as it was at ed33d4a, when the saved labels were produced, and once
+with the rule under test, where a flat thigh counts as sitting only when the matched pose box confidence is at least
+GATE. Both estimators live in this file, so later changes to posture.estimate_posture leave the reproduction intact.
+Nothing in the pipeline is edited; estimate_posture is swapped at run time.
 
 Needs the runtime and weights from PLAN.md Stage 0 (weights in the sibling ../weights directory). Clips are read
 from --videos-root (default: this checkout) at the paths in clips.json. Annotated videos go to a temporary folder.
@@ -81,13 +81,8 @@ class Presence(video.RoomPresence):
         return super().observe(people, now)
 
 
-real_estimate = video.estimate_posture
-
-
 def estimate(joints, box):
-    label = real_estimate(joints, box)
-    if estimate_with_rule(joints, box, True) != label:
-        raise SystemExit("posture.estimate_posture has changed; update the copy in run_versions.py before testing")
+    label = estimate_with_rule(joints, box, True)
     confidence = state["pose_confidence"][tuple(box)]
     if state["gate"] is not None:
         label = estimate_with_rule(joints, box, confidence >= state["gate"])
