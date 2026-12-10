@@ -22,18 +22,27 @@ The off rule needs both conditions because brightness alone cannot tell a glossy
 
 A person faces the TV when the nose, eyes, ears, and shoulders (COCO joints 0–6) point toward the screen centre, as before. A watch state must hold for 0.3 s before it counts.
 
+**A reading that can't be refreshed is carried for 2 seconds.** Watching is rarely lost because someone looks away; it is lost because a reading drops out for a moment:
+
+- A screen read as `on` stays on while it can't be read: hidden behind someone walking past, or missed by the detector for a few frames.
+- A head keeps its last direction while its face can't be seen (no nose or eye joint), as when the pose is missed or the person turns from the camera.
+
+Nothing is carried past a reading that says otherwise: a screen read as off or uncertain ends the carry at once, and so does a face that is seen but whose direction is unclear. Facing away is carried the same way as facing toward, so it adds no watching.
+
 In auto mode the TV is the largest box the detector labels `tv`. COCO's `tv` class includes computer monitors, so in a room with a monitor, set the TV box in the household settings; a configured box replaces detection.
 
 ## Results
 
-Seconds summed over the clips in each category. "Before" is the earlier version, which compared the screen with fixed luma levels; "now" is this version.
+Seconds summed over the clips in each category. "Before" is the version without the 2-second carry; "now" is this version, rerun through the full pipeline on all 45 clips.
 
 | Category | Clips | Labeled watching | Watching inside labels | Watching outside labels | Uncertain |
 |---|---|---|---|---|---|
-| Watching or partial | 22 | 351.6 | 135.1 → 132.7 | 39.2 → 28.9 | 232.7 → 224.6 |
-| Two people | 12 | 264.3 | 96.2 → 95.6 | 7.3 → 5.2 | 194.8 → 185.2 |
-| Negative, TV present | 8 | 0 | 0 | 2.5 → 2.1 | 86.1 → 138.9 |
+| Watching or partial | 22 | 351.6 | 132.7 → **176.9** | 28.9 → 39.6 | 224.6 → 148.7 |
+| Two people | 12 | 264.3 | 95.6 → **118.2** | 5.2 → 10.8 | 185.2 → 142.7 |
+| Negative, TV present | 8 | 0 | 0 | 2.1 → 2.1 | 138.9 → 130.0 |
 | Negative, no TV | 3 | 0 | 0 | 0 | 4.1 → 4.1 |
+
+The carry adds 66.8 s of watching inside the labels and 16.3 s outside them. Of everything counted as watching, 85% is inside the labels (86% before), and the negative clips are unchanged. The carry was chosen by replaying the saved frames, on a split of the clips made by hashing their names: both halves improved (125.7 → 165.7 s and 102.6 → 129.5 s inside the labels).
 
 In two-person clips both viewers' time is summed, so watching inside the labels can exceed the labeled time (WLKEF). Uncertain time rose in the negatives because glossy panels that are off but at least half as bright as the room now read uncertain rather than off (D6J8Q, NGMK1).
 
@@ -44,19 +53,20 @@ Merge criteria:
 - **Facing away contributes zero.** People facing away from the screen are `not watching`.
 - **Each person's total against labels:** see the limits below.
 
-### Watching outside the labels (36.2 s)
+### Watching outside the labels (52.5 s)
 
-Every remaining case is a person facing a television that is on, outside the labeled time:
+Every case is a person facing a television that is on, outside the labeled time. The carry lengthens three of them (URWX9, BLLCM, 2DO31), where a person keeps facing the TV through moments their face can't be read:
 
 | Clip | Seconds | What happens |
 |---|---|---|
 | MAUMO | 13.2 | The person laughs at the TV until 29.8 s (labeled in `laugh_tv_intervals`), but watching is labeled only until 19.2 s. |
-| URWX9 | 5.2 | The script has both people watching; the label covers 14.5–22.8 s, and most of the extra time is before it. |
+| URWX9 | 10.1 (was 5.2) | The script has both people watching; the label covers 14.5–22.8 s, and most of the extra time is before it. |
+| BLLCM | 9.3 (was 3.8) | Looks at the TV after the labeled interval while playing with a tablet. |
+| 2DO31 | 8.7 (was 4.6) | Keeps facing the TV after the labeled interval while standing up and putting the chips down. |
 | VNMNF | 4.7 | Faces the TV while handling the remote after the labeled interval, until the TV goes off at 21 s. |
-| 2DO31 | 4.6 | Keeps facing the TV after the labeled interval while standing up and putting the chips down. |
-| BLLCM | 3.8 | Glances at the TV after the labeled interval while playing with a tablet. |
 | SAK7K | 2.1 | Faces the TV while walking over to turn it off. By the Stage 5 definition, facing a TV that is on, this counts. |
 | LGPWK, QN7Y2 | 2.6 | Brief looks while standing up to leave (LGPWK) and while opening the TV cabinet (QN7Y2). |
+| 0TKKR, YDWIW | 1.8 (was 0) | The last direction carried for a moment after the labeled interval ends. |
 
 Telling a glance from watching needs more than one frame's head direction; a minimum look duration costs more true watching than it saves (see below).
 
@@ -66,20 +76,22 @@ Share of the labeled watching time in each category (overlapping labels counted 
 
 | Reason | Watching or partial (352 s) | Two people (254 s) |
 |---|---|---|
-| Counted | 32% | 29% |
+| Counted | 34% → **43%** | 29% → **37%** |
 | No TV in view: the camera does not see a television | 25% | 19% |
-| Screen uncertain: dim and still, not yet compared, or covered by a person | 19% | 29% |
-| Head direction unclear: back to the camera, or face joints not confident | 13% | 14% |
+| Screen uncertain: dim and still, not yet compared, or covered by a person | 16% → 12% | 27% → 18% |
+| Head direction unclear: back to the camera, or face joints not confident | 13% → 8% | 14% → 13% |
 | Screen read as off | 6% | 0% |
-| Nobody tracked | 4% | 5% |
-| Facing away | 1% | 4% |
+| Nobody tracked | 5% | 7% |
+| Facing away | 1% | 4% → 6% |
 
-Stage 5 undercounts rather than overcounts: time it cannot read is `uncertain`, not watching. Where the camera cannot see the television, no screen reading can help; place the camera so the television is in view.
+Stage 5 undercounts rather than overcounts: time it cannot read is `uncertain`, not watching. The largest remaining loss is not a reading at all: in HJH7H, MMFQA and X2QWR (53 s of labeled watching) the camera sits beside the television and never sees it. No screen reading can help there; place the camera so the television is in view.
 
 ## Alternatives measured and rejected
 
 Each was scored by replaying `frames.json.gz` through `TvWatchTracker.update()` and comparing watching inside and outside the labeled intervals.
 
+- **Count a head seen from behind as facing the TV** when the shoulders show the person's back is to the camera and the TV is beyond them. It added watching inside the labels but nearly as much outside (people with their backs to the camera walking past or leaving, as in SAK7K), so a back of a head stays unclear.
+- **Carry the screen through frames where its change can't be compared** (the TV box moved, or a person overlaps the screen). Most of the time this added was outside the labels: these are the frames where a TV being switched off goes unseen. Only frames with no screen reading at all are carried.
 - **Keep the TV on until 2 s of frames vote otherwise.** On an early prototype of the screen reading, this added true watching in watching scenes (141 → 148 s) but more false watching in two-person scenes (12.9 → 20.3 s) and negatives (3.8 → 5.5 s), because it carries `on` past the moment a TV is switched off.
 - **A stricter facing angle** (MIN_FACE_COS 0.25 → 0.4–0.7). Each step removed less false watching than true: at 0.7, watching scenes lost 12.7 s inside the labels and only 4.3 s outside, and two-person scenes lost 11.0 s inside and nothing outside.
 - **A minimum look of 1–3 s before counting.** Removing the brief looks that make up most remaining false watching also removed 29–67% of true watching in watching scenes (132 → 94 s at 1 s, 43 s at 3 s).

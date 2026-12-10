@@ -1,7 +1,8 @@
 """Pet feeding visits at a configured bowl area.
 
-A pet is at the bowl while at least BOWL_SHARE of the bowl area lies inside its box and it isn't moving: a pet
-walking past the bowl crosses it, but its box centre keeps moving. A visit starts the first time a pet track is at the
+A pet is at the bowl while at least BOWL_SHARE of the bowl area lies inside its box and its box isn't travelling: a
+pet walking past the bowl crosses it, but its box keeps moving across the frame. A pet eating moves its head and
+body in place, which is not travelling. A visit starts the first time a pet track is at the
 bowl and ends when it has been away for more than RETURN_SECONDS, so looking up from the bowl or stepping back
 briefly stays one visit. A visit with less than MIN_VISIT_SECONDS at the bowl is dropped as passing by. A person at
 the bowl, refilling it, is not a pet and makes no visit. A water bowl looks the same as a food bowl, so drinking at
@@ -13,11 +14,9 @@ from datetime import datetime, timedelta, timezone
 
 if __package__:
     from .arrivals import box_pixels, parse_box
-    from .pets import MOVING
     from .sleep import share_inside
 else:
     from arrivals import box_pixels, parse_box
-    from pets import MOVING
     from sleep import share_inside
 
 BOWL_SHARE = .5
@@ -64,8 +63,8 @@ class BowlVisits:
         self.close()
         self.bowl = bowl
 
-    def observe(self, frame_size, pets, states, now):
-        """Record pets [(track, xyxy, species)] with their activity {track: reading} at time now.
+    def observe(self, frame_size, pets, travelling, now):
+        """Record pets [(track, xyxy, species)] and the tracks whose boxes are travelling across the frame at time now.
 
         Returns the tracks at the bowl now, or None without a bowl area.
         """
@@ -75,7 +74,7 @@ class BowlVisits:
             return None
         bowl = box_pixels(self.bowl, *frame_size)
         here = {track: species for track, box, species in pets
-                if at_bowl(box, bowl) and states.get(track) != MOVING}
+                if at_bowl(box, bowl) and track not in travelling}
         for track in list(self.at_bowl):
             if track not in here:
                 del self.at_bowl[track]

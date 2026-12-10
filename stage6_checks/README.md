@@ -36,6 +36,7 @@ Each labeled state counts only where both GMDCSA24 annotations agree, as in `sta
 | Labeled state | Seconds | Still | Active | Out of bed | Uncertain |
 |---|---|---|---|---|---|
 | Lying on the bed | 26.0 | 43% → **52%** | 9% → 10% | 2% → **0%** | 47% → 38% |
+| Lying on the bed, from 2 s in | 9.7 | **88.5%** | 0% | 0% | 11.5% |
 | Sitting | 245.6 | 10% → 12% | 78% | 2% | 10% → 8% |
 | Walking or standing | 146.6 | 0.3% | 71% | 21% | 8% |
 | Lying on the floor | 0.3 | 100% | | | |
@@ -43,7 +44,7 @@ Each labeled state counts only where both GMDCSA24 annotations agree, as in `sta
 What the numbers show:
 
 - **Lying on the bed is never read out of bed now.** The first version lost an occupant the tracker hadn't named: in Subject 4 ADL 10 the detector found the person lying in bed without a track ID, then lost them, and the bed read empty.
-- **Most remaining uncertain time while lying is settling.** The clips end seconds after the person lies down. For about a second after lying down, the motion window still includes the movement of lying down, which falls between still and active. A night's 10-minute onset rule isn't affected by this.
+- **The 52% is the lying down, not the lying.** The clips end 5 to 30 seconds after the person lies down, so most labeled lying is the person getting into position. Counting each labeled span only from 2 seconds in, once that movement has left the motion window, lying reads still 88.5% of the time and never active or out of bed. The 11.5% left is one clip (Subject 4 ADL 10) where the person is still adjusting: the bed's movement reads 1.5 to 2.6 there, against 0.2 to 1.0 when a person lies still, so it's read correctly as not yet still. Only 9.7 seconds remain after the cut, so this shows where the missing half went; it doesn't measure a night.
 - **Walking or standing is almost never still in bed (0.3%).** It reads active when the person stands within the bed area, because a standing person in front of the bed overlaps it, and out of bed otherwise. Active is awake, so this never adds sleep, but it can add awake-in-bed time.
 - **Sitting quietly reads still 12% of the time.** That's when the posture estimate can't tell the person is sitting and the bed barely moves. This is the known weakness of movement-based sleep estimates: quiet wakefulness looks like sleep. Ten minutes of it would start a sleep episode.
 - **Lying on the floor has too little data.** Only 0.3 s of floor lying falls in a clip with a bed area, so these clips can't show whether floor lying stays out of bed.

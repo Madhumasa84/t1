@@ -86,6 +86,23 @@ def test_lighting_changes_camera_movement_and_darkness_are_unreadable_not_flagge
     assert activity.items == []
 
 
+def test_a_lamp_switched_with_nobody_near_is_not_flagged_and_one_that_keeps_flashing_is():
+    def lamp(on):
+        frame = scene(texture=True)
+        if on:
+            frame[40:160, 440:600] = np.minimum(frame[40:160, 440:600].astype(int) + 90, 255)
+        return frame
+
+    activity = UnexplainedActivity()
+    # A lamp in the corner comes on by a timer and stays on: the change is over within the second compared.
+    readings, now = play(activity, [lamp(False)] * 20 + [lamp(True)] * 120)
+    assert 0 < readings.count(UNEXPLAINED) <= 1 / STEP and activity.open is None
+    # A light that keeps flashing for 20 seconds is sustained change nothing explains, and is one item to look at.
+    play(activity, [lamp((index // 4) % 2 == 0) for index in range(80)], now)
+    activity.close()
+    assert len(activity.items) == 1
+
+
 def test_quiet_for_half_a_minute_separates_incidents_and_a_short_pause_does_not():
     activity = UnexplainedActivity()
     now = 0.0

@@ -62,7 +62,15 @@ So with these thresholds, someone sitting at a table for 10 minutes without eati
 ## Limits
 
 - **No real meal has been measured.** The merge criteria need household recordings with a meal log: breakfast, a snack, two diners, someone sitting at the table without eating, and a meal across lost coverage.
-- **Gestures need a second signal.** The likely fix is to require food, a cup or cutlery near the hand. The detector already knows cup, fork, knife, spoon, bowl, sandwich and pizza. Per-person labels would also be needed to measure it.
+- **Gestures need a second signal, and the detector's food and tableware classes aren't it.** I ran the detector on the 10 sample clips for cups, bottles, glasses, cutlery, bowls and food, about 5 frames a second, and checked each frame for one of them within 0.6 shoulder widths of a readable person's nose, or 0.4 of a wrist:
+
+  | Labeled | Frames | Drink container in hand | At the mouth | Food or cutlery in hand | At the mouth |
+  |---|---|---|---|---|---|
+  | Eating | 655 | 6% | 1% | 0% | 0% |
+  | Drinking | 188 | 21% | 9% | 23% | 22% |
+  | Neither | 573 | 5% | 1% | 2% | 2% |
+
+  Food is never found while someone eats: a sandwich or a bag of crisps in a hand at room distance isn't detected at all. A cup reaches the mouth in 9% of drinking frames, and the "food" during drinking is a glass detected as a bowl. Requiring an object near the hand would remove nearly every real bite, so nothing was changed. Telling eating from drinking needs a model trained for hands and what they hold, and per-person labels to measure it.
 - **Eating away from the table isn't a meal.** Only time at the table area counts, so eating on a sofa adds nothing.
 
 ## Reproduce

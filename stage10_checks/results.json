@@ -3,23 +3,24 @@
  "by_label": {
   "moving": {
    "seconds": 37.41,
-   "moving": 0.071,
-   "resting": 0.548,
+   "moving": 0.585,
+   "resting": 0.045,
    "carried": 0.005,
-   "unread": 0.061,
+   "unread": 0.05,
    "not tracked": 0.314
   },
   "resting": {
    "seconds": 75.13,
-   "moving": 0.037,
-   "resting": 0.85,
+   "moving": 0.135,
+   "resting": 0.597,
+   "still": 0.17,
    "carried": 0.001,
-   "unread": 0.096,
+   "unread": 0.081,
    "not tracked": 0.016
   },
   "sleeping": {
    "seconds": 36.52,
-   "resting": 0.945,
+   "still": 0.945,
    "unread": 0.055
   }
  }

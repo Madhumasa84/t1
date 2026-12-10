@@ -1,0 +1,134 @@
+{
+ "clips": {
+  "22702": {
+   "path": "videos/stage9-holdout/mixkit_22702.mp4",
+   "sha256": "9952fbb8b5155ed1ff9b2b1f471f85a34bfde091f67b44bef3632cf8a4b2ea0d",
+   "source": "https://mixkit.co/free-stock-video/cat-eating-from-a-bowl-22702/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "feeding",
+       0,
+       29.2
+      ]
+     ]
+    }
+   ],
+   "note": "A cat at a metal bowl throughout: it eats, sits up behind the bowl looking at the camera from 9 to 25 seconds, and eats again."
+  },
+  "33017": {
+   "path": "videos/stage9-holdout/mixkit_33017.mp4",
+   "sha256": "05908e6e61c57ac219fae681f05519f8d4ccd369222ebd11b84c1f1b7cdf0b18",
+   "source": "https://mixkit.co/free-stock-video/hungry-puppies-eating-together-33017/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "feeding",
+       0,
+       19.5
+      ]
+     ]
+    },
+    {
+     "species": "dog",
+     "states": [
+      [
+       "feeding",
+       0,
+       19.5
+      ]
+     ]
+    },
+    {
+     "species": "dog",
+     "states": [
+      [
+       "feeding",
+       0,
+       19.5
+      ]
+     ]
+    }
+   ],
+   "note": "Three puppies eating from one bowl throughout."
+  },
+  "33160": {
+   "path": "videos/stage9-holdout/mixkit_33160.mp4",
+   "sha256": "00780f8ece4d6ed57774db6f3d0385ff28ce49229bebc761faa1f2fdb713e5dd",
+   "source": "https://mixkit.co/free-stock-video/little-puppies-eating-33160/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "feeding",
+       0,
+       15.0
+      ]
+     ]
+    },
+    {
+     "species": "dog",
+     "states": [
+      [
+       "feeding",
+       11.5,
+       15.0
+      ]
+     ]
+    }
+   ],
+   "note": "A puppy eating throughout; a second puppy joins it from 11.5 seconds."
+  },
+  "48931": {
+   "path": "videos/stage9-holdout/mixkit_48931.mp4",
+   "sha256": "ca1135827c93f1a0ff54a1ae6b7405fb41d9dab4a37ec2943d4b552affd94fc1",
+   "source": "https://mixkit.co/free-stock-video/cat-eating-dry-cat-food-in-its-plate-48931/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "feeding",
+       0,
+       13.7
+      ]
+     ]
+    }
+   ],
+   "note": "A close-up of a cat eating from a bowl in front of it."
+  },
+  "48932": {
+   "path": "videos/stage9-holdout/mixkit_48932.mp4",
+   "sha256": "43f7c52ed1472b5d13ca9969aa883a61402f0109d45dee514a31a13b31546df3",
+   "source": "https://mixkit.co/free-stock-video/gray-cat-approaching-his-food-dish-to-eat-48932/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "moving",
+       2.0,
+       4.5
+      ],
+      [
+       "feeding",
+       4.5,
+       9.6
+      ]
+     ]
+    }
+   ],
+   "note": "A full bowl alone, then a cat walks up from behind and eats."
+  }
+ }
+}

@@ -12,7 +12,7 @@ from ultralytics.engine.results import Results
 from home_tower import camera_server, compare_video as video
 from home_tower.presence import PresenceHistory
 from home_tower.tv import (
-    AUTO, AWAY, CHANGE_SECONDS, TOWARD, TV_OFF, TV_ON, UNCERTAIN, WATCHING,
+    AUTO, AWAY, CARRY_SECONDS, CHANGE_SECONDS, NOT_WATCHING, TOWARD, TV_OFF, TV_ON, UNCERTAIN, WATCHING,
     TvWatchTracker, estimate_viewing_direction, parse_tv, parse_tv_state, read_screen, screen_features, screen_sample,
 )
 
@@ -290,15 +290,60 @@ def test_uncertain_intervals_recorded_when_tv_state_or_direction_unclear():
     # TV state uncertain (a dim screen not yet comparable) + facing toward -> recorded as uncertain watch time.
     for t in (0.0, 0.2, 0.4):
         tracker.observe(dim_frame, [(1, VIEWER_1_BOX, j_toward)], [], t)
-    # TV turns on while face occluded -> still uncertain watch time, then looks at TV at 2.0 -> watching.
-    for t in (1.2, 1.6):
+    # TV turns on once the face has been hidden for longer than a direction is carried -> still uncertain watch
+    # time, then looks at TV at 4.0 -> watching.
+    for t in (2.6, 3.0, 3.6):
         tracker.observe(on_frame, [(1, VIEWER_1_BOX, j_hidden)], [], t)
-    for t in (2.0, 2.5, 4.0):
+    for t in (4.0, 4.5, 6.0):
         tracker.observe(on_frame, [(1, VIEWER_1_BOX, j_toward)], [], t)
-    tracker.close(5.0)
+    tracker.close(7.0)
     summary = tracker.report()["watch_time_by_track_id"][1]
     assert summary["watching_seconds"] == pytest.approx(2.5, abs=0.002)
-    assert summary["uncertain_seconds"] == pytest.approx(2.5, abs=0.002)
+    assert summary["uncertain_seconds"] == pytest.approx(4.5, abs=0.002)
+
+
+def test_readings_are_carried_through_brief_gaps_and_no_further():
+    tv_px = TV_PIXELS
+    on, off = {"brightness": 1.5, "change": None}, {"brightness": .1, "change": .2}
+    viewer = {name: [(1, VIEWER_1_BOX, make_joints(VIEWER_1_BOX, name))]
+              for name in ("toward_left", "away_right", "hidden")}
+    unclear = make_joints(VIEWER_1_BOX, "toward_left")
+    unclear[3] = [0, 0, 0]  # a nose and an eye but nothing to tell which way they point
+    unclear[5] = [0, 0, 0]
+
+    def states(frames):
+        tracker = TvWatchTracker(TV_REGION)
+        return [tracker.update(features, tv_px, people, t).get(1) for t, features, people in frames]
+
+    # A head keeps its direction while its face can't be read, for CARRY_SECONDS after the last reading.
+    watched = states([(0.0, on, viewer["toward_left"]), (0.5, on, viewer["toward_left"]),
+                      (1.5, on, viewer["hidden"]), (0.5 + CARRY_SECONDS, on, viewer["hidden"]),
+                      (0.9 + CARRY_SECONDS, on, viewer["hidden"]), (1.3 + CARRY_SECONDS, on, viewer["hidden"])])
+    assert watched == [UNCERTAIN, WATCHING, WATCHING, WATCHING, WATCHING, UNCERTAIN]
+    # A head turned away stays turned away: no watching and nothing to review while it is hidden.
+    assert states([(0.0, on, viewer["away_right"]), (0.5, on, viewer["hidden"]),
+                   (1.5, on, viewer["hidden"])]) == [NOT_WATCHING] * 3
+    # A face that is seen but unclear replaces the carried direction at once.
+    assert states([(0.0, on, viewer["toward_left"]), (0.5, on, viewer["toward_left"]),
+                   (1.0, on, [(1, VIEWER_1_BOX, unclear)]), (1.5, on, viewer["hidden"])])[-1] == UNCERTAIN
+
+    # A screen read as on stays on while it can't be read, for CARRY_SECONDS after the last reading.
+    hidden_screen = states([(0.0, on, viewer["toward_left"]), (0.5, on, viewer["toward_left"]),
+                            (1.5, None, viewer["toward_left"]), (0.5 + CARRY_SECONDS, None, viewer["toward_left"]),
+                            (0.9 + CARRY_SECONDS, None, viewer["toward_left"]),
+                            (1.3 + CARRY_SECONDS, None, viewer["toward_left"])])
+    assert hidden_screen == [UNCERTAIN, WATCHING, WATCHING, WATCHING, WATCHING, UNCERTAIN]
+    # A screen switched off before it is hidden is never carried as on.
+    assert states([(0.0, on, viewer["toward_left"]), (0.5, on, viewer["toward_left"]),
+                   (1.0, off, viewer["toward_left"]), (1.5, None, viewer["toward_left"]),
+                   (2.0, None, viewer["toward_left"])]) == [UNCERTAIN, WATCHING, NOT_WATCHING, NOT_WATCHING, UNCERTAIN]
+
+    # Nothing is carried across a camera gap.
+    tracker = TvWatchTracker(TV_REGION)
+    tracker.update(on, tv_px, viewer["toward_left"], 0.0)
+    tracker.update(on, tv_px, viewer["toward_left"], 0.5)
+    tracker.reset_coverage()
+    assert tracker.update(None, tv_px, viewer["hidden"], 1.0) == {1: UNCERTAIN}
 
 
 def test_two_viewers_watching_then_one_leaves_and_household_totals_match(tv_server):
@@ -428,7 +473,7 @@ def test_on_screen_actor_ignored_and_occluded_tv_is_uncertain(tv_room):
 
     # Real person walks right in front of an off TV: occluded screen reads uncertain, never ON.
     in_front = [20, 80, 180, 440]
-    in_view = room.show(7.0, [(2, in_front, make_joints(in_front, "toward_left"))], screen="on")
+    in_view = room.show(5.5 + CARRY_SECONDS + .5, [(2, in_front, make_joints(in_front, "toward_left"))], screen="on")
     assert preview.tv_tracker.last_screen_state == UNCERTAIN
     assert in_view[1]["watch_state"] == UNCERTAIN
     room.close()

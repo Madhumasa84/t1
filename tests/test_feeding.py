@@ -2,20 +2,20 @@ import pytest
 
 from home_tower import feeding
 from home_tower.feeding import BowlVisits
-from home_tower.pets import MOVING, RESTING
 
 SIZE = (600, 400)
 BOWL = [.5, .7, .6, .8]  # pixels 300-360 x 280-320
 AT_BOWL = [280, 250, 380, 330]
 BESIDE = [100, 250, 200, 330]
+TRAVELLING, STAYING = True, False
 
 
 def play(visits, frames, start=0.0, step=.5):
-    """Observe each frame's [(track, box, species, activity)] at step-second intervals; returns the next time."""
+    """Observe each frame's [(track, box, species, travelling)] at step-second intervals; returns the next time."""
     now = start
     for pets in frames:
         visits.observe(SIZE, [(track, box, species) for track, box, species, _ in pets],
-                       {track: activity for track, _, _, activity in pets}, now)
+                       {track for track, _, _, travelling in pets if travelling}, now)
         now += step
     return now
 
@@ -26,26 +26,26 @@ def spans(visits):
 
 def test_a_sustained_stop_at_the_bowl_is_one_visit_and_looking_up_keeps_it():
     visits = BowlVisits(BOWL)
-    now = play(visits, [[(1, AT_BOWL, "dog", RESTING)]] * 12)  # 0-6 s at the bowl
-    now = play(visits, [[(1, BESIDE, "dog", RESTING)]] * 4, now)  # looks away 6-8 s
-    now = play(visits, [[(1, AT_BOWL, "dog", RESTING)]] * 6, now)  # back 8-11 s
+    now = play(visits, [[(1, AT_BOWL, "dog", STAYING)]] * 12)  # 0-6 s at the bowl
+    now = play(visits, [[(1, BESIDE, "dog", STAYING)]] * 4, now)  # looks away 6-8 s
+    now = play(visits, [[(1, AT_BOWL, "dog", STAYING)]] * 6, now)  # back 8-11 s
     visits.close(now)
     assert spans(visits) == [(1, "dog", 0.0, 11.0, 9.0)]
 
 
 def test_walking_past_or_a_short_stop_is_not_a_visit():
     visits = BowlVisits(BOWL)
-    now = play(visits, [[(1, AT_BOWL, "cat", MOVING)]] * 20)  # crosses the bowl while moving
-    now = play(visits, [[(1, AT_BOWL, "cat", RESTING)]] * 6, now)  # stops for 3 s
+    now = play(visits, [[(1, AT_BOWL, "cat", TRAVELLING)]] * 20)  # crosses the bowl without stopping
+    now = play(visits, [[(1, AT_BOWL, "cat", STAYING)]] * 6, now)  # stops for 3 s
     visits.close(now)
     assert visits.visits == []
 
 
 def test_a_return_after_a_minute_is_a_second_visit():
     visits = BowlVisits(BOWL)
-    now = play(visits, [[(1, AT_BOWL, "dog", RESTING)]] * 12)
+    now = play(visits, [[(1, AT_BOWL, "dog", STAYING)]] * 12)
     now = play(visits, [[]] * 125, now)  # gone for 62.5 s
-    now = play(visits, [[(1, AT_BOWL, "dog", RESTING)]] * 12, now)
+    now = play(visits, [[(1, AT_BOWL, "dog", STAYING)]] * 12, now)
     visits.close(now)
     assert [(start, end) for _, _, start, end, _ in spans(visits)] == [(0.0, 6.0), (68.5, 74.5)]
 
@@ -53,17 +53,17 @@ def test_a_return_after_a_minute_is_a_second_visit():
 def test_two_pets_sharing_the_bowl_each_get_a_visit_and_people_make_none():
     visits = BowlVisits(BOWL)
     # The detector never gives people to the bowl: a person refilling it is not in the pet list.
-    now = play(visits, [[(1, AT_BOWL, "cat", RESTING), (2, [290, 260, 370, 340], "cat", RESTING)]] * 14)
+    now = play(visits, [[(1, AT_BOWL, "cat", STAYING), (2, [290, 260, 370, 340], "cat", STAYING)]] * 14)
     visits.close(now)
     assert [(track, seconds) for track, _, _, _, seconds in spans(visits)] == [(1, 7.0), (2, 7.0)]
 
 
 def test_coverage_ending_ends_the_visit_and_no_bowl_reads_nothing():
     visits = BowlVisits(BOWL)
-    now = play(visits, [[(1, AT_BOWL, "dog", None)]] * 12)  # unread pets can be at the bowl
+    now = play(visits, [[(1, AT_BOWL, "dog", STAYING)]] * 12)
     visits.close()
     assert spans(visits) == [(1, "dog", 0.0, 5.5, 5.5)]
-    assert BowlVisits(None).observe(SIZE, [(1, AT_BOWL, "dog")], {}, now) is None
+    assert BowlVisits(None).observe(SIZE, [(1, AT_BOWL, "dog")], set(), now) is None
     assert feeding.parse_bowl("0.5, 0.7, 0.6, 0.8") == BOWL
     with pytest.raises(ValueError):
         feeding.parse_bowl([.6, .7, .5, .8])
@@ -76,7 +76,7 @@ def test_review_overlay_draws_the_bowl_and_who_is_at_it(monkeypatch):
     labels = []
     monkeypatch.setattr(video, "_outlined_text", lambda view, text, position, color=None: labels.append(text))
     visits = BowlVisits(BOWL)
-    play(visits, [[(1, AT_BOWL, "dog", RESTING)]])
+    play(visits, [[(1, AT_BOWL, "dog", STAYING)]])
     video.draw_review(np.zeros((400, 600, 3), np.uint8), [], {}, {}, TvWatchTracker(None), set(), 0.0,
                       bowl_visits=visits)
     assert labels == ["bowl, 1 at it"]
@@ -140,9 +140,9 @@ def test_frontal_and_closeup_views_reaching_down_into_the_bowl_count_as_visits()
     frontal = [285, 100, 375, 284]
     behind = [285, 100, 375, 278]
     below = [285, 315, 375, 390]
-    now = play(visits, [[(1, behind, "dog", RESTING)]] * 12)
-    now = play(visits, [[(1, below, "dog", RESTING)]] * 12, now)
+    now = play(visits, [[(1, behind, "dog", STAYING)]] * 12)
+    now = play(visits, [[(1, below, "dog", STAYING)]] * 12, now)
     assert visits.visits == []
-    now = play(visits, [[(1, frontal, "dog", RESTING)]] * 12, now)
+    now = play(visits, [[(1, frontal, "dog", STAYING)]] * 12, now)
     visits.close(now)
     assert len(spans(visits)) == 1 and spans(visits)[0][4] == 6.0

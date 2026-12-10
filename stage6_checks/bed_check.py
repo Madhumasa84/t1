@@ -39,6 +39,10 @@ STATES = {
     "sitting": ({"Sitting"}, {"sitting", "other"}),
     "upright": ({"Walking", "Standing"}, {"walk", "standing"}),
 }
+# The clips end seconds after the person lies down, so much of the labeled lying is the lying down itself. Lying is
+# also scored from this long into each labeled span, once the movement of getting into bed has left the motion window.
+SETTLED_SECONDS = 2.0
+SETTLED = f"lying on the bed, {SETTLED_SECONDS:g} s in"
 # Clips whose labeled sleeping is on the floor, from the dataset's descriptions.
 FLOOR = {"Subject_3/ADL/08", "Subject_3/ADL/09"}
 # Proposals that are not the bed, found by drawing every proposal on its clip before any run: a sliver at the frame's
@@ -125,6 +129,9 @@ def score(clips, frames):
                     overlap = min(t1, s1) - max(t0, s0)
                     if overlap > 0:
                         totals[key][kind] += overlap
+                    settled = min(t1, s1) - max(t0, s0 + SETTLED_SECONDS)
+                    if key == "lying on the bed" and settled > 0:
+                        totals[SETTLED][kind] += settled
     return {state: {"seconds": round(sum(kinds.values()), 2),
                     "share_by_reading": {kind: round(seconds / sum(kinds.values()), 3)
                                          for kind, seconds in sorted(kinds.items())}}

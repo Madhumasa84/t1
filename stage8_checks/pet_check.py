@@ -1,12 +1,15 @@
-"""Stage 8 check: how pet activity reads 10 labeled Mixkit pet clips.
+"""Stage 8 check: how pet activity reads 10 labeled Mixkit pet clips, and 13 more held out to test it.
 
     python stage8_checks/pet_check.py --run     run the saved-video pipeline on the SAMPLE clips and save each frame's
                                                 pet readings (needs models)
     python stage8_checks/pet_check.py --check   rescore the saved readings without models or videos
 
-Each frame's tracked pets are saved with their species, segment and activity reading. For clips with one labeled pet,
-each labeled second is scored by what the pet was read as: moving, resting, carried, unread (tracked, but its first
-second of motion history isn't there yet), or not tracked. Labeled feeding, drinking and sleeping are Stages 9 and 10,
+With --holdout, both read the 13 clips in holdout_labels.json instead: clips fetched and labeled after the readings
+were settled on the SAMPLE clips, so they test the readings on footage that had no part in choosing them.
+
+Each frame's tracked pets are saved with their species, segment, activity reading and body speed. For clips with one
+labeled pet, each labeled second is scored by what the pet was read as: moving, resting, still, carried, unread
+(tracked, but its first second of motion history isn't there yet), or not tracked. Labeled feeding, drinking and sleeping are Stages 9 and 10,
 so they are listed apart. For clips with two pets, which tracks and segments held each pet is listed for review: a
 segment must end where the pets crowd each other, so neither pet's activity is attributed across a crossing.
 """
@@ -28,6 +31,9 @@ from home_tower import pets  # noqa: E402
 LABELS = HERE / "labels.json"
 FRAMES = HERE / "frames.json.gz"
 RESULTS = HERE / "results.json"
+HOLDOUT_LABELS = HERE / "holdout_labels.json"
+HOLDOUT_FRAMES = HERE / "holdout_frames.json.gz"
+HOLDOUT_RESULTS = HERE / "holdout_results.json"
 READINGS = (*pets.ACTIVITIES, "unread", "not tracked")
 # The 10 clips --run reads, chosen from the labels before any run: 5 medium and 5 hard.
 SAMPLE = {
@@ -53,7 +59,8 @@ def run(clips, names=SAMPLE, frames_path=FRAMES):
     def observe(self, frame, result, people_boxes, now, low_confidence):
         states = original(self, frame, result, people_boxes, now, low_confidence)
         saved_rows.append([round(now, 4), [[track, [round(value, 1) for value in box], species,
-                                            self.last_segments.get(track), states.get(track)]
+                                            self.last_segments.get(track), states.get(track),
+                                            round(self.last_speeds[track], 4) if track in self.last_speeds else None]
                                            for track, box, species in self.last_pets],
                            len(people_boxes)])
         return states
@@ -90,7 +97,7 @@ def score(clips, frames):
         tracks = defaultdict(lambda: {"species": None, "segments": set(), "seconds": 0.0, "first": None, "last": None})
         for index, (now, seen, _) in enumerate(rows):
             until = rows[index + 1][0] if index + 1 < len(rows) else end
-            for track, _, kind, segment, _ in seen:
+            for track, _, kind, segment, *_ in seen:
                 info = tracks[track]
                 info["species"] = kind
                 info["seconds"] += until - now
@@ -133,18 +140,21 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", action="store_true")
     mode.add_argument("--check", action="store_true")
+    parser.add_argument("--holdout", action="store_true")
     args = parser.parse_args()
-    clips = json.loads(LABELS.read_text())["clips"]
+    labels, frames_path, results_path = ((HOLDOUT_LABELS, HOLDOUT_FRAMES, HOLDOUT_RESULTS) if args.holdout
+                                         else (LABELS, FRAMES, RESULTS))
+    clips = json.loads(labels.read_text())["clips"]
     if args.run:
-        run(clips)
-    with gzip.open(FRAMES) as source:
+        run(clips, clips if args.holdout else SAMPLE, frames_path)
+    with gzip.open(frames_path) as source:
         frames = json.load(source)["clips"]
     results = {"clips": len(frames), **score(clips, frames)}
     text = json.dumps(results, indent=1) + "\n"
-    if args.check and RESULTS.exists() and RESULTS.read_text() != text:
+    if args.check and results_path.exists() and results_path.read_text() != text:
         print(text)
-        sys.exit(f"{RESULTS} differs from the replay")
-    RESULTS.write_text(text)
+        sys.exit(f"{results_path} differs from the replay")
+    results_path.write_text(text)
     print(text)
 
 

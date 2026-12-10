@@ -452,7 +452,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                             boxes = person_boxes(gate_people, track_ids)
                             segment_ids = segments.observe(boxes, timestamp)
                             pet_activity.observe(frame, result, boxes, timestamp, tracker.args.track_low_thresh)
-                            bowl_visits.observe((width, height), pet_activity.last_pets, pet_activity.states,
+                            bowl_visits.observe((width, height), pet_activity.last_pets, pet_activity.travelling,
                                                 timestamp)
                             unexplained.observe(frame, explaining_boxes(result, tv_tracker.active_tv_box(width, height)),
                                                 timestamp)

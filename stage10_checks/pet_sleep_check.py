@@ -4,10 +4,10 @@
     python stage10_checks/pet_sleep_check.py --check   rescore the saved readings without models or videos
 
 Mixkit clips last 10-25 seconds, far too short for the 5-minute sleep onset, so this checks what each labeled second
-is read as, not sleep episodes; those are tested on hand-worked timelines in tests/test_pet_sleep.py. A resting
-reading is the only one that can become sleep, so the question is how much labeled sleep reads resting, and how much
-labeled quiet wakefulness reads resting too. Seven clips reuse Stage 8's saved readings; this folder saves the other
-three. Labels are Stage 8's.
+is read as, not sleep episodes; those are tested on hand-worked timelines in tests/test_pet_sleep.py. A still
+reading is the only one that can become sleep, so the question is how much labeled sleep reads still, and how much
+labeled quiet wakefulness reads still too. Seven clips reuse Stage 8's saved readings; this folder saves the other
+three. Labels are Stage 8's. Stage 8's held-out clips (pet_check.py --holdout) test the same readings on new footage.
 """
 
 import argparse

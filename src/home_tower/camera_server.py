@@ -277,7 +277,7 @@ class CameraPreview:
         segments = self.segments.observe(boxes, now)
         self.pet_activity.observe(frame, detection, boxes, now, self.tracker.args.track_low_thresh)
         self.bowl_visits.observe((frame.shape[1], frame.shape[0]), self.pet_activity.last_pets,
-                                 self.pet_activity.states, now)
+                                 self.pet_activity.travelling, now)
         self.unexplained.observe(frame, review.explaining_boxes(
             detection, self.tv_tracker.active_tv_box(frame.shape[1], frame.shape[0])), now)
         for track, segment in segments.items():

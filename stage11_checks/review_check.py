@@ -7,6 +7,9 @@ None of the clips has movement that nothing explains, so every review item is a 
 blind, with no person, pet or TV boxes, as if the detector had missed everything: then each stretch of people moving is
 sustained unexplained movement, and should give one item per incident, not one per burst. The saved readings are
 replayed through the incident rule, so --check rescores without frames.
+
+With --unattended, both read the 9 Mixkit clips in UNATTENDED instead: things moving or lights flashing with no person,
+pet or TV to explain them. Each was labeled with what it should raise before it was read.
 """
 
 import argparse
@@ -39,10 +42,26 @@ SAMPLE = {
     "543": ("videos/stage8-mixkit/mixkit_543.mp4", "hard: the camera dollies past a post with a dog behind it"),
     "3097": ("videos/stage8-mixkit/mixkit_3097.mp4", "hard: a puppy at night filmed by a moving camera"),
 }
+UNATTENDED_FRAMES = HERE / "unattended_frames.json.gz"
+UNATTENDED_RESULTS = HERE / "unattended_results.json"
+# Clip -> (path, what it shows, whether it should raise a review item). None: no item can be expected either way.
+UNATTENDED = {
+    "29445": ("videos/stage11-mixkit/mixkit_29445.mp4", "laundry blowing on a line for 18 s, fixed camera", True),
+    "45121": ("videos/stage11-mixkit/mixkit_45121.mp4", "a washing machine drum turning for most of 21 s", True),
+    "45203": ("videos/stage11-mixkit/mixkit_45203.mp4", "a washing machine drum spinning, then tumbling, 30 s", True),
+    "3977": ("videos/stage11-mixkit/mixkit_3977.mp4", "a curtain swaying by a window: 11 s, too short for an item",
+             None),
+    "3978": ("videos/stage11-mixkit/mixkit_3978.mp4", "a curtain swaying at night: 11 s, too short for an item", None),
+    "20241": ("videos/stage11-mixkit/mixkit_20241.mp4", "filmed inside a washing machine: the whole picture moves",
+              False),
+    "29431": ("videos/stage11-mixkit/mixkit_29431.mp4", "a display of flashing lights at night, nothing moving", False),
+    "19550": ("videos/stage11-mixkit/mixkit_19550.mp4", "lights flashing behind candles, nothing moving", False),
+    "12550": ("videos/stage11-mixkit/mixkit_12550.mp4", "out-of-focus tree lights twinkling, nothing moving", False),
+}
 CLOSE = "close"
 
 
-def run():
+def run(sample=SAMPLE, target_path=FRAMES):
     from home_tower import compare_video as video
     logs = {}
     original_read, original_observe, original_close = (review.UnexplainedActivity._read,
@@ -71,7 +90,7 @@ def run():
     models = video.load_models((video.POSE_GATE_MODEL, video.MODELS[-1]))
     saved = {}
     with tempfile.TemporaryDirectory() as output:
-        for name, (relative, _) in SAMPLE.items():
+        for name, (relative, *_) in sample.items():
             path = ROOT / relative
             logs.clear()
             created = []
@@ -88,7 +107,7 @@ def run():
             saved[name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                            "explained": logs.get(id(main), []), "blind": logs.get(id(main.blind), [])}
             print(f"{name}: {len(saved[name]['explained'])} readings", flush=True)
-    with gzip.GzipFile(FRAMES, "wb", mtime=0) as target:
+    with gzip.GzipFile(target_path, "wb", mtime=0) as target:
         target.write(json.dumps({"clips": saved}, separators=(",", ":")).encode())
 
 
@@ -115,22 +134,37 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", action="store_true")
     mode.add_argument("--check", action="store_true")
+    parser.add_argument("--unattended", action="store_true")
     args = parser.parse_args()
+    frames_path, results_path = (UNATTENDED_FRAMES, UNATTENDED_RESULTS) if args.unattended else (FRAMES, RESULTS)
     if args.run:
-        run()
-    with gzip.open(FRAMES) as source:
+        run(UNATTENDED if args.unattended else SAMPLE, frames_path)
+    with gzip.open(frames_path) as source:
         frames = json.load(source)["clips"]
     clips = {name: {"explained": replay(saved["explained"]), "blind": replay(saved["blind"])}
              for name, saved in frames.items()}
-    results = {"clips": len(clips),
-               "false_alert_items": sum(len(clip["explained"]["items"]) for clip in clips.values()),
-               "blind_items": sum(len(clip["blind"]["items"]) for clip in clips.values()),
-               "by_clip": clips}
+    if args.unattended:
+        for name, clip in clips.items():
+            clip["should_raise_an_item"] = UNATTENDED[name][2]
+        expected = {name: clip for name, clip in clips.items() if clip["should_raise_an_item"] is not None}
+        results = {"clips": len(clips),
+                   "movement_clips_flagged": [sum(bool(clip["explained"]["items"]) for clip in expected.values()
+                                                  if clip["should_raise_an_item"]),
+                                              sum(clip["should_raise_an_item"] for clip in expected.values())],
+                   "other_clips_flagged": [sum(bool(clip["explained"]["items"]) for clip in expected.values()
+                                               if not clip["should_raise_an_item"]),
+                                           sum(not clip["should_raise_an_item"] for clip in expected.values())],
+                   "by_clip": clips}
+    else:
+        results = {"clips": len(clips),
+                   "false_alert_items": sum(len(clip["explained"]["items"]) for clip in clips.values()),
+                   "blind_items": sum(len(clip["blind"]["items"]) for clip in clips.values()),
+                   "by_clip": clips}
     text = json.dumps(results, indent=1) + "\n"
-    if args.check and RESULTS.exists() and RESULTS.read_text() != text:
+    if args.check and results_path.exists() and results_path.read_text() != text:
         print(text)
-        sys.exit(f"{RESULTS} differs from the replay")
-    RESULTS.write_text(text)
+        sys.exit(f"{results_path} differs from the replay")
+    results_path.write_text(text)
     print(text)
 
 

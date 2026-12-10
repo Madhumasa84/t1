@@ -77,9 +77,9 @@ Make your change on a branch. In your pull request, describe what changed, which
 | [Stage 5 checks](stage5_checks/README.md) | TV watch-time labels from Charades, how the screen is read, results and reproduction instructions |
 | [Stage 6 checks](stage6_checks/README.md) | How the bed is read, bed-reading results on GMDCSA24, limits and reproduction instructions |
 | [Stage 7 checks](stage7_checks/README.md) | How a meal is read, table and gesture results on 10 Charades clips, limits and reproduction instructions |
-| [Stage 8 checks](stage8_checks/README.md) | How a pet is read, pet activity results on 10 Mixkit clips, limits and reproduction instructions |
-| [Stage 9 checks](stage9_checks/README.md) | How a feeding visit is read, results on 5 bowl clips, limits and reproduction instructions |
+| [Stage 8 checks](stage8_checks/README.md) | How a pet is read, pet activity results on 10 Mixkit clips and 13 held-out ones, limits and reproduction instructions |
+| [Stage 9 checks](stage9_checks/README.md) | How a feeding visit is read, results on 5 bowl clips and 5 held-out ones, limits and reproduction instructions |
 | [Stage 10 checks](stage10_checks/README.md) | How pet sleep is read, readings of sleeping and resting pets on 10 clips, limits and reproduction instructions |
-| [Stage 11 checks](stage11_checks/README.md) | How unexplained activity is read, false alerts on 10 clips with lights and camera movement, limits and reproduction instructions |
+| [Stage 11 checks](stage11_checks/README.md) | How unexplained activity is read, false alerts on 10 clips with lights and camera movement, items raised on 9 clips with nobody there, limits and reproduction instructions |
 | [Stage 12 checks](stage12_checks/README.md) | How a day is summed up, reconciliation with the underlying events, limits and reproduction instructions |
 | [Tools](tools/) | Photo detection and COCO evaluation scripts |

@@ -9,6 +9,13 @@
     "uncertain": 0.383
    }
   },
+  "lying on the bed, 2 s in": {
+   "seconds": 9.71,
+   "share_by_reading": {
+    "still": 0.885,
+    "uncertain": 0.115
+   }
+  },
   "lying on the floor": {
    "seconds": 0.28,
    "share_by_reading": {

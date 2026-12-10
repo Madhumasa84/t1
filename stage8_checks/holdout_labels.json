@@ -1,0 +1,281 @@
+{
+ "clips": {
+  "32319": {
+   "path": "videos/stage8-holdout/mixkit_32319.mp4",
+   "sha256": "0c969a5b48e2708cc575bb430aa9e5525a33e9196698128f1f19231ddcdcf8a4",
+   "source": "https://mixkit.co/free-stock-video/cute-red-kitten-sleeping-in-the-couch-32319/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "sleeping",
+       0,
+       9.8
+      ]
+     ]
+    }
+   ],
+   "note": "Eyes closed throughout."
+  },
+  "45408": {
+   "path": "videos/stage8-holdout/mixkit_45408.mp4",
+   "sha256": "86a4b623416c19b5a8d373af48b69bd497acb8f035386381c98b59f34bf78819",
+   "source": "https://mixkit.co/free-stock-video/sleeping-cute-kitten-waking-up-slowly-from-a-nap-45408/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "sleeping",
+       0,
+       1.8
+      ],
+      [
+       "resting",
+       2.3,
+       12.0
+      ],
+      [
+       "moving",
+       12.0,
+       16.0
+      ],
+      [
+       "sleeping",
+       16.0,
+       27.5
+      ]
+     ]
+    }
+   ],
+   "note": "Wakes, lies awake blinking, turns over from 12 to 16 seconds and sleeps again."
+  },
+  "45405": {
+   "path": "videos/stage8-holdout/mixkit_45405.mp4",
+   "sha256": "adae45e8af061dd8f71742a89b4932b4c7e980a2f2c5de96d7f03d9ee8a928bc",
+   "source": "https://mixkit.co/free-stock-video/sleepy-grey-kitten-waking-up-from-a-nap-45405/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "sleeping",
+       0,
+       9.0
+      ],
+      [
+       "resting",
+       9.3,
+       13.8
+      ],
+      [
+       "sleeping",
+       14.3,
+       22.5
+      ]
+     ]
+    }
+   ],
+   "note": "A close-up: opens its eyes and lifts its head from 9.3 to 13.8 seconds."
+  },
+  "7054": {
+   "path": "videos/stage8-holdout/mixkit_7054.mp4",
+   "sha256": "2ea6230e007c7792015e2ec0d7cc86f83d7a3543e08c461bba9a30ee3b185531",
+   "source": "https://mixkit.co/free-stock-video/kitten-resting-at-home-7054/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "resting",
+       0,
+       22.5
+      ]
+     ]
+    }
+   ],
+   "note": "Lying awake on a cat tree, looking around."
+  },
+  "1548": {
+   "path": "videos/stage8-holdout/mixkit_1548.mp4",
+   "sha256": "49fa8f8f2e8928c68efc2a5a0985da68ce1f9f3b689ce3f3feba12edb76d52df",
+   "source": "https://mixkit.co/free-stock-video/panting-dog-1548/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       14.8
+      ]
+     ]
+    }
+   ],
+   "note": "A portrait close-up of a dog sitting and panting."
+  },
+  "50665": {
+   "path": "videos/stage8-holdout/mixkit_50665.mp4",
+   "sha256": "cc6a7706ff76cc4902ea762656e0f6957c684a10ce405c7b89ed5b39a41237cf",
+   "source": "https://mixkit.co/free-stock-video/a-young-pitbull-canine-sitting-on-the-ground-patiently-listens-50665/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "resting",
+       0,
+       9.3
+      ]
+     ]
+    }
+   ],
+   "note": "Sitting and panting."
+  },
+  "1535": {
+   "path": "videos/stage8-holdout/mixkit_1535.mp4",
+   "sha256": "73e57458d3d8457d37a5d7e0bda7a7dac3775c8677631cb9b12001409b77d552",
+   "source": "https://mixkit.co/free-stock-video/a-white-cat-sits-in-front-of-a-white-wall-1535/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "resting",
+       0,
+       11.1
+      ]
+     ]
+    }
+   ],
+   "note": "Sitting, slowly turning its head away from the camera."
+  },
+  "45407": {
+   "path": "videos/stage8-holdout/mixkit_45407.mp4",
+   "sha256": "23ec9e56f164625623d85b3309809a1408b5192f73de18b3c596ffa6b84ca5bb",
+   "source": "https://mixkit.co/free-stock-video/playful-grey-kitten-lying-on-a-white-background-45407/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "moving",
+       0,
+       2.5
+      ],
+      [
+       "resting",
+       3.5,
+       11.4
+      ]
+     ]
+    }
+   ],
+   "note": "Rolls from its side onto its front, then lies awake."
+  },
+  "7061": {
+   "path": "videos/stage8-holdout/mixkit_7061.mp4",
+   "sha256": "3a5038ae791755b0dacd57fc559e2d6c64e998da12ef5c99e3a3f7d484484467",
+   "source": "https://mixkit.co/free-stock-video/kitten-playing-with-a-ball-at-home-7061/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "moving",
+       1.0,
+       27.7
+      ]
+     ]
+    }
+   ],
+   "note": "Jumps onto a cat tree in the first second, then plays with a ball on it."
+  },
+  "6999": {
+   "path": "videos/stage8-holdout/mixkit_6999.mp4",
+   "sha256": "9721f6e2a52c022c9d3aa23caa8641688597e774a5b5f64f045bf45af25f7f35",
+   "source": "https://mixkit.co/free-stock-video/kitten-playing-with-ball-6999/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "moving",
+       1.0,
+       15.9
+      ]
+     ]
+    }
+   ],
+   "note": "Plays with a ball on a cat tree."
+  },
+  "50675": {
+   "path": "videos/stage8-holdout/mixkit_50675.mp4",
+   "sha256": "9f9d0b36012485aed41dce86a3e8ab483d89c6e794c794ad5b63620635e730ba",
+   "source": "https://mixkit.co/free-stock-video/a-playful-pitbull-biting-a-teddy-bear-on-the-ground-50675/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "moving",
+       0,
+       17.3
+      ]
+     ]
+    }
+   ],
+   "note": "A close-up of a dog biting and shaking a soft toy."
+  },
+  "50688": {
+   "path": "videos/stage8-holdout/mixkit_50688.mp4",
+   "sha256": "dda4a45a19b5a931d167988b94c8162789a4133e772fe32daff36e8b69337b19",
+   "source": "https://mixkit.co/free-stock-video/playfull-border-collie-dog-playing-with-a-toy-ball-50688/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "dog",
+     "states": [
+      [
+       "moving",
+       0,
+       8.6
+      ]
+     ]
+    }
+   ],
+   "note": "Lying down, mouthing and pawing a ball."
+  },
+  "6954": {
+   "path": "videos/stage8-holdout/mixkit_6954.mp4",
+   "sha256": "b00e492626a194ba7d1c38ae25aff3d98adfd4d82d2e71214643be1395f21663",
+   "source": "https://mixkit.co/free-stock-video/kitten-playing-in-the-couch-6954/",
+   "license": "Mixkit Stock Video Free License",
+   "pets": [
+    {
+     "species": "cat",
+     "states": [
+      [
+       "moving",
+       0,
+       16.0
+      ]
+     ]
+    }
+   ],
+   "note": "Jumps at a toy on a string."
+  }
+ }
+}

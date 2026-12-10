@@ -212,7 +212,7 @@
       <div class="summary-scroll"><table id="summary-pets">
         <caption>Pets</caption>
         <thead><tr><th scope="col">Pet</th><th scope="col">Moving</th><th scope="col">Resting</th>
-          <th scope="col">Carried</th><th scope="col">Sleep</th><th scope="col">Feeding</th></tr></thead>
+          <th scope="col">Still</th><th scope="col">Carried</th><th scope="col">Sleep</th><th scope="col">Feeding</th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
@@ -256,8 +256,9 @@
       <p id="pets-in-view"></p>
       <div id="pet-history"></div>
       <h3>Sleep</h3>
-      <p class="hint">A pet still for 5 minutes is asleep. Lying awake looks the same, so the first minutes may be
-        awake. Time out of view or carried never counts as sleep.</p>
+      <p class="hint">A pet motionless for 5 minutes is asleep. Lying awake with its head or breathing moving is
+        resting, not sleep; lying awake without moving looks the same as sleep, so the first minutes may be awake.
+        Time out of view or carried never counts as sleep.</p>
       <ul id="pet-sleep"><li class="empty">No pet sleep recorded.</li></ul>
       <h3>Feeding</h3>
       <p class="hint">A visit is a pet staying over the bowl area for at least 5 seconds. A water bowl looks the same,
@@ -775,7 +776,7 @@
   function petSummary(segment) {
     const seconds = segment.activity_seconds;
     const parts = [segment.species, span(segment)];
-    for (const activity of ['moving', 'resting', 'carried']) {
+    for (const activity of ['moving', 'resting', 'still', 'carried']) {
       if (seconds[activity] > 0) parts.push(`${activity} ${duration(seconds[activity])}`);
     }
     return parts.join(' · ');
@@ -807,7 +808,7 @@
     petHistory.replaceChildren(...(household.pets || []).map(pet => {
       const totals = pet.activity_seconds;
       const heading = text('h3', `${pet.name} (${pet.species}) `);
-      heading.append(text('span', ['moving', 'resting', 'carried']
+      heading.append(text('span', ['moving', 'resting', 'still', 'carried']
         .map(activity => `${activity} ${duration(totals[activity])}`).join(' · '), 'total'));
       const list = document.createElement('ul');
       list.append(...segments.filter(segment => segment.pet === pet.id)
@@ -925,9 +926,9 @@
       member.possible_meals ? `${member.meals} (+${member.possible_meals} possible)` : String(member.meals)]));
     summaryPeople.replaceChildren(...(people.length ? people : [row(['No profiles yet', '', '', '', ''])]));
     const animals = day.pets.map(pet => row([pet.name, duration(pet.moving_seconds), duration(pet.resting_seconds),
-      duration(pet.carried_seconds), pet.sleep_episodes ? `${duration(pet.sleep_seconds)} in ${pet.sleep_episodes}` : '–',
+      duration(pet.still_seconds), duration(pet.carried_seconds), pet.sleep_episodes ? `${duration(pet.sleep_seconds)} in ${pet.sleep_episodes}` : '–',
       String(pet.feeding_visits)]));
-    summaryPets.replaceChildren(...(animals.length ? animals : [row(['No pets yet', '', '', '', '', ''])]));
+    summaryPets.replaceChildren(...(animals.length ? animals : [row(['No pets yet', '', '', '', '', '', ''])]));
     const review = day.review_items;
     const total = key => day.members.reduce((sum, member) => sum + member[key], 0);
     const elapsed = seen.observed_seconds + seen.unobserved_seconds;

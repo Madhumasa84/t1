@@ -1,6 +1,6 @@
 # Stage 11 unexplained activity check
 
-Evaluates Stage 11 review items (`UnexplainedActivity` in `src/home_tower/review.py`) on 10 clips with ordinary movement, lights switched on or off, and a moving camera. None of them has movement that nothing explains, so every review item they raise is a false alert.
+Evaluates Stage 11 review items (`UnexplainedActivity` in `src/home_tower/review.py`) on 10 clips with ordinary movement, lights switched on or off, and a moving camera. None of them has movement that nothing explains, so every review item they raise is a false alert. Nine more clips, with things moving or lights flashing and nobody there, test what it should raise.
 
 ## How unexplained activity is read
 
@@ -50,10 +50,30 @@ What the numbers show:
 - **A handheld camera is unreadable almost all the time.** The handheld Charades and moving Mixkit clips read unreadable 91–97% of the time, because the shake shifts the picture more than 2 pixels a second. So nothing is ever flagged, falsely or not. A home camera is fixed, so these clips test camera movement, not this stage's everyday accuracy.
 - **A lamp switched off is local, not global.** In 8YZ8X, switching off the lamp changes only its corner of the picture, so the 40% rule doesn't catch it. It was explained here only because the person switching it off stood next to it.
 
+## Movement with nobody there
+
+The 10 clips above can only show false alerts. `UNATTENDED` in `review_check.py` lists 9 Mixkit clips (`videos/stage11-mixkit/`) with no person, pet or TV in them. Each was labeled with what it should raise before it was read, and `--unattended` runs them through the same pipeline.
+
+| Clip | What happens | Should raise an item | Raised |
+|---|---|---|---|
+| 29445 | Laundry blowing on a line for 18 s | yes | **1** (1.0–18.3 s) |
+| 45121 | A washing machine drum turning | yes | **1** (2.5–18.3 s) |
+| 45203 | A washing machine drum spinning, then tumbling | yes | **1** (2.5–29.9 s) |
+| 3977 | A curtain swaying by a window, 11 s | too short to say | 0; unexplained 74% of the time |
+| 3978 | A curtain swaying at night, 11 s | too short to say | 0; unexplained 86% of the time |
+| 20241 | Filmed inside a washing machine: the whole picture moves | no | 0; unreadable 95% |
+| 12550 | Out-of-focus tree lights twinkling | no | 0; unreadable 64% |
+| 29431 | A display of flashing lights at night | no | **1** (1.0–13.4 s) |
+| 19550 | Lights flashing behind candles | no | **1** (1.1–22.6 s) |
+
+- **Real movement that nothing explains is flagged, once: 3 of 3.** Each clip raised one item covering the whole movement, not one per burst. The two curtain clips end a second after the 10 seconds an item needs, and read unexplained for most of it.
+- **Lights that keep flashing are flagged as if they moved: 2 of 3.** A brightness grid can't tell a light changing from a thing moving. The household can dismiss the item, but lights that flash every evening would raise one every evening.
+- **A lamp switched once is not flagged.** Comparing each frame with one a second earlier, a switch is over within a second, far short of the 10 an item needs. `tests/test_review.py` shows it for a lamp nobody is near, and none of the five light-switching clips above raised an item.
+
 ## Limits
 
-- **No real unexplained incident has been measured.** All positives here are blind readings of people. The merge criteria need household recordings of something sustained that nobody explains: a curtain in a draught, a robot vacuum, a person the detector misses.
-- **A light with nobody beside it is not handled.** A lamp on a timer, or sunlight moving across a wall, changes part of the room without anyone near it, and would be flagged if it lasted 10 seconds.
+- **No household incident has been measured.** The unattended clips are stock footage, three of them filmed close up. The merge criteria need household recordings of something sustained that nobody explains: a curtain in a draught, a robot vacuum, a person the detector misses.
+- **Flashing lights are flagged.** Decorative lights, a flickering lamp or a screen the TV box doesn't cover would each raise an item if they keep changing for 10 seconds. Sunlight moving across a wall changes too slowly to be flagged.
 - **The thresholds are first guesses:** 1% of cells, 10 seconds, 30 seconds quiet and a 2-pixel-a-second camera shift. They come from these clips only.
 
 ## Reproduce
@@ -61,6 +81,8 @@ What the numbers show:
 ```bash
 python stage11_checks/review_check.py --check   # replay the saved readings through the incident rule, no models or videos
 python stage11_checks/review_check.py --run     # rerun the 10 clips (needs models; about 35 minutes on CPU)
+python stage11_checks/review_check.py --check --unattended   # the same two, on the 9 unattended clips (about 10 minutes to run)
+python stage11_checks/review_check.py --run --unattended
 ```
 
-`--run` saves each frame's normal and blind readings to `frames.json.gz`. `--check` replays them and compares with `results.json`.
+`--run` saves each frame's normal and blind readings to `frames.json.gz`. `--check` replays them and compares with `results.json` (`unattended_frames.json.gz` and `unattended_results.json` with `--unattended`).

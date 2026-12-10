@@ -59,6 +59,9 @@ CONFIRM_TV_IOU = .50
 KEEP_TV_IOU = .30
 STALE_TV_SECONDS = 2.0
 STALE_OCCLUDED_TV_SECONDS = 5.0
+# A reading that can't be refreshed is carried this long: a screen read as on stays on while it is hidden, and a
+# head keeps its direction while its face can't be seen. Nothing is carried past a reading that says otherwise.
+CARRY_SECONDS = 2.0
 
 
 def _intersection_area(a, b):
@@ -210,6 +213,11 @@ def _midpoint(points):
     return (sum(x for x, _ in points) / len(points), sum(y for _, y in points) / len(points))
 
 
+def face_readable(joints):
+    """True when the nose or an eye is confident, so the viewing direction is read from the face itself."""
+    return joints is not None and len(joints) >= VIEWING_JOINTS and bool(_confident_points(joints, (0, 1, 2)))
+
+
 def estimate_viewing_direction(joints, person_box, tv_box):
     """Estimate whether a tracked person is facing toward, away from, or uncertainly aligned with the TV."""
     if joints is None or tv_box is None or len(joints) < VIEWING_JOINTS:
@@ -303,6 +311,8 @@ class TvWatchTracker:
         self.samples = deque()  # (seconds, screen_sample) kept for the change comparison, oldest first
         self.pending = {}  # track_id -> (raw_state, since_seconds)
         self.stable = {}  # track_id -> smoothed state
+        self.facing = {}  # track_id -> (viewing direction, seconds) of the last frame whose face could be read
+        self._screen_on_at = None  # when the screen last read on, cleared by any other reading
         self.intervals = TvWatchIntervals()
         self.last_screen_state = None
         self.last_screen_features = None
@@ -327,8 +337,7 @@ class TvWatchTracker:
         self._tv_missing_since = None
         self.last_tv_box = None
         self.samples.clear()
-        self.pending.clear()
-        self.stable.clear()
+        self._forget_readings()
 
     def reset_coverage(self):
         """Clear transient frame state across a camera gap."""
@@ -338,9 +347,15 @@ class TvWatchTracker:
         self._tv_missing_since = None
         self.last_tv_box = None
         self.samples.clear()
+        self._forget_readings()
+        self.intervals.close()
+
+    def _forget_readings(self):
+        """Drop every smoothed and carried reading, so nothing is carried across a gap or a new TV box."""
         self.pending.clear()
         self.stable.clear()
-        self.intervals.close()
+        self.facing.clear()
+        self._screen_on_at = None
 
     def _confirm_candidate(self, cand, now):
         if (self._candidate_box is not None and self._candidate_at is not None
@@ -418,12 +433,17 @@ class TvWatchTracker:
         self.last_screen_features = features
         if tv_px is None:
             self.last_screen_state = None
-            self.pending.clear()
-            self.stable.clear()
+            self._forget_readings()
             self.intervals.observe({}, now)
             return {}
 
         screen_state = read_screen(features) if self.configured_state == AUTO else self.configured_state
+        if self.configured_state == AUTO:
+            if features is not None:
+                self._screen_on_at = now if screen_state == TV_ON else None
+            elif self._screen_on_at is not None and now - self._screen_on_at <= CARRY_SECONDS:
+                # Hidden behind someone or missed by the detector for a moment: it was on when last seen.
+                screen_state = TV_ON
         self.last_screen_state = screen_state
         self.observed_states[screen_state] += 1
 
@@ -433,10 +453,20 @@ class TvWatchTracker:
             if track not in present:
                 del self.pending[track]
                 self.stable.pop(track, None)
+                self.facing.pop(track, None)
 
         states = {}
         for track, (box, joints) in present.items():
-            raw = classify_watch_state(screen_state, estimate_viewing_direction(joints, box, tv_px))
+            direction = estimate_viewing_direction(joints, box, tv_px)
+            if direction != UNCERTAIN or face_readable(joints):
+                self.facing[track] = (direction, now)
+            else:
+                # No face to read (turned from the camera, or the pose was missed): the head was last seen
+                # facing this way. A face that is read but unclear replaces the carried direction instead.
+                carried, at = self.facing.get(track, (UNCERTAIN, now))
+                if now - at <= CARRY_SECONDS:
+                    direction = carried
+            raw = classify_watch_state(screen_state, direction)
             prev_raw, since = self.pending.get(track, (None, now))
             if raw != prev_raw:
                 since = now

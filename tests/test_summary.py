@@ -152,18 +152,20 @@ def test_summary_endpoint(preview_server):
 
 
 def test_pets_split_activity_at_midnight_and_count_sleep_and_feeding_once(records, tmp_path):
-    from home_tower.pets import MOVING, RESTING
+    from home_tower.pets import MOVING, RESTING, STILL
 
     miso = records.create_pet("Miso", "cat")
-    records.record_pet_segments("run", [(1, "cat", utc("1 23:00"), utc("2 01:00"), "absent")])
-    records.record_pet_intervals("run", [(1, MOVING, utc("1 23:00"), utc("1 23:10")),
-                                         (1, RESTING, utc("1 23:10"), utc("2 00:40")),
+    records.record_pet_segments("run", [(1, "cat", utc("1 22:30"), utc("2 01:00"), "absent")])
+    records.record_pet_intervals("run", [(1, RESTING, utc("1 22:30"), utc("1 23:00")),
+                                         (1, MOVING, utc("1 23:00"), utc("1 23:10")),
+                                         (1, STILL, utc("1 23:10"), utc("2 00:40")),
                                          (1, MOVING, utc("2 00:40"), utc("2 01:00"))])
     records.record_feeding_visits("run", [(1, "cat", utc("1 23:55"), utc("2 00:02"), 420.0)])
     first, second = day(records, DAY1)["pets"][0], day(records, DAY2)["pets"][0]
     assert first["pet"] == second["pet"] == miso
-    assert (first["moving_seconds"], first["resting_seconds"]) == (600, 3000)
-    assert (second["moving_seconds"], second["resting_seconds"]) == (1200, 2400)
+    # Half an hour lying awake is resting, and adds no sleep.
+    assert (first["moving_seconds"], first["resting_seconds"], first["still_seconds"]) == (600, 1800, 3000)
+    assert (second["moving_seconds"], second["resting_seconds"], second["still_seconds"]) == (1200, 0, 2400)
     # The sleep from 23:10 to 00:40 ends on day 2; the visit starting before midnight is day 1's.
     assert (first["sleep_episodes"], second["sleep_episodes"]) == (0, 1)
     assert second["sleep_seconds"] == seconds("1 23:10", "2 00:40")
@@ -177,7 +179,7 @@ def test_pets_split_activity_at_midnight_and_count_sleep_and_feeding_once(record
 
 def test_review_item_and_midnight_wake_are_counted_on_one_day_only(records):
     from home_tower import review
-    from home_tower.pets import RESTING
+    from home_tower.pets import STILL
 
     ana = records.create_profile("Ana", "parent")
     miso = records.create_pet("Miso", "cat")
@@ -191,7 +193,7 @@ def test_review_item_and_midnight_wake_are_counted_on_one_day_only(records):
         epochs.append((utc_moment(night), utc_moment(later), sleep.STILL, [1]))
         night = later
     records.record_sleep_epochs("run", epochs)
-    records.record_pet_intervals("run", [(1, RESTING, utc("1 23:50"), utc("2 00:00"))])
+    records.record_pet_intervals("run", [(1, STILL, utc("1 23:50"), utc("2 00:00"))])
     first, second = day(records, DAY1), day(records, DAY2)
     assert (first["review_items"], second["review_items"]) == ({"items": 1, "needs_a_look": 1},
                                                               {"items": 0, "needs_a_look": 0})

@@ -1,0 +1,115 @@
+{
+ "clips": {
+  "22702": {
+   "labeled_spans": [
+    [
+     0,
+     29.2
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": [
+    {
+     "track_id": 1,
+     "species": "cat",
+     "start_seconds": 0.0,
+     "end_seconds": 29.154,
+     "at_bowl_seconds": 29.154
+    }
+   ]
+  },
+  "33017": {
+   "labeled_spans": [
+    [
+     0,
+     19.5
+    ],
+    [
+     0,
+     19.5
+    ],
+    [
+     0,
+     19.5
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 3,
+   "visits": [
+    {
+     "track_id": 2,
+     "species": "dog",
+     "start_seconds": 0.0,
+     "end_seconds": 19.48,
+     "at_bowl_seconds": 15.12
+    },
+    {
+     "track_id": 1,
+     "species": "dog",
+     "start_seconds": 2.2,
+     "end_seconds": 19.48,
+     "at_bowl_seconds": 16.4
+    }
+   ]
+  },
+  "33160": {
+   "labeled_spans": [
+    [
+     0,
+     15.0
+    ],
+    [
+     11.5,
+     15.0
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 2,
+   "visits": [
+    {
+     "track_id": 1,
+     "species": "cat",
+     "start_seconds": 0.0,
+     "end_seconds": 14.64,
+     "at_bowl_seconds": 13.16
+    }
+   ]
+  },
+  "48931": {
+   "labeled_spans": [
+    [
+     0,
+     13.7
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": [
+    {
+     "track_id": 1,
+     "species": "cat",
+     "start_seconds": 0.0,
+     "end_seconds": 13.72,
+     "at_bowl_seconds": 13.64
+    }
+   ]
+  },
+  "48932": {
+   "labeled_spans": [
+    [
+     4.5,
+     9.6
+    ]
+   ],
+   "labeled_pets_at_the_bowl": 1,
+   "visits": []
+  }
+ },
+ "at_the_bowl": {
+  "labeled": {
+   "seconds": 82.43,
+   "read_at_the_bowl": 0.971
+  },
+  "not labeled": {
+   "seconds": 4.56,
+   "read_at_the_bowl": 0.018
+  }
+ }
+}

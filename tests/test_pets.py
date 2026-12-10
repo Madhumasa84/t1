@@ -1,3 +1,6 @@
+from math import hypot
+
+import cv2
 import pytest
 import numpy as np
 import torch
@@ -16,12 +19,56 @@ def detections(rows):
                    boxes=torch.tensor(rows, dtype=torch.float32).reshape(-1, 6), speed={"inference": 1})
 
 
-def play(activity, frames, people=(), start=0.0, step=.1):
-    """Observe each frame's pet rows at step-second intervals and return the last observation's states."""
+def play(activity, frames, people=(), start=0.0, step=.1, images=None):
+    """Observe each frame's pet rows at step-second intervals and return the last observation's states.
+
+    Without images the room is blank, so only the boxes can show movement.
+    """
     states = {}
     for index, rows in enumerate(frames):
-        states = activity.observe(FRAME, detections(rows), list(people), start + index * step, .1)
+        image = FRAME if images is None else images[index]
+        states = activity.observe(image, detections(rows), list(people), start + index * step, .1)
     return states
+
+
+def pattern(seed):
+    """A smooth random pattern the size of FRAME, for the flow to follow."""
+    noise = np.random.default_rng(seed).integers(0, 256, FRAME.shape[:2]).astype(np.float32)
+    smooth = cv2.GaussianBlur(noise, (0, 0), 4)
+    return (smooth - smooth.min()) / (smooth.max() - smooth.min()) * 255
+
+
+def slide(image, pixels):
+    return cv2.warpAffine(image, np.float32([[1, 0, pixels], [0, 1, 0]]), image.shape[1::-1],
+                          borderMode=cv2.BORDER_REFLECT)
+
+
+ROOM, COAT = pattern(1), pattern(2)
+PET = [200, 100, 400, 300]
+
+
+def scene(coat=0.0, camera=0.0):
+    """A room with a pet filling the PET box. Its coat has slid coat pixels sideways inside the box, as a body
+    moving in place does, and the camera has panned camera pixels, taking the room and the pet with it."""
+    room = ROOM.copy()
+    room[PET[1]:PET[3], PET[0]:PET[2]] = slide(COAT, coat)[PET[1]:PET[3], PET[0]:PET[2]]
+    return cv2.cvtColor(slide(room, camera).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+
+
+def watch(coat_speed, camera_speed=0.0, frames=21):
+    """A dog in the PET box for 2 seconds, its coat and the camera moving at these pixels a second."""
+    activity = pets.PetActivity(video.new_tracker())
+    shifts = [index * .1 for index in range(frames)]
+    states = play(activity, [[[PET[0] + camera_speed * t, PET[1], PET[2] + camera_speed * t, PET[3], .9, 16]]
+                             for t in shifts], images=[scene(coat_speed * t, camera_speed * t) for t in shifts])
+    return activity, states
+
+
+def readings(steps):
+    """Read one dog through [(box x, body speed or None)] at 0.1 s steps: each step's reading."""
+    activity = pets.PetActivity(None)
+    return [activity.read([(1, [x, 200, x + 60, 260], "dog")], {} if speed is None else {1: speed}, [],
+                          index * .1).get(1) for index, (x, speed) in enumerate(steps)]
 
 
 def dog(x, y=200, size=60, confidence=.9):
@@ -36,9 +83,9 @@ def test_pet_detections_leave_people_out_and_people_tracking_leaves_pets_out():
     assert people.boxes.cls.tolist() == [0.0] and len(track_ids) == 1
 
 
-def test_a_pet_alone_rests_then_moves_and_leaving_the_view_ends_its_time():
+def test_a_pet_alone_is_still_then_moves_and_leaving_the_view_ends_its_time():
     activity = pets.PetActivity(video.new_tracker())
-    assert play(activity, [[dog(100)]] * 15) == {1: pets.RESTING}
+    assert play(activity, [[dog(100)]] * 15) == {1: pets.STILL}
     # 30 pixels a frame is far more than 0.15 of the box diagonal a second.
     play(activity, [[dog(100 + 30 * step)] for step in range(1, 12)], start=1.5)
     assert activity.states == {1: pets.MOVING}
@@ -48,18 +95,48 @@ def test_a_pet_alone_rests_then_moves_and_leaving_the_view_ends_its_time():
     report = activity.report()["pets"]
     assert len(report) == 1 and report[0]["species"] == "dog"
     intervals = [(row["activity"], row["start_seconds"], row["end_seconds"]) for row in report[0]["intervals"]]
-    assert intervals[0][0] == pets.RESTING and intervals[0][1] == 1.0
+    assert intervals[0][0] == pets.STILL and intervals[0][1] == 1.0
     assert intervals[-1][0] == pets.MOVING and intervals[-1][2] == 2.6
-    assert report[0]["resting_seconds"] + report[0]["moving_seconds"] <= 2.6
+    assert report[0]["still_seconds"] + report[0]["moving_seconds"] <= 2.6
     assert report[0]["segments"][0]["end_seconds"] <= 2.6 + 1e-9
 
 
-def test_a_slow_drift_keeps_the_last_reading():
-    activity = pets.PetActivity(video.new_tracker())
-    play(activity, [[dog(100)]] * 12)
-    # 0.6 pixels a frame is 6 pixels a second: 0.07 of the diagonal, between resting and moving.
-    play(activity, [[dog(100 + .6 * step)] for step in range(1, 20)], start=1.2)
-    assert activity.states == {1: pets.RESTING}
+def test_body_speed_is_the_movement_inside_the_box_whatever_the_camera_does():
+    diagonal = hypot(PET[2] - PET[0], PET[3] - PET[1])
+    for pixels_a_second in (5, 20):
+        activity, _ = watch(pixels_a_second)
+        assert activity.last_speeds[1] == pytest.approx(pixels_a_second / diagonal, rel=.3)
+    # A motionless pet reads no speed, and neither does one the camera pans across.
+    assert watch(0)[0].last_speeds[1] < pets.STILL_SPEED / 5
+    assert watch(0, camera_speed=20)[0].last_speeds[1] < pets.STILL_SPEED
+
+
+def test_a_pet_moving_in_place_is_moving_one_lying_awake_is_resting_and_a_motionless_one_is_still():
+    # Playing or chewing: the body moves 0.07 of the box diagonal a second while the box stays where it is.
+    activity, states = watch(20)
+    assert states == {1: pets.MOVING}
+    # Moving in place is not crossing the frame, so a pet eating at its bowl still counts as stopped there.
+    assert activity.travelling == set()
+    # Lying awake, the head turning: 0.018 of the diagonal a second.
+    assert watch(5)[1] == {1: pets.RESTING}
+    assert watch(0)[1] == {1: pets.STILL}
+    # A camera panning across a motionless pet doesn't wake it: only its box travels.
+    assert watch(0, camera_speed=3)[1] == {1: pets.STILL}
+
+
+def test_between_the_speeds_the_last_reading_holds_and_only_a_measured_motionless_pet_is_still():
+    moving, between, resting, still = pets.MOVING_SPEED * 2, (pets.MOVING_SPEED + pets.RESTING_SPEED) / 2, \
+        pets.RESTING_SPEED / 2, pets.STILL_SPEED / 2
+    phases = [moving, between, resting, between, still, between, moving]
+    read = readings([(100, speed) for speed in phases for _ in range(12)])
+    # Each phase is read once its 12 steps fill the one-second window.
+    assert read[11::12] == [pets.MOVING, pets.MOVING, pets.RESTING, pets.RESTING, pets.STILL, pets.RESTING,
+                            pets.MOVING]
+    # A box drifting 0.07 of its diagonal a second, between resting and moving, is never still.
+    assert readings([(100 + .6 * step, still) for step in range(15)])[-1] == pets.RESTING
+    # Without a speed, as when frames are too far apart to compare, a box at rest is resting, never still.
+    assert readings([(100, None)] * 15)[-1] == pets.RESTING
+    assert readings([(100 + .6 * step, None) for step in range(15)])[-1] is None
 
 
 def test_a_carried_pet_reads_carried_and_is_resting_or_moving_again_once_put_down():
@@ -71,10 +148,10 @@ def test_a_carried_pet_reads_carried_and_is_resting_or_moving_again_once_put_dow
     play(activity, [[dog(175 + 15 * step, 150 + 15 * step)] for step in range(1, 9)], people=[person], start=1.2)
     assert activity.states == {1: pets.MOVING}
     play(activity, [[dog(295, 270)]] * 15, people=[person], start=2.0)
-    assert activity.states == {1: pets.RESTING}
+    assert activity.states == {1: pets.STILL}
     activity.close(3.5)
     kinds = [row["activity"] for row in activity.report()["pets"][0]["intervals"]]
-    assert kinds == [pets.CARRIED, pets.MOVING, pets.RESTING]
+    assert kinds == [pets.CARRIED, pets.MOVING, pets.STILL]
 
 
 def test_two_pets_crossing_end_their_segments_so_neither_activity_is_attributed_across_the_crossing():
@@ -152,9 +229,9 @@ def test_duplicate_species_box_is_dropped_and_brief_dropout_keeps_motion_history
     # A 0.2s detection dropout does not wipe out the 1s motion window.
     activity = pets.PetActivity(video.new_tracker())
     play(activity, [[dog(100)]] * 12)
-    assert activity.states == {1: pets.RESTING}
+    assert activity.states == {1: pets.STILL}
     play(activity, [[]], start=1.2)
-    assert play(activity, [[dog(100)]], start=1.4) == {1: pets.RESTING}
+    assert play(activity, [[dog(100)]], start=1.4) == {1: pets.STILL}
     # Walking toward the camera grows the box diagonal with the centre fixed: reads moving.
     play(activity, [[100 - 3 * s, 200 - 3 * s, 160 + 3 * s, 260 + 3 * s, .9, 16] for s in range(1, 12)], start=1.5)
     assert activity.states == {1: pets.MOVING}
