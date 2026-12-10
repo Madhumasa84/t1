@@ -15,10 +15,11 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, feeding, household, meals, pets, presence, review, sleep, summary, tv
+    from . import arrivals, faces, feeding, household, meals, pets, presence, review, sleep, summary, tv
     from . import compare_video as video
 else:
     import arrivals
+    import faces
     import feeding
     import household
     import meals
@@ -35,6 +36,9 @@ MAX_BYTES = 512 * 1024
 MAX_JSON_BYTES = 4096
 HISTORY_HOURS = 24
 MAX_EDGE = 640
+# The live preview draws on a blank canvas of this colour, and every pixel left this colour is sent transparent, so the
+# page shows the camera video itself and only the drawings on top. Drawn colours, black outlines included, never equal it.
+OVERLAY_KEY = (1, 2, 3)
 PAGE = Path(__file__).with_name("camera.html").read_bytes()
 
 
@@ -52,12 +56,14 @@ _UNSET = object()
 
 class CameraPreview:
     def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None, table=None,
-                 bowl=None):
+                 bowl=None, face_models=None):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self._warm_up()
         self.room = presence.RoomPresence(grace)
         self.history = history
         self.household = household.Household(history)
+        self.face_models = face_models  # None: nobody is named by face
+        self.known_faces = self._saved_faces()
         if doorway is not None:
             self.household.set_doorway(arrivals.parse_doorway(doorway))
         if tv_box is not None:
@@ -109,8 +115,39 @@ class CameraPreview:
         self.saved_visits = 0
         self.unexplained = review.UnexplainedActivity()
         self.saved_review_items = 0
+        self.face_names = faces.FaceNames(self.face_models) if self.face_models is not None else None
+        self.named_by_face = set()  # segment rows named from a face this run
+        self.track_names = {}  # track -> its profile's name, as of the last frame, for the labels
+        self.camera_frame, self.camera_boxes, self.camera_rows = None, [], {}
         self.in_view = []
         self.utc_offset = time() - now
+
+    def _saved_faces(self):
+        return {profile: [faces.code_from_bytes(code) for code in codes]
+                for profile, codes in self.household.face_codes().items()}
+
+    def save_face(self, segment):
+        """Save the face of the person in view holding segment as the face of the segment's profile."""
+        if self.face_models is None:
+            raise ValueError("Face recognition is not installed")
+        profile = self.household.assignments([segment]).get(segment)
+        if profile is None:
+            raise ValueError("Choose who this person is first")
+        track = next((track for track, row in self.camera_rows.items() if row == segment), None)
+        if self.session is None or track is None:
+            raise ValueError("That person is not in view now")
+        face = faces.faces_by_track(self.face_models.detect(self.camera_frame), self.camera_boxes).get(track)
+        if face is None or face[2] < faces.SAVE_WIDTH:
+            raise ValueError("No clear face: look at the camera from closer, in good light, and try again")
+        code = faces.code_bytes(self.face_models.code(self.camera_frame, face))
+        count = self.household.save_face(profile, code, faces.MAX_CODES)
+        self.known_faces = self._saved_faces()
+        return {"profile": profile, "faces": count}
+
+    def forget_faces(self, profile):
+        forgotten = self.household.forget_faces(profile)
+        self.known_faces = self._saved_faces()
+        return {"profile": profile, "forgotten": forgotten}
 
     def set_doorway(self, box):
         parsed = arrivals.parse_doorway(box)
@@ -248,7 +285,7 @@ class CameraPreview:
                 self.segment_rows[segment] = self.household.start_segment(self.tracker_run, track, self.utc(now))
         new_arrivals = self.arrivals.observe(boxes, now, (frame.shape[1], frame.shape[0]))
         self.display_ids = video.preview_ids(track_ids, self.display_ids)
-        annotated = video.plot_detections(video.scene_detections(detection))
+        annotated = video.plot_detections(video.scene_detections(detection), np.full_like(frame, OVERLAY_KEY))
         if len(people) == 0:
             self.posture.update({}, now)
             self.intervals.observe({}, now)
@@ -257,8 +294,8 @@ class CameraPreview:
         else:
             joints = video.predict_frame(pose, frame, pose_classes, video.DETECTION_CONFIDENCE)
             annotated, _, _, _, postures = video.gated_pose_view(
-                annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now
-            )
+                annotated, people, joints, track_ids, self.posture, now, self.display_ids, self.intervals, now,
+                names=self.track_names)
             people_joints = video.matched_joints(people, joints, track_ids)
         watch_states = self.tv_tracker.observe(frame, people_joints, tv_boxes, now)
         video.draw_pets(annotated, self.pet_activity)
@@ -273,8 +310,18 @@ class CameraPreview:
         # A crowded track holds no segment, so it can't be assigned until it is clear of other people.
         rows = {track: self.segment_rows[segment] for track, segment in segments.items()}
         profiles = self.household.assignments(rows.values())
+        self.camera_frame, self.camera_boxes, self.camera_rows = frame, boxes, rows
+        if self.face_names is not None:
+            waiting = {track: row for track, row in rows.items() if profiles.get(row) is None}
+            for row, profile in self.face_names.observe(frame, boxes, waiting, self.known_faces).items():
+                self.household.assign(row, profile)
+                profiles[row] = profile
+                self.named_by_face.add(row)
+        names = {profile["id"]: profile["name"] for profile in self.household.profiles()} if profiles else {}
+        self.track_names = {track: names[profiles[row]] for track, row in rows.items() if profiles.get(row) in names}
         self.in_view = [{"id": self.display_ids[track], "segment": rows.get(track), "profile": profiles.get(rows.get(track)),
-                         "watch_state": watch_states.get(track)}
+                         "watch_state": watch_states.get(track),
+                         "named_by_face": rows.get(track) in self.named_by_face}
                         for track in sorted(set(track_ids.values()), key=self.display_ids.get)]
         previous = self.room.state
         state = self.room.observe(len(people), now)
@@ -285,6 +332,13 @@ class CameraPreview:
         self.last_observation = now
         self.last_frame = monotonic()
         return annotated
+
+
+def overlay_png(drawn):
+    """The drawings of a frame annotated on the OVERLAY_KEY canvas, as a PNG that is transparent everywhere else."""
+    alpha = np.where(np.any(drawn != OVERLAY_KEY, axis=2), 255, 0).astype(np.uint8)
+    ok, png = cv2.imencode(".png", np.dstack([drawn, alpha]), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    return png.tobytes() if ok else None
 
 
 class PreviewServer(HTTPServer):
@@ -352,6 +406,7 @@ class CameraHandler(BaseHTTPRequestHandler):
                             "pets_in_view": [{"species": species, "activity": preview.pet_activity.states.get(track)}
                                              for track, _, species in preview.pet_activity.last_pets],
                             "room": records.room(), "review_items": records.review_items(since),
+                            "faces": {"available": preview.face_models is not None, "saved": records.face_counts()},
                             "bowl": records.bowl(), "at_bowl": len(preview.bowl_visits.at_bowl),
                             **dict(zip(("feeding", "feeding_habits"),
                                        feeding.household_feeding(records, since_time, datetime.now(timezone.utc))))})
@@ -365,7 +420,7 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.post_frame()
         elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/table", "/meals/confirm",
                            "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign", "/bowl", "/room",
-                           "/review/dismiss"):
+                           "/review/dismiss", "/faces", "/faces/forget"):
             self.post_household()
         else:
             self.send_error(404)
@@ -396,6 +451,16 @@ class CameraHandler(BaseHTTPRequestHandler):
                 return
             if self.path == "/pets":
                 self.send_json({"id": records.create_pet(body.get("name"), body.get("species"))}, 201)
+                return
+            if self.path == "/faces":
+                if not record_id(body.get("segment")):
+                    raise ValueError("segment must be an ID")
+                self.send_json(self.server.preview.save_face(body["segment"]))
+                return
+            if self.path == "/faces/forget":
+                if not record_id(body.get("profile")):
+                    raise ValueError("profile must be an ID")
+                self.send_json(self.server.preview.forget_faces(body["profile"]))
                 return
             if self.path == "/pets/assign":
                 segment, pet = body.get("segment"), body.get("pet")
@@ -502,13 +567,12 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.send_error(400, "Invalid JPEG frame")
             return
         frame = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
-        annotated = self.server.preview.annotate(session, frame)
-        ok, jpeg = cv2.imencode(".jpg", annotated)
-        if not ok:
+        overlay = overlay_png(self.server.preview.annotate(session, frame))
+        if overlay is None:
             self.send_error(500, "Could not encode preview")
             return
         preview = self.server.preview
-        self.send_bytes(jpeg.tobytes(), "image/jpeg", [
+        self.send_bytes(overlay, "image/png", [
             ("X-Room-Presence", preview.room.state), ("X-People", json.dumps(preview.in_view, separators=(",", ":")))])
 
     def log_request(self, code="-", size="-"):
@@ -542,7 +606,8 @@ def main():
         history = presence.PresenceHistory(args.history)
         server.preview = CameraPreview(args.detector, history, args.vacancy_grace,
                                        doorway=args.doorway, tv_box=args.tv, tv_state=args.tv_state,
-                                       bed=args.bed, table=args.table, bowl=args.bowl)
+                                       bed=args.bed, table=args.table, bowl=args.bowl,
+                                       face_models=faces.load_models())
         print(f"Home Tower is ready at http://localhost:{args.port}/ ({args.detector})", flush=True)
         try:
             server.serve_forever()

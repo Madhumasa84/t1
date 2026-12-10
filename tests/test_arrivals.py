@@ -44,7 +44,7 @@ def arrivals_room(tmp_path, monkeypatch):
     def track(frame, result, tracker):
         return result, {index: track for index, (track, _) in enumerate(state["boxes"]) if track is not None}
 
-    def view(frame, people, pose, track_ids, hold, now, display_ids, intervals, timestamp):
+    def view(frame, people, pose, track_ids, hold, now, display_ids, intervals, timestamp, names=None):
         intervals.observe({}, timestamp)
         return frame, 0, 0, 0, {}
 
@@ -201,7 +201,8 @@ def test_household_arrivals_persistence_visitor_and_endpoints(arrivals_server):
     # Seed initial empty frame, then two overlapping people entering together through the doorway.
     room.show(0.0, [])
     frame_img = room.show(1.0, [(1, IN_DOOR), (2, IN_DOOR_2)])
-    assert not frame_img.any()  # no doorway marker overlay drawn on annotated frame
+    # No doorway marker is drawn: the overlay canvas is untouched (the page outlines areas itself).
+    assert (frame_img == camera_server.OVERLAY_KEY).all()
     room.show(1.25, [(1, IN_DOOR), (2, IN_DOOR_2)])
     room.show(1.55, [(1, IN_DOOR), (2, IN_DOOR_2)])
     # Separate in room later: segments open now and must automatically link to the two arrivals.

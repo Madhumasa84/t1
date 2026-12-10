@@ -173,3 +173,27 @@ def test_pets_split_activity_at_midnight_and_count_sleep_and_feeding_once(record
     reopened = household.Household(PresenceHistory(tmp_path / "history.sqlite3"))
     assert summary.daily_summary(reopened, DAY2, NOW, timezone.utc) == before
     reopened.db.close()
+
+
+def test_review_item_and_midnight_wake_are_counted_on_one_day_only(records):
+    from home_tower import review
+    from home_tower.pets import RESTING
+
+    ana = records.create_profile("Ana", "parent")
+    miso = records.create_pet("Miso", "cat")
+    segment(records, "run", 1, "1 23:00", "2 00:10", ana)
+    records.record_pet_segments("run", [(1, "cat", utc("1 23:00"), utc("2 00:10"), "absent")])
+    records.record_review_items("run", "Hall", review.REASON, [(utc("1 23:59"), utc("2 00:01"), .05, [.1, .1, .2, .2])])
+    night = moment("1 23:40")
+    epochs = []
+    while night < moment("2 00:00"):
+        later = night + timedelta(seconds=30)
+        epochs.append((utc_moment(night), utc_moment(later), sleep.STILL, [1]))
+        night = later
+    records.record_sleep_epochs("run", epochs)
+    records.record_pet_intervals("run", [(1, RESTING, utc("1 23:50"), utc("2 00:00"))])
+    first, second = day(records, DAY1), day(records, DAY2)
+    assert (first["review_items"], second["review_items"]) == ({"items": 1, "needs_a_look": 1},
+                                                              {"items": 0, "needs_a_look": 0})
+    assert (member(first, "Ana")["sleep_episodes"], member(second, "Ana")["sleep_episodes"]) == (1, 0)
+    assert (first["pets"][0]["sleep_episodes"], second["pets"][0]["sleep_episodes"]) == (1, 0)

@@ -93,7 +93,7 @@ def daily_summary(household, day, now, zone=None):
         if (kind, state) in fields:
             people[profile][fields[kind, state]] += seconds
     for episode in sleep.household_episodes(household, start):
-        if episode["wake_utc"] < end_utc:
+        if episode["wake_utc"] <= end_utc:
             people[episode["profile"]]["sleep_episodes"] += 1
             people[episode["profile"]]["sleep_seconds"] += episode["sleep_seconds"]
     for meal in meals.household_meals(household, start, now)[0]:
@@ -110,7 +110,7 @@ def daily_summary(household, day, now, zone=None):
         if seconds > 0:
             animals[pet][f"{activity}_seconds"] += seconds
     for episode in pets.household_pet_sleep(household, start):
-        if episode["wake_utc"] < end_utc:
+        if episode["wake_utc"] <= end_utc:
             animals[episode["pet"]]["sleep_episodes"] += 1
             animals[episode["pet"]]["sleep_seconds"] += episode["sleep_seconds"]
     for visit in household.feeding_visits(start_utc):
@@ -129,7 +129,7 @@ def daily_summary(household, day, now, zone=None):
                  **rounded(animals.pop(pet["id"], pet_row()))} for pet in household.pets()]
     if None in animals:
         pet_rows.append({"pet": None, "name": UNASSIGNED, "species": None, **rounded(animals.pop(None))})
-    items = [item for item in household.review_items(start_utc) if item["started_at_utc"] < end_utc]
+    items = [item for item in household.review_items(start_utc) if start_utc <= item["started_at_utc"] < end_utc]
     return {"date": day.isoformat(), "start_utc": start_utc, "end_utc": end_utc,
             "coverage": coverage(household.history, start, end, now),
             "members": members, "pets": pet_rows,

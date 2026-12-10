@@ -256,7 +256,7 @@ def room(tmp_path, monkeypatch):
     def track(frame, result, tracker):
         return result, {index: track for index, (track, _) in enumerate(state["boxes"]) if track is not None}
 
-    def view(frame, people, pose, track_ids, hold, now, display_ids, intervals, timestamp):
+    def view(frame, people, pose, track_ids, hold, now, display_ids, intervals, timestamp, names=None):
         labels = {track: state["labels"].get(track, U) for track in track_ids.values()}
         intervals.observe(labels, timestamp)
         return frame, 0, 0, 0, labels

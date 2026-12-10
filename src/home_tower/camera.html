@@ -4,194 +4,300 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Tower Camera</title>
 <style>
-  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101519; color: #eff4f2; }
-  body { max-width: 960px; padding: 20px; margin: 32px auto; }
-  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); margin: 0; }
+  :root {
+    color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45;
+    --bg: #0d1215; --card: #151c20; --card-2: #1b2428; --line: #273338; --text: #eef3f1; --muted: #a9bbb7;
+    --accent: #92e7cc; --accent-ink: #0f2a21; --warn: #ffd08a; --info: #9ecbff; --error: #ffb4a9;
+    background: var(--bg); color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+            padding: 12px clamp(16px, 3vw, 32px); background: rgba(13, 18, 21, .92); backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+  h1 { font-size: 1.35rem; margin: 0; letter-spacing: .01em; }
+  .brand span { color: var(--muted); font-size: .95rem; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: .35rem .8rem; border-radius: 999px;
+          background: var(--card-2); border: 1px solid var(--line); font-weight: 600; font-size: .95rem; }
+  .pill::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: #6b7b80; }
+  .pill[data-state="present"] { border-color: #2f6b58; }
+  .pill[data-state="present"]::before { background: var(--accent); box-shadow: 0 0 0 4px rgba(146, 231, 204, .18); }
+  .pill[data-state="vacant"]::before { background: var(--warn); }
+  main { max-width: 1440px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 48px; }
+  .live { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 20px; align-items: start; }
+  .grid { columns: 3 360px; column-gap: 20px; margin-top: 20px; }
+  .grid > .card { display: block; break-inside: avoid; margin: 0 0 20px; }
+  .side { display: grid; gap: 20px; min-width: 0; }
+  @media (max-width: 1000px) { .live { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: 16px 18px; min-width: 0; }
+  .card.wide { margin-top: 20px; }
+  h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  h3 { font-size: .98rem; margin: 16px 0 6px; }
+  .hint, .empty { color: var(--muted); margin: 0 0 10px; font-size: .93rem; }
+  button { font: inherit; font-weight: 650; padding: .6rem 1.1rem; border: 0; border-radius: .5rem; cursor: pointer; }
+  #start, #add-profile button, #add-pet button { background: var(--accent); color: var(--accent-ink); }
+  #stop { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+  .secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--line); padding: .4rem .75rem;
+               font-size: .92rem; }
+  .secondary:not(:disabled):hover { border-color: #46585e; }
+  .secondary[aria-pressed="true"] { background: #00c8ff; border-color: #00c8ff; color: #08181f; }
+
+  /* The live camera: the video plays at its own rate; the server's drawings are a transparent image on top. */
+  .screen { --aspect: 4 / 3; position: relative; aspect-ratio: var(--aspect); width: min(100%, calc(68vh * (var(--aspect))));
+            margin: 0 auto; background: #070a0c; border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; }
+  .screen > video, .screen > img, #regions { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .screen > video { object-fit: fill; }
+  #result { touch-action: none; user-select: none; }
+  .screen.drawing #result { cursor: crosshair; }
+  [hidden] { display: none !important; }
+  #placeholder { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center;
+                 color: var(--muted); padding: 1rem; }
+  #placeholder strong { color: var(--text); font-size: 1.05rem; }
+  #regions { pointer-events: none; }
+  .region { position: absolute; border: 2px dashed var(--region); border-radius: 4px; }
+  .region span { position: absolute; left: -2px; top: -2px; transform: translateY(-100%); padding: 1px 6px;
+                 background: var(--region); color: #08181f; font-size: .75rem; font-weight: 700; border-radius: 4px 4px 0 0;
+                 white-space: nowrap; }
+  .region.below span { top: auto; bottom: -2px; transform: translateY(100%); border-radius: 0 0 4px 4px; }
+  #doorway-draft { position: fixed; border: 2px solid #00c8ff; background: rgba(0, 200, 255, .18);
+                   pointer-events: none; z-index: 30; }
+  #status { color: var(--muted); margin: 10px 0 0; font-size: .93rem; }
+
+  .areas { display: grid; gap: 10px; }
+  .area { display: grid; grid-template-columns: 6.5rem auto auto 1fr; align-items: center; gap: 6px 8px; padding-top: 10px;
+          border-top: 1px solid var(--line); }
+  .area .hint { margin: 0; font-size: .88rem; grid-column: 1 / -1; }
+  .area .swatch { width: .7rem; height: .7rem; border-radius: 2px; background: var(--region); display: inline-block;
+                  margin-right: 6px; }
+  .area-title { font-weight: 600; white-space: nowrap; }
+  .area label { display: inline-flex; align-items: center; gap: 6px; grid-column: 1 / -1; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+  .tile { background: var(--card-2); border: 1px solid var(--line); border-radius: .7rem; padding: 10px 12px;
+          display: grid; gap: 2px; }
+  .tile-label { color: var(--muted); font-size: .85rem; }
+  .tile strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+  .tile-note { color: var(--muted); font-size: .8rem; }
+  .day-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   .summary-scroll { overflow-x: auto; }
-  #summary-people, #summary-pets { border-collapse: collapse; margin: .75rem 0; min-width: 100%; }
+  .summary-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 8px 28px; }
+  #summary-people, #summary-pets { border-collapse: collapse; margin: .5rem 0; min-width: 100%;
+                                   font-variant-numeric: tabular-nums; }
   #summary-people caption, #summary-pets caption { text-align: left; font-weight: 650; padding-bottom: .25rem; }
   #summary-people th, #summary-people td, #summary-pets th, #summary-pets td {
-    text-align: left; padding: .35rem .75rem .35rem 0; border-bottom: 1px solid #2b363d; }
-  button { font: inherit; font-weight: 650; padding: .65rem 1.1rem; border: 0; border-radius: .45rem; cursor: pointer; }
-  #start { background: #92e7cc; color: #102720; }
-  #stop { background: #2a343a; color: #eff4f2; }
-  button:disabled { opacity: .45; cursor: default; }
-  #status { color: #b5c8c4; margin-bottom: 16px; }
-  .screen { background: #080b0d; border: 1px solid #39464b; border-radius: .65rem; overflow: hidden;
-            position: relative; display: flex; justify-content: center; align-items: center; }
-  .screen.drawing { cursor: crosshair; user-select: none; }
-  #result { display: block; max-width: 100%; max-height: 75vh; width: auto; height: auto; touch-action: none; }
-  #result[hidden] { display: none; }
-  #doorway-draft { position: fixed; border: 2px solid #00c8ff; background: rgba(0, 200, 255, .18);
-                   pointer-events: none; z-index: 10; }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
-  .secondary { background: #2a343a; color: #eff4f2; padding: .45rem .8rem; font-size: .95rem; }
-  .secondary[aria-pressed="true"] { background: #00c8ff; color: #08181f; }
-  .badge { color: #ffd08a; font-weight: 600; }
-  .visitor { color: #9ecbff; font-weight: 600; }
+    text-align: left; padding: .4rem .75rem .4rem 0; border-bottom: 1px solid var(--line); }
+  thead th { color: var(--muted); font-weight: 600; font-size: .88rem; }
+  #summary-coverage, #summary-review { margin: 6px 0; color: var(--muted); }
+
+  .badge { color: var(--warn); font-weight: 600; }
+  .visitor { color: var(--info); font-weight: 600; }
+  .named { color: var(--accent); font-size: .88rem; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #placeholder { padding: 5rem 1rem; text-align: center; color: #b5c8c4; }
-  section { margin-top: 28px; }
-  h2 { font-size: 1.2rem; margin: 0 0 6px; }
-  h3 { font-size: 1rem; margin: 18px 0 6px; }
-  .hint, .empty { color: #b5c8c4; margin: 0 0 10px; }
   ul { list-style: none; padding: 0; margin: 0; }
   li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
-       padding: 8px 0; border-bottom: 1px solid #263136; }
-  select, input { font: inherit; color: #eff4f2; background: #1b2327; border: 1px solid #39464b;
-                  border-radius: .4rem; padding: .4rem .55rem; }
-  form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-  label { display: grid; gap: 4px; color: #b5c8c4; }
-  #add-profile button { background: #92e7cc; color: #102720; }
-  .total { font-variant-numeric: tabular-nums; color: #92e7cc; }
-  .error { color: #ffb4a9; min-height: 1.5em; margin: 8px 0 0; }
+       padding: 9px 0; border-bottom: 1px solid var(--line); }
+  li:last-child { border-bottom: 0; }
+  select, input { font: inherit; color: var(--text); background: var(--card-2); border: 1px solid #39464b;
+                  border-radius: .45rem; padding: .4rem .55rem; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 12px; }
+  label { display: grid; gap: 4px; color: var(--muted); }
+  .total { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+  .error { color: var(--error); min-height: 1.2em; margin: 8px 0 0; }
+  .error:empty { min-height: 0; margin: 0; }
+  details.card > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.card[open] > summary::before { transform: rotate(90deg); }
+  details.card > summary h2 { margin: 0; }
+  details.card[open] > summary { margin-bottom: 8px; }
 </style>
+
+<header class="topbar">
+  <div class="brand"><h1>Home Tower</h1><span>Room camera</span></div>
+  <p id="presence" class="pill" data-state="off" role="status">Camera unavailable</p>
+  <div class="actions">
+    <button id="start">Start camera</button>
+    <button id="stop" disabled>Stop</button>
+  </div>
+</header>
+
 <main>
-  <header>
-    <h1>Home Tower Camera</h1>
-    <div>
-      <button id="start">Start camera</button>
-      <button id="stop" disabled>Stop</button>
+  <div class="live">
+    <section class="card" aria-label="Live camera">
+      <div class="screen" id="screen">
+        <div id="placeholder"><strong>Camera is off</strong><span>Press “Start camera” and allow camera access.</span></div>
+        <video id="source" autoplay playsinline muted hidden></video>
+        <div id="regions" hidden></div>
+        <img id="result" alt="Live labels: person IDs, skeletons, posture, pets and furniture" hidden draggable="false">
+      </div>
+      <p id="status" role="status">Allow camera access in your browser to start the preview.</p>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-labelledby="in-view-title">
+        <h2 id="in-view-title">People in view</h2>
+        <p class="hint">Choose who each ID is. An assignment lasts until that ID goes out of view, comes close to
+          someone else, or the camera stops. After that the time waits for review.</p>
+        <ul id="in-view"><li class="empty">Nobody is being tracked.</li></ul>
+        <p id="face-status" class="hint" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="areas-title">
+        <h2 id="areas-title">Areas</h2>
+        <p class="hint">Press Set, then drag a rectangle on the video. Areas you set are outlined on the video.</p>
+        <div class="areas">
+          <div class="area" style="--region:#00c8ff">
+            <span class="area-title"><span class="swatch"></span>Doorway</span>
+            <button id="set-doorway" class="secondary" type="button" disabled>Set</button>
+            <button id="clear-doorway" class="secondary" type="button" disabled>Clear</button>
+            <span></span>
+            <span id="doorway-status" class="hint">Not set. Start the camera to draw it.</span>
+          </div>
+          <div class="area" style="--region:#c9a2ff">
+            <span class="area-title"><span class="swatch"></span>TV</span>
+            <button id="set-tv" class="secondary" type="button" disabled>Set</button>
+            <button id="clear-tv" class="secondary" type="button" disabled>Clear</button>
+            <label>State <select id="tv-state" aria-label="TV power state"></select></label>
+            <span id="tv-status" class="hint">TV auto-detected if in view, or start the camera to mark it.</span>
+          </div>
+          <div class="area" style="--region:#7fb2ff">
+            <span class="area-title"><span class="swatch"></span>Bed</span>
+            <button id="set-bed" class="secondary" type="button" disabled>Set</button>
+            <button id="clear-bed" class="secondary" type="button" disabled>Clear</button>
+            <span></span>
+            <span id="bed-status" class="hint">Not set. Start the camera to draw it.</span>
+          </div>
+          <div class="area" style="--region:#ffb067">
+            <span class="area-title"><span class="swatch"></span>Table</span>
+            <button id="set-table" class="secondary" type="button" disabled>Set</button>
+            <button id="clear-table" class="secondary" type="button" disabled>Clear</button>
+            <span></span>
+            <span id="table-status" class="hint">Not set. Start the camera to draw it.</span>
+          </div>
+          <div class="area" style="--region:#9be37a">
+            <span class="area-title"><span class="swatch"></span>Pet bowl</span>
+            <button id="set-bowl" class="secondary" type="button" disabled>Set</button>
+            <button id="clear-bowl" class="secondary" type="button" disabled>Clear</button>
+            <span></span>
+            <span id="bowl-status" class="hint">Not set. Start the camera to draw it.</span>
+          </div>
+        </div>
+      </section>
     </div>
-  </header>
-  <p id="presence" role="status">Camera unavailable</p>
-  <p id="status" role="status">Allow camera access in your browser to start the preview.</p>
-  <div class="screen" id="screen">
-    <div id="placeholder">Camera preview will appear here.</div>
-    <img id="result" alt="Camera preview with person IDs, skeletons, posture, and furniture labels" hidden draggable="false">
   </div>
   <div id="doorway-draft" hidden></div>
-  <div class="controls">
-    <button id="set-doorway" class="secondary" type="button" disabled>Set doorway</button>
-    <button id="clear-doorway" class="secondary" type="button" disabled>Clear doorway</button>
-    <span id="doorway-status" class="hint" style="margin:0">No doorway set. Start the camera to draw one.</span>
-  </div>
-  <div class="controls">
-    <button id="set-tv" class="secondary" type="button" disabled>Set TV</button>
-    <button id="clear-tv" class="secondary" type="button" disabled>Clear TV</button>
-    <label style="display:inline-flex;align-items:center;gap:6px;margin:0">TV state
-      <select id="tv-state" aria-label="TV power state"></select>
-    </label>
-    <span id="tv-status" class="hint" style="margin:0">TV auto-detected if in view, or start the camera to mark it.</span>
-  </div>
-  <div class="controls">
-    <button id="set-bed" class="secondary" type="button" disabled>Set bed</button>
-    <button id="clear-bed" class="secondary" type="button" disabled>Clear bed</button>
-    <span id="bed-status" class="hint" style="margin:0">No bed set. Start the camera to draw one.</span>
-  </div>
-  <div class="controls">
-    <button id="set-table" class="secondary" type="button" disabled>Set table</button>
-    <button id="clear-table" class="secondary" type="button" disabled>Clear table</button>
-    <span id="table-status" class="hint" style="margin:0">No table set. Start the camera to draw one.</span>
-  </div>
-  <div class="controls">
-    <button id="set-bowl" class="secondary" type="button" disabled>Set bowl</button>
-    <button id="clear-bowl" class="secondary" type="button" disabled>Clear bowl</button>
-    <span id="bowl-status" class="hint" style="margin:0">No bowl set. Start the camera to draw one.</span>
-  </div>
-  <video id="source" autoplay playsinline muted hidden></video>
 
-  <section aria-labelledby="day-title">
-    <h2 id="day-title">Day summary</h2>
-    <p class="hint">Totals for one day from midnight, from what the camera saw. Sitting and TV time overlap, so they
-      don't add up. Sleep counts on the day it ends; meals and feeding on the day they start.</p>
-    <label>Day <input type="date" id="summary-day"></label>
+  <section class="card wide" aria-labelledby="day-title">
+    <div class="day-head">
+      <div>
+        <h2 id="day-title">Day summary</h2>
+        <p class="hint">Totals for one day from midnight, from what the camera saw. Sitting and TV time overlap, so
+          they don't add up. Sleep counts on the day it ends; meals and feeding on the day they start.</p>
+      </div>
+      <label>Day <input type="date" id="summary-day"></label>
+    </div>
+    <div id="summary-tiles" class="tiles"></div>
     <p id="summary-coverage" aria-live="polite"></p>
-    <div class="summary-scroll"><table id="summary-people">
-      <caption>People</caption>
-      <thead><tr><th scope="col">Who</th><th scope="col">Sitting</th><th scope="col">TV</th><th scope="col">Sleep</th>
-        <th scope="col">Meals</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <div class="summary-scroll"><table id="summary-pets">
-      <caption>Pets</caption>
-      <thead><tr><th scope="col">Pet</th><th scope="col">Moving</th><th scope="col">Resting</th>
-        <th scope="col">Carried</th><th scope="col">Sleep</th><th scope="col">Feeding visits</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
+    <div class="summary-tables">
+      <div class="summary-scroll"><table id="summary-people">
+        <caption>People</caption>
+        <thead><tr><th scope="col">Who</th><th scope="col">Sitting</th><th scope="col">TV</th><th scope="col">Sleep</th>
+          <th scope="col">Meals</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="summary-scroll"><table id="summary-pets">
+        <caption>Pets</caption>
+        <thead><tr><th scope="col">Pet</th><th scope="col">Moving</th><th scope="col">Resting</th>
+          <th scope="col">Carried</th><th scope="col">Sleep</th><th scope="col">Feeding</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
     <p id="summary-review"></p>
   </section>
 
-  <section aria-labelledby="arrivals-title">
-    <h2 id="arrivals-title">Arrivals in the last 24 hours</h2>
-    <p class="hint">People entering through the doorway. If someone isn't assigned to a profile, choose who it was or mark a visitor.</p>
-    <ul id="arrivals"><li class="empty">No arrivals recorded.</li></ul>
-  </section>
+  <div class="grid">
+    <details class="card" open>
+      <summary><h2 id="history-title">Sitting &amp; TV, last 24 hours</h2></summary>
+      <p id="household-status" class="error" role="status"></p>
+      <div id="people-history"></div>
+      <h3>Needs review</h3>
+      <p class="hint">Sitting or TV time nobody was assigned to. No footage is kept, so assign it only if you know who it was.</p>
+      <ul id="review"></ul>
+    </details>
 
-  <section aria-labelledby="unexplained-title">
-    <h2 id="unexplained-title">Unexplained activity in the last 24 hours</h2>
-    <p class="hint">Movement that went on for 10 seconds with no person, pet or TV to explain it. A light switching
-      or the camera moving is never flagged. Nothing is recorded, so look at the room if it matters.</p>
-    <form id="room-form">
-      <label>Room <input name="room" id="room-name" required maxlength="40" autocomplete="off"></label>
-      <button class="secondary">Rename</button>
-    </form>
-    <ul id="unexplained"><li class="empty">Nothing flagged.</li></ul>
-  </section>
+    <details class="card" open>
+      <summary><h2 id="arrivals-title">Arrivals, last 24 hours</h2></summary>
+      <p class="hint">People entering through the doorway. If someone isn't assigned to a profile, choose who it was or mark a visitor.</p>
+      <ul id="arrivals"><li class="empty">No arrivals recorded.</li></ul>
+    </details>
 
-  <section aria-labelledby="sleep-title">
-    <h2 id="sleep-title">Sleep in the last 24 hours</h2>
-    <p class="hint">Sleep starts after 10 minutes lying still in bed, so the first minutes may be quiet rest.
-      Uncertain time is dark or two people in bed; uncovered time is when the camera was off.</p>
-    <ul id="sleep"><li class="empty">No sleep recorded.</li></ul>
-  </section>
-  <section aria-labelledby="meals-title">
-    <h2 id="meals-title">Meals in the last 24 hours</h2>
-    <p class="hint">A meal is a sitting at the table with repeated hand-to-mouth movements. Drinking or touching the
-      face looks the same, so a sitting with only a few is a possible meal: confirm it or mark it as not a meal.</p>
-    <ul id="meals"><li class="empty">No meals recorded.</li></ul>
-  </section>
+    <details class="card" open>
+      <summary><h2 id="sleep-title">Sleep, last 24 hours</h2></summary>
+      <p class="hint">Sleep starts after 10 minutes lying still in bed, so the first minutes may be quiet rest.
+        Uncertain time is dark or two people in bed; uncovered time is when the camera was off.</p>
+      <ul id="sleep"><li class="empty">No sleep recorded.</li></ul>
+    </details>
 
-  <section aria-labelledby="pets-title">
-    <h2 id="pets-title">Pets in the last 24 hours</h2>
-    <p class="hint">Pets are tracked apart from people and never make the room occupied. A pet's time goes to it
-      automatically when the household has only one pet of that species; otherwise choose which pet it was.</p>
-    <p id="pets-in-view"></p>
-    <div id="pet-history"></div>
-    <h3>Sleep</h3>
-    <p class="hint">A pet still for 5 minutes is asleep. Lying awake looks the same, so the first minutes may be
-      awake. Time out of view or carried never counts as sleep.</p>
-    <ul id="pet-sleep"><li class="empty">No pet sleep recorded.</li></ul>
-    <h3>Feeding</h3>
-    <p class="hint">A visit is a pet staying over the bowl area for at least 5 seconds. A water bowl looks the same,
-      so drinking there counts too. Usual hours are in UTC.</p>
-    <ul id="feeding"><li class="empty">No feeding recorded.</li></ul>
-    <h3>Pet time to assign</h3>
-    <ul id="pet-review"></ul>
-    <form id="add-pet">
-      <label>Name <input name="name" required maxlength="40" autocomplete="off"></label>
-      <label>Species <select name="species" id="species"></select></label>
-      <button>Add pet</button>
-    </form>
-    <p id="pet-status" class="error" role="status"></p>
-  </section>
+    <details class="card" open>
+      <summary><h2 id="meals-title">Meals, last 24 hours</h2></summary>
+      <p class="hint">A meal is a sitting at the table with repeated hand-to-mouth movements. Drinking or touching the
+        face looks the same, so a sitting with only a few is a possible meal: confirm it or mark it as not a meal.</p>
+      <ul id="meals"><li class="empty">No meals recorded.</li></ul>
+    </details>
 
-  <section aria-labelledby="in-view-title">
-    <h2 id="in-view-title">People in view</h2>
-    <p class="hint">Choose who each ID is. An assignment lasts until that ID goes out of view, comes close to
-      someone else, or the camera stops. After that the time waits for review below.</p>
-    <ul id="in-view"><li class="empty">Nobody is being tracked.</li></ul>
-  </section>
+    <details class="card" open>
+      <summary><h2 id="pets-title">Pets, last 24 hours</h2></summary>
+      <p class="hint">Pets are tracked apart from people and never make the room occupied. A pet's time goes to it
+        automatically when the household has only one pet of that species; otherwise choose which pet it was.</p>
+      <p id="pets-in-view"></p>
+      <div id="pet-history"></div>
+      <h3>Sleep</h3>
+      <p class="hint">A pet still for 5 minutes is asleep. Lying awake looks the same, so the first minutes may be
+        awake. Time out of view or carried never counts as sleep.</p>
+      <ul id="pet-sleep"><li class="empty">No pet sleep recorded.</li></ul>
+      <h3>Feeding</h3>
+      <p class="hint">A visit is a pet staying over the bowl area for at least 5 seconds. A water bowl looks the same,
+        so drinking there counts too. Usual hours are in UTC.</p>
+      <ul id="feeding"><li class="empty">No feeding recorded.</li></ul>
+      <h3>Pet time to assign</h3>
+      <ul id="pet-review"></ul>
+      <form id="add-pet">
+        <label>Name <input name="name" required maxlength="40" autocomplete="off"></label>
+        <label>Species <select name="species" id="species"></select></label>
+        <button>Add pet</button>
+      </form>
+      <p id="pet-status" class="error" role="status"></p>
+    </details>
 
-  <section aria-labelledby="history-title">
-    <h2 id="history-title">Sitting &amp; TV time in the last 24 hours</h2>
-    <p id="household-status" class="error" role="status"></p>
-    <div id="people-history"></div>
-    <h3>Needs review</h3>
-    <p class="hint">Sitting or TV time nobody was assigned to. No footage is kept, so assign it only if you know who it was.</p>
-    <ul id="review"></ul>
-  </section>
+    <details class="card" open>
+      <summary><h2 id="unexplained-title">Unexplained activity, last 24 hours</h2></summary>
+      <p class="hint">Movement that went on for 10 seconds with no person, pet or TV to explain it. A light switching
+        or the camera moving is never flagged. Nothing is recorded, so look at the room if it matters.</p>
+      <form id="room-form">
+        <label>Room <input name="room" id="room-name" required maxlength="40" autocomplete="off"></label>
+        <button class="secondary">Rename</button>
+      </form>
+      <ul id="unexplained"><li class="empty">Nothing flagged.</li></ul>
+    </details>
 
-  <section aria-labelledby="profiles-title">
-    <h2 id="profiles-title">Household profiles</h2>
-    <form id="add-profile">
-      <label>Name <input name="name" required maxlength="40" autocomplete="off"></label>
-      <label>Role <select name="role" id="role"></select></label>
-      <button>Add profile</button>
-    </form>
-    <p id="profile-status" class="error" role="status"></p>
-  </section>
+    <details class="card" open>
+      <summary><h2 id="profiles-title">Household profiles</h2></summary>
+      <p class="hint">Everyone the camera should count. Roles: parent, grandparent or child. With someone's
+        consent, assign them under People in view and press Save face: new stretches of their time are then named
+        when their face clearly matches. Only a code of the face is kept on this computer, never a picture.</p>
+      <ul id="profile-list"></ul>
+      <form id="add-profile">
+        <label>Name <input name="name" required maxlength="40" autocomplete="off"></label>
+        <label>Role <select name="role" id="role"></select></label>
+        <button>Add profile</button>
+      </form>
+      <p id="profile-status" class="error" role="status"></p>
+    </details>
+  </div>
 </main>
 <script>
   const start = document.querySelector('#start');
@@ -201,6 +307,7 @@
   const source = document.querySelector('#source');
   const result = document.querySelector('#result');
   const placeholder = document.querySelector('#placeholder');
+  const regions = document.querySelector('#regions');
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d', {alpha: false});
   let active = null;
@@ -213,6 +320,8 @@
     active.stream?.getTracks().forEach(track => track.stop());
     active = null;
     source.srcObject = null;
+    source.hidden = true;
+    regions.hidden = true;
     result.removeAttribute('src');
     result.hidden = true;
     placeholder.hidden = false;
@@ -224,7 +333,7 @@
     setBowlBtn.disabled = true;
     if (imageURL) URL.revokeObjectURL(imageURL);
     imageURL = null;
-    presence.textContent = 'Camera unavailable';
+    setPresence('Camera unavailable');
     lastPeople = '[]';
     showPeople(lastPeople);
     status.textContent = message;
@@ -257,10 +366,15 @@
       source.srcObject = stream;
       await source.play();
       if (active !== run) return;
+      screen.style.setProperty('--aspect', `${source.videoWidth} / ${source.videoHeight}`);
+      source.hidden = false;
+      regions.hidden = false;
+      placeholder.hidden = true;
+      showRegions();
       const scale = 640 / Math.max(source.videoWidth, source.videoHeight);
       canvas.width = Math.max(1, Math.round(source.videoWidth * scale));
       canvas.height = Math.max(1, Math.round(source.videoHeight * scale));
-      status.textContent = 'Processing the first frame…';
+      status.textContent = 'Live · analysing the first frame…';
       let rate = 0;
       let lastVideoTime = -1;
       function watchFrames() {
@@ -285,17 +399,16 @@
           headers: {'Content-Type': 'image/jpeg', 'X-Camera-Session': session},
         });
         if (!response.ok) throw new Error('The preview server returned HTTP ' + response.status + '.');
-        const annotated = await response.blob();
+        const overlay = await response.blob();
         if (active !== run) break;
         watchFrames();
-        presence.textContent = response.headers.get('X-Room-Presence') || 'Camera unavailable';
+        setPresence(response.headers.get('X-Room-Presence') || 'Camera unavailable');
         lastPeople = response.headers.get('X-People') || '[]';
         showPeople(lastPeople);
         if (imageURL) URL.revokeObjectURL(imageURL);
-        imageURL = URL.createObjectURL(annotated);
+        imageURL = URL.createObjectURL(overlay);
         result.src = imageURL;
         result.hidden = false;
-        placeholder.hidden = true;
         setDoorwayBtn.disabled = false;
         setTvBtn.disabled = false;
         setBedBtn.disabled = false;
@@ -303,7 +416,7 @@
         setBowlBtn.disabled = false;
         const currentRate = 1000 / Math.max(1, performance.now() - started);
         rate = rate ? .8 * rate + .2 * currentRate : currentRate;
-        status.textContent = 'Live preview · ' + rate.toFixed(1) + ' processed FPS';
+        status.textContent = `Live · analysing ${rate.toFixed(1)} frames a second`;
         await new Promise(requestAnimationFrame);
       }
     } catch (error) {
@@ -348,11 +461,38 @@
   const householdStatus = document.querySelector('#household-status');
   const addProfile = document.querySelector('#add-profile');
   const profileStatus = document.querySelector('#profile-status');
+  const faceStatus = document.querySelector('#face-status');
+  const profileList = document.querySelector('#profile-list');
   let household = {profiles: [], segments: [], arrivals: [], doorway: null, tv: {box: null, state: 'auto', states: []}, roles: []};
   let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | 'table' | 'bowl' | null
   let dragStart = null;
   let lastPeople = '[]';  // the people sent with the latest frame
   let shownPeople = '[]';  // the people the list shows; '' forces a redraw
+
+  function setPresence(state) {
+    presence.textContent = state;
+    presence.dataset.state = state === 'Person present' ? 'present' : state === 'No one visible' ? 'vacant' : 'off';
+  }
+
+  // Outline every area the household set, in the colour of its row under Areas.
+  function showRegions() {
+    const areas = [['Doorway', household.doorway, '#00c8ff'], ['TV', household.tv?.box, '#c9a2ff'],
+      ['Bed', household.bed, '#7fb2ff'], ['Table', household.table, '#ffb067'], ['Pet bowl', household.bowl, '#9be37a']];
+    regions.replaceChildren(...areas.filter(([, box]) => box).map(([name, [x1, y1, x2, y2], colour]) => {
+      const outline = text('div', '', y1 < .06 ? 'region below' : 'region');
+      outline.style.setProperty('--region', colour);
+      Object.assign(outline.style, {left: `${x1 * 100}%`, top: `${y1 * 100}%`,
+        width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%`});
+      outline.append(text('span', name));
+      return outline;
+    }));
+  }
+
+  function tile(label, value, note) {
+    const box = text('div', '', 'tile');
+    box.append(text('span', label, 'tile-label'), text('strong', value), text('span', note, 'tile-note'));
+    return box;
+  }
 
   function item(...children) {
     const li = document.createElement('li');
@@ -415,15 +555,14 @@
   }
 
   function showRegionStatus() {
+    showRegions();
     clearDoorwayBtn.disabled = !household.doorway;
     if (drawingTarget === 'doorway') {
-      doorwayStatus.textContent = 'Drag a rectangle around the doorway on the preview image.';
+      doorwayStatus.textContent = 'Drag a rectangle around the doorway on the video.';
     } else if (household.doorway) {
-      doorwayStatus.textContent = `Doorway active (${household.doorway.map(n => n.toFixed(2)).join(', ')}).`;
-    } else if (result.hidden) {
-      doorwayStatus.textContent = 'No doorway set. Start the camera to draw one.';
+      doorwayStatus.textContent = 'Set. People coming through it are listed under Arrivals.';
     } else {
-      doorwayStatus.textContent = 'No doorway set. Click "Set doorway" to draw one.';
+      doorwayStatus.textContent = result.hidden ? 'Not set. Start the camera to draw it.' : 'Not set. Press Set to draw it.';
     }
 
     const tvInfo = household.tv || {box: null, state: 'auto', states: []};
@@ -433,48 +572,42 @@
     }
     if (tvStateSelect.options.length) tvStateSelect.value = tvInfo.state || 'auto';
     if (drawingTarget === 'tv') {
-      tvStatus.textContent = 'Drag a rectangle around the TV screen on the preview image.';
+      tvStatus.textContent = 'Drag a rectangle around the TV screen on the video.';
     } else if (tvInfo.box) {
-      const seen = tvInfo.state === 'auto' && tvInfo.detected_state ? `, detected ${tvInfo.detected_state}` : '';
-      tvStatus.textContent = `TV region (${tvInfo.box.map(n => n.toFixed(2)).join(', ')}, ${tvInfo.state}${seen}).`;
+      const seen = tvInfo.state === 'auto' && tvInfo.detected_state ? `, screen reads ${tvInfo.detected_state}` : '';
+      tvStatus.textContent = `Set (state ${tvInfo.state}${seen}).`;
     } else if (tvInfo.detected_state) {
-      tvStatus.textContent = `TV detected automatically (${tvInfo.detected_state}).`;
+      tvStatus.textContent = `Not set; a TV was found automatically (${tvInfo.detected_state}).`;
     } else {
-      tvStatus.textContent = `No TV region set (${tvInfo.state}).`;
+      tvStatus.textContent = `Not set; a TV in view is found automatically (state ${tvInfo.state}).`;
     }
 
     clearBedBtn.disabled = !household.bed;
     if (drawingTarget === 'bed') {
-      bedStatus.textContent = 'Drag a rectangle around the bed on the preview image.';
+      bedStatus.textContent = 'Drag a rectangle around the bed on the video.';
     } else if (household.bed) {
-      const reading = household.bed_state ? `, now ${household.bed_state}` : '';
-      bedStatus.textContent = `Bed area (${household.bed.map(n => n.toFixed(2)).join(', ')}${reading}).`;
+      bedStatus.textContent = household.bed_state ? `Set. Now: ${household.bed_state}.` : 'Set.';
     } else {
-      bedStatus.textContent = result.hidden ? 'No bed set. Start the camera to draw one.'
-        : 'No bed set. Click "Set bed" to draw one.';
+      bedStatus.textContent = result.hidden ? 'Not set. Start the camera to draw it.' : 'Not set. Press Set to draw it.';
     }
 
     clearTableBtn.disabled = !household.table;
     if (drawingTarget === 'table') {
-      tableStatus.textContent = 'Drag a rectangle around the table top on the preview image.';
+      tableStatus.textContent = 'Drag a rectangle around the table top on the video.';
     } else if (household.table) {
       const seated = Object.keys(household.at_table || {}).length;
-      const reading = seated ? `, ${seated} at the table now` : '';
-      tableStatus.textContent = `Table area (${household.table.map(n => n.toFixed(2)).join(', ')}${reading}).`;
+      tableStatus.textContent = seated ? `Set. ${seated} at the table now.` : 'Set.';
     } else {
-      tableStatus.textContent = result.hidden ? 'No table set. Start the camera to draw one.'
-        : 'No table set. Click "Set table" to draw one.';
+      tableStatus.textContent = result.hidden ? 'Not set. Start the camera to draw it.' : 'Not set. Press Set to draw it.';
     }
 
     clearBowlBtn.disabled = !household.bowl;
     if (drawingTarget === 'bowl') {
-      bowlStatus.textContent = 'Drag a rectangle around the pet bowl on the preview image.';
+      bowlStatus.textContent = 'Drag a rectangle around the pet bowl on the video.';
     } else if (household.bowl) {
-      const reading = household.at_bowl ? `, ${household.at_bowl} at it now` : '';
-      bowlStatus.textContent = `Bowl area (${household.bowl.map(n => n.toFixed(2)).join(', ')}${reading}).`;
+      bowlStatus.textContent = household.at_bowl ? `Set. ${household.at_bowl} pet(s) at it now.` : 'Set.';
     } else {
-      bowlStatus.textContent = result.hidden ? 'No bowl set. Start the camera to draw one.'
-        : 'No bowl set. Click "Set bowl" to draw one.';
+      bowlStatus.textContent = result.hidden ? 'Not set. Start the camera to draw it.' : 'Not set. Press Set to draw it.';
     }
   }
 
@@ -491,10 +624,61 @@
     if (json === shownPeople) return;
     shownPeople = json;
     const people = JSON.parse(json);
-    inView.replaceChildren(...people.map(person => person.segment === null
-      ? item(text('span', `ID ${person.id}`), text('span', 'Too close to someone else to tell apart', 'hint'))
-      : item(text('span', `ID ${person.id}`), picker(person.segment, person.profile, `Who is ID ${person.id}?`))));
+    inView.replaceChildren(...people.map(person => {
+      if (person.segment === null) {
+        return item(text('span', `ID ${person.id}`), text('span', 'Too close to someone else to tell apart', 'hint'));
+      }
+      const who = text('span', person.profile !== null ? profileName(person.profile) : `ID ${person.id}`);
+      if (person.profile !== null) who.append(' ', text('span', `ID ${person.id}`, 'hint'));
+      if (person.named_by_face) who.append(' ', text('span', '· named by face', 'named'));
+      const controls = text('div', '', 'actions');
+      if (household.faces?.available && person.profile !== null) controls.append(saveFaceButton(person));
+      controls.append(picker(person.segment, person.profile, `Who is ID ${person.id}?`));
+      return item(who, controls);
+    }));
     if (!people.length) inView.replaceChildren(item(text('span', 'Nobody is being tracked.', 'empty')));
+  }
+
+  function profileName(id) {
+    return household.profiles.find(profile => profile.id === id)?.name || 'this person';
+  }
+
+  function saveFaceButton(person) {
+    const button = text('button', 'Save face', 'secondary');
+    button.type = 'button';
+    button.onclick = async () => {
+      button.disabled = true;
+      const response = await fetch('/faces', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({segment: person.segment}),
+      });
+      const reply = await response.json().catch(() => ({}));
+      faceStatus.className = response.ok ? 'hint' : 'error';
+      faceStatus.textContent = response.ok
+        ? `Saved ${profileName(reply.profile)}'s face (${reply.faces} saved). A few from different angles help.`
+        : reply.error || `The server returned HTTP ${response.status}.`;
+      button.disabled = false;
+      await refresh();
+    };
+    return button;
+  }
+
+  function showProfiles() {
+    const saved = household.faces?.saved || {};
+    profileList.replaceChildren(...household.profiles.map(profile => {
+      const count = saved[profile.id] || 0;
+      const summary = text('span', `${profile.name} · ${profile.role}`);
+      if (household.faces?.available) summary.append(text('span', count ? ` · ${count} face(s) saved` : ' · no face saved', 'hint'));
+      if (!count) return item(summary);
+      const forget = text('button', 'Forget face', 'secondary');
+      forget.type = 'button';
+      forget.onclick = async () => {
+        if (!confirm(`Delete every saved face of ${profile.name}?`)) return;
+        forget.disabled = true;
+        await send('/faces/forget', {profile: profile.id}, profileStatus);
+        await refresh();
+      };
+      return item(summary, forget);
+    }));
   }
 
   function showArrivals() {
@@ -672,6 +856,7 @@
     const roles = document.querySelector('#role');
     if (!roles.options.length) roles.append(...household.roles.map(role => new Option(role, role)));
     showRegionStatus();
+    showProfiles();
     showArrivals();
     showUnexplained();
     showSleep();
@@ -707,11 +892,10 @@
   const summaryPeople = document.querySelector('#summary-people tbody');
   const summaryPets = document.querySelector('#summary-pets tbody');
   const summaryReview = document.querySelector('#summary-review');
+  const summaryTiles = document.querySelector('#summary-tiles');
 
-  function localDay(moment) {
-    const pad = value => String(value).padStart(2, '0');
-    return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
-  }
+  // Until a day is picked, follow the server's today: the server counts days in its own time zone.
+  let pickedDay = false;
 
   function row(cells) {
     const tr = document.createElement('tr');
@@ -725,10 +909,11 @@
   }
 
   async function showSummary() {
-    if (!summaryDay.value) summaryDay.value = localDay(new Date());
-    const response = await fetch('/summary?date=' + encodeURIComponent(summaryDay.value));
+    const query = pickedDay ? '?date=' + encodeURIComponent(summaryDay.value) : '';
+    const response = await fetch('/summary' + query);
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const day = await response.json();
+    if (!pickedDay) summaryDay.value = day.date;
     const seen = day.coverage;
     const parts = [`Camera saw ${duration(seen.observed_seconds)}`, `missed ${duration(seen.unobserved_seconds)}`];
     if (seen.not_yet_seconds > 0) parts.push(`${duration(seen.not_yet_seconds)} still to come`);
@@ -744,14 +929,28 @@
       String(pet.feeding_visits)]));
     summaryPets.replaceChildren(...(animals.length ? animals : [row(['No pets yet', '', '', '', '', ''])]));
     const review = day.review_items;
+    const total = key => day.members.reduce((sum, member) => sum + member[key], 0);
+    const elapsed = seen.observed_seconds + seen.unobserved_seconds;
+    const percent = elapsed > 0 ? 100 * seen.observed_seconds / elapsed : 0;
+    const share = percent > 0 && percent < 1 ? 'under 1' : String(Math.round(percent));
+    summaryTiles.replaceChildren(
+      tile('Camera saw', duration(seen.observed_seconds), `${share}% of the day${seen.not_yet_seconds > 0 ? ' so far' : ''}`),
+      tile('Sitting', duration(total('sitting_seconds')), 'everyone, together'),
+      tile('TV', duration(total('watch_seconds')), 'everyone, together'),
+      tile('Sleep', duration(total('sleep_seconds')), `${total('sleep_episodes')} episode(s)`),
+      tile('Meals', String(total('meals')), `${total('possible_meals')} possible`),
+      tile('Needs a look', String(review.needs_a_look), `${review.items} unexplained item(s)`));
     summaryReview.textContent = review.items
       ? `${review.items} unexplained activity item(s), ${review.needs_a_look} not yet looked at.`
       : 'No unexplained activity flagged.';
   }
 
-  summaryDay.onchange = () => showSummary().catch(error => {
-    summaryCoverage.textContent = 'Could not load the day summary (' + error.message + ').';
-  });
+  summaryDay.onchange = () => {
+    pickedDay = Boolean(summaryDay.value);
+    showSummary().catch(error => {
+      summaryCoverage.textContent = 'Could not load the day summary (' + error.message + ').';
+    });
+  };
 
   async function refresh() {
     showSummary().catch(error => {

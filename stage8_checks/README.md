@@ -13,11 +13,11 @@ Each observation reads each pet as:
 | Reading | When |
 |---|---|
 | carried | at least 60% of its box lies inside a person box: held, or on a lap |
-| moving | its box centre moved at least 0.15 of the box diagonal over the last second |
-| resting | it moved less than 0.05 of the diagonal |
+| moving | its box centre moved at least 0.15 of the box diagonal over the last second, or its diagonal grew/shrank by at least 0.25 |
+| resting | it moved less than 0.05 of the diagonal and changed size by less than 0.10 |
 | unread | its first second in view, before there's a second of motion history |
 
-Between 0.05 and 0.15 the last reading holds, so a pet doesn't flicker between moving and resting. Time out of view counts as nothing.
+Between those thresholds the last reading holds, so a pet doesn't flicker between moving and resting. A detection overlapping a stronger detection of the other species (IoU at least 0.85) is dropped so one animal is not tracked as both cat and dog, and a track's motion history survives brief dropouts up to 0.5 s. Time out of view counts as nothing.
 
 In the household, a pet profile has a name and a species. A segment goes to a pet automatically when the household has exactly one pet of that species. Otherwise it waits in **Pet time to assign** for the household to choose.
 
@@ -46,9 +46,9 @@ The 10 clips in `SAMPLE` in `pet_check.py` were picked from the labels before an
 
 | Labeled | Seconds | Resting | Moving | Carried | Unread | Not tracked |
 |---|---|---|---|---|---|---|
-| Resting | 55.6 | **85%** | | 0.1% | 13% | 1% |
-| Moving | 61.4 | 52% | **7%** | 9% | 12% | 20% |
-| Carried | 17.5 | 87% | | **0%** | 8% | 5% |
+| Resting | 55.6 | **90%** | | 0.1% | 9% | 1% |
+| Moving | 61.4 | 51% | **12%** | 9% | 9% | 19% |
+| Carried | 17.5 | 92% | | **0%** | 3% | 5% |
 
 The tracked pet's species was right 100% of the time in these clips.
 

@@ -211,6 +211,11 @@ class Household:
                 role TEXT NOT NULL CHECK (role IN ('parent', 'grandparent', 'child')),
                 created_at_utc TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
             )""")
+            # A saved face is a code from faces.py, never a picture.
+            db.execute("""CREATE TABLE IF NOT EXISTS face_codes (
+                id INTEGER PRIMARY KEY, profile_id INTEGER NOT NULL REFERENCES profiles(id), code BLOB NOT NULL,
+                saved_at_utc TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            )""")
             # Times use the posture intervals' format, so they compare as text.
             db.execute("""CREATE TABLE IF NOT EXISTS track_segments (
                 id INTEGER PRIMARY KEY, tracker_run TEXT NOT NULL, track_id INTEGER NOT NULL,
@@ -309,6 +314,31 @@ class Household:
         with self.db:
             self.db.execute("UPDATE track_segments SET ended_at_utc = ?, ended_by = ? WHERE id = ?",
                             (ended_at_utc, ended_by, segment))
+
+    def save_face(self, profile, code, keep):
+        """Save a face code (bytes) for profile, keeping only its newest keep codes. Returns how many it has."""
+        with self.db:
+            self._require_profile(profile)
+            self.db.execute("INSERT INTO face_codes (profile_id, code) VALUES (?, ?)", (profile, code))
+            self.db.execute("""DELETE FROM face_codes WHERE profile_id = ? AND id NOT IN (
+                SELECT id FROM face_codes WHERE profile_id = ? ORDER BY id DESC LIMIT ?)""", (profile, profile, keep))
+        return self.face_counts().get(profile, 0)
+
+    def face_codes(self):
+        """{profile: [code bytes]} of every saved face."""
+        codes = {}
+        for profile, code in self.db.execute("SELECT profile_id, code FROM face_codes ORDER BY id"):
+            codes.setdefault(profile, []).append(code)
+        return codes
+
+    def face_counts(self):
+        return dict(self.db.execute("SELECT profile_id, COUNT(*) FROM face_codes GROUP BY profile_id"))
+
+    def forget_faces(self, profile):
+        """Delete every saved face of profile; returns how many were deleted."""
+        with self.db:
+            self._require_profile(profile)
+            return self.db.execute("DELETE FROM face_codes WHERE profile_id = ?", (profile,)).rowcount
 
     def _require_profile(self, profile):
         if profile is not None and not self.db.execute("SELECT 1 FROM profiles WHERE id = ?", (profile,)).fetchone():
@@ -564,7 +594,7 @@ class Household:
                 species, started_at_utc, ended_at_utc, at_bowl_seconds FROM feeding_visits
                 WHERE started_at_utc >= ? ORDER BY started_at_utc DESC, id DESC""", (since_utc,)).fetchall():
             pets = {row[0] for row in self.db.execute("""SELECT pet_id FROM pet_segments WHERE tracker_run = ?
-                AND track_id = ? AND started_at_utc <= ? AND ended_at_utc >= ?""", (run, track, end, start))}
+                AND track_id = ? AND started_at_utc < ? AND ended_at_utc > ?""", (run, track, end, start))}
             visits.append({"id": visit, "species": species, "started_at_utc": start, "ended_at_utc": end,
                            "at_bowl_seconds": round(seconds, 3), "pet": pets.pop() if len(pets) == 1 else None})
         return visits

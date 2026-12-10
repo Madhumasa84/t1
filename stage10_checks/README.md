@@ -37,23 +37,19 @@ What each labeled second was read as, for the pet the labels follow (the one tra
 
 | Labeled | Seconds | Resting | Moving | Carried | Unread | Not tracked |
 |---|---|---|---|---|---|---|
-| Sleeping | 36.5 | **75%** | | | 24% | 1% |
-| Resting awake | 75.1 | 82% | 0.2% | 0.1% | 16% | 2% |
-| Moving | 37.4 | 55% | 3% | 0.5% | 11% | 32% |
+| Sleeping | 36.5 | **95%** | | | 6% | |
+| Resting awake | 75.1 | 85% | 4% | 0.1% | 10% | 2% |
+| Moving | 37.4 | 55% | 7% | 0.5% | 6% | 31% |
 
 What the numbers show:
 
-- **Sleep and lying awake read the same.** Resting is the only reading that can become sleep. It covers 75% of labeled sleep, but also 82% of resting awake, including the panting dog in 50685. This is the known weakness of movement-based sleep estimates, the same as for people in Stage 6. Five minutes of lying awake would start a sleep episode.
-- **Moving rarely blocks sleep.** Moving reads resting 55% of the time (Stage 8's moving-in-place issue), so play or chewing in place could count toward sleep. 32% of moving is out of view: the dog in 1212 leaves the frame, which correctly adds nothing.
-- **The sleeping dog was seen as a cat and a dog at once.** In 4130 the detector found the albino dog as both a cat and a dog in the same place in 270 of 529 frames. The detector keeps both boxes because they're different classes, and the result:
-  - the main track's species is "cat", and its segment ends almost every frame because the two boxes crowd each other;
-  - the track briefly drops whenever the duplicate takes its match, and each drop clears its motion history, so it reads unread for another second (7.9 s in this clip). Most of the 24% unread during sleep comes from this.
+- **Sleep and lying awake still read similarly.** Resting is the only reading that can become sleep. With duplicate cross-species boxes suppressed and brief dropouts preserved, resting covers **94.5%** of labeled sleep (up from 74.8%), and also 85% of resting awake, including the panting dog in 50685. This is the known weakness of movement-based sleep estimates, the same as for people in Stage 6. Five minutes of lying awake would start a sleep episode.
+- **Moving rarely blocks sleep.** Moving reads resting 55% of the time (Stage 8's moving-in-place issue), so play or chewing in place could count toward sleep. 31% of moving is out of view: the dog in 1212 leaves the frame, which correctly adds nothing.
+- **Duplicate cat/dog detections on one animal are suppressed.** In 4130 the detector still predicted both classes at the same place, and dropping the weaker overlapping box (IoU at least 0.85) prevented track dropouts and segment splits, cutting `unread` during sleep from 24.3% to 5.5%.
 
 ## Limits
 
 - **No real pet sleep has been measured.** The merge criteria need labeled household recordings of quiet wakefulness, sleep, changing position, leaving the bed and disappearing behind furniture.
-- **One animal can be read as two species.** A cat or dog box that mostly overlaps a stronger box of the other species should be dropped. This is a Stage 8 fix.
-- **A one-frame dropout costs a second of readings.** A pet's motion history should survive a dropout of a frame or two. This is also a Stage 8 fix.
 - **Sleep needs a better stillness signal.** Box movement can't see breathing or small movements. Counting pixel change inside the pet's box against the room, as Stage 6 does for the bed, could separate a panting or alert pet from a sleeping one.
 
 ## Reproduce

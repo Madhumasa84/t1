@@ -21,6 +21,8 @@ else:
     from sleep import share_inside
 
 BOWL_SHARE = .5
+BOWL_SIDEWAYS = .5
+BOWL_REACH = .02
 RETURN_SECONDS = 60.0
 MIN_VISIT_SECONDS = 5.0
 HABIT_DAYS = 7
@@ -29,6 +31,22 @@ HABIT_DAYS = 7
 def parse_bowl(value):
     """Validate a normalized [x1, y1, x2, y2] bowl area in [0, 1], or accept None to clear."""
     return parse_box(value, "Bowl")
+
+
+def at_bowl(box, bowl):
+    """True when the pet is at the bowl: either at least BOWL_SHARE of the bowl sits inside its box (overhead views)
+    or its box reaches down from above into the bowl while overlapping at least BOWL_SIDEWAYS of the narrower width."""
+    if share_inside(bowl, box) >= BOWL_SHARE:
+        return True
+    bx1, by1, bx2, by2 = bowl
+    px1, py1, px2, py2 = box
+    x_overlap = min(px2, bx2) - max(px1, bx1)
+    min_width = min(px2 - px1, bx2 - bx1)
+    bowl_height = by2 - by1
+    if x_overlap <= 0 or min_width <= 0 or bowl_height <= 0:
+        return False
+    return (py1 <= by1 and py2 >= by1 + BOWL_REACH * bowl_height
+            and x_overlap >= BOWL_SIDEWAYS * min_width)
 
 
 class BowlVisits:
@@ -57,7 +75,7 @@ class BowlVisits:
             return None
         bowl = box_pixels(self.bowl, *frame_size)
         here = {track: species for track, box, species in pets
-                if share_inside(bowl, box) >= BOWL_SHARE and states.get(track) != MOVING}
+                if at_bowl(box, bowl) and states.get(track) != MOVING}
         for track in list(self.at_bowl):
             if track not in here:
                 del self.at_bowl[track]

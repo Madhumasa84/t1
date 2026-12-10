@@ -26,6 +26,15 @@ for model in yolo26s yolo11n-pose; do
 done
 ```
 
+Optionally, add OpenCV's face models to name household members from their faces (`src/home_tower/faces.py`). Without them, everyone is assigned by hand. With them, assign a person under People in view and press **Save face** (with their consent); new stretches of their time are then named when their face clearly matches. Only a code of each face is stored, in the local history, never a picture, and **Forget face** deletes it.
+
+```bash
+for model in face_detection_yunet/face_detection_yunet_2023mar face_recognition_sface/face_recognition_sface_2021dec; do
+  curl --fail --location --output "../weights/$(basename $model).onnx" \
+    "https://github.com/opencv/opencv_zoo/raw/main/models/$model.onnx"
+done
+```
+
 Start the server, open `http://localhost:8765` in a browser on the same computer, and allow camera access.
 
 ```bash

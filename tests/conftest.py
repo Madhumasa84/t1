@@ -28,7 +28,7 @@ def preview_server(tmp_path, monkeypatch):
     def track(image, result, tracker):
         return result[result.boxes.cls == 0], {index: track for index, (track, _) in enumerate(state["boxes"])}
 
-    def view(image, people, pose, track_ids, hold, now, display_ids, intervals, timestamp):
+    def view(image, people, pose, track_ids, hold, now, display_ids, intervals, timestamp, names=None):
         intervals.observe({}, timestamp)
         return image, 0, 0, 0, dict(state["postures"])
 

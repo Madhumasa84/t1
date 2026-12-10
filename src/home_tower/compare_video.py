@@ -83,12 +83,12 @@ def predict_frame(model, frame, class_ids, confidence):
                          device="cpu", verbose=False)[0]
 
 
-def plot_detections(result):
-    """Show a generic table label for COCO's only table category."""
+def plot_detections(result, img=None):
+    """Show a generic table label for COCO's only table category, drawn on img if given, else on the frame."""
     view = copy(result)
     view.names = {index: "table" if name == "dining table" else name
                   for index, name in result.names.items()}
-    return view.plot()
+    return view.plot(img=img)
 
 
 def track_people(frame, result, tracker):
@@ -174,10 +174,11 @@ def matched_joints(people, pose, track_ids):
 
 
 def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, display_ids=None,
-                    intervals=None, timestamp=None):
+                    intervals=None, timestamp=None, names=None):
     """Match each usable pose to a distinct detector person box.
 
-    With an interval recorder, record the final labels at timestamp and show each track's sitting total.
+    With an interval recorder, record the final labels at timestamp and show each track's sitting total. A track in
+    names ({track: name}) is labelled with the name in place of its ID, if the name is ASCII.
     """
     poses, matches = _match_poses(people, pose)
 
@@ -209,6 +210,9 @@ def gated_pose_view(frame, people, pose, track_ids, posture_hold, frame_index, d
             else:
                 number = display_ids[track_id]
                 label = f"ID {number}"
+            name = (names or {}).get(track_id)
+            if name and name.isascii():  # OpenCV draws only ASCII; other names show on the page alone
+                label = name
         posture = postures.get(track_id, UNCLEAR)
         unclear_people += posture == UNCLEAR
         label += f" - {posture}" if posture != UNCLEAR else " - posture unclear"

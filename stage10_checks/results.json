@@ -3,25 +3,24 @@
  "by_label": {
   "moving": {
    "seconds": 37.41,
-   "moving": 0.027,
-   "resting": 0.545,
+   "moving": 0.071,
+   "resting": 0.548,
    "carried": 0.005,
-   "unread": 0.108,
-   "not tracked": 0.316
+   "unread": 0.061,
+   "not tracked": 0.314
   },
   "resting": {
    "seconds": 75.13,
-   "moving": 0.002,
-   "resting": 0.824,
+   "moving": 0.037,
+   "resting": 0.85,
    "carried": 0.001,
-   "unread": 0.157,
-   "not tracked": 0.017
+   "unread": 0.096,
+   "not tracked": 0.016
   },
   "sleeping": {
    "seconds": 36.52,
-   "resting": 0.748,
-   "unread": 0.243,
-   "not tracked": 0.009
+   "resting": 0.945,
+   "unread": 0.055
   }
  }
 }

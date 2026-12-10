@@ -208,6 +208,10 @@ def test_preview_numbers_follow_visible_tracks(monkeypatch):
     *_, postures = video.gated_pose_view(frame, people, pose, {0: 7, 1: 5}, video.PostureHold(1), 0, both)
     assert labels == ["ID 2 - posture unclear", "ID 1 - posture unclear"]
     assert set(postures) == {5, 7}
+    # A named person is labelled by name; a name OpenCV can't draw keeps the ID on the video.
+    labels.clear()
+    video.gated_pose_view(frame, people, pose, {0: 7, 1: 5}, video.PostureHold(1), 0, both, names={7: "Ana", 5: "அனா"})
+    assert labels == ["Ana - posture unclear", "ID 1 - posture unclear"]
 
 
 def test_table_overlay_keeps_original_model_category(monkeypatch):

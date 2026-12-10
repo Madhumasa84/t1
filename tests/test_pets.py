@@ -137,3 +137,62 @@ def test_a_pet_on_the_tv_screen_is_not_in_the_room():
     result = detections([dog(200, 100), dog(420, 300), [150, 80, 220, 230, .9, 0]])
     kept = filter_screen_people(result, screen)
     assert kept.boxes.xyxy.tolist() == [[420.0, 300.0, 480.0, 360.0]]
+
+
+def test_duplicate_species_box_is_dropped_and_brief_dropout_keeps_motion_history():
+    # One animal detected as both dog (0.85) and cat (0.45): keep only the stronger dog detection.
+    dup = detections([[100, 100, 200, 200, .45, 15], [102, 102, 198, 198, .85, 16]])
+    _, species = pets.pet_detections(dup, .1)
+    assert species == ["dog"]
+    # Two overlapping dogs of the same species are both kept so crossings still split segments.
+    two_dogs = detections([[100, 100, 200, 200, .85, 16], [130, 120, 240, 230, .75, 16]])
+    _, species = pets.pet_detections(two_dogs, .1)
+    assert species == ["dog", "dog"]
+
+    # A 0.2s detection dropout does not wipe out the 1s motion window.
+    activity = pets.PetActivity(video.new_tracker())
+    play(activity, [[dog(100)]] * 12)
+    assert activity.states == {1: pets.RESTING}
+    play(activity, [[]], start=1.2)
+    assert play(activity, [[dog(100)]], start=1.4) == {1: pets.RESTING}
+    # Walking toward the camera grows the box diagonal with the centre fixed: reads moving.
+    play(activity, [[100 - 3 * s, 200 - 3 * s, 160 + 3 * s, 260 + 3 * s, .9, 16] for s in range(1, 12)], start=1.5)
+    assert activity.states == {1: pets.MOVING}
+
+
+def test_live_frame_returns_only_the_drawings_on_a_transparent_overlay(preview_server):
+    # The page plays the camera video itself, so /frame sends the labels alone: a PNG that is clear wherever nothing
+    # was drawn, with no camera pixels in it.
+    import threading
+    import uuid
+    from urllib.request import Request, urlopen
+
+    import cv2
+
+    open_preview, show = preview_server
+    httpd = open_preview()
+    show(httpd, [], 2, pets=[[200, 150, 320, 270, "dog"]])
+    base = f"http://127.0.0.1:{httpd.server_port}"
+    camera = np.full((480, 640, 3), 120, np.uint8)
+    jpeg = cv2.imencode(".jpg", camera)[1].tobytes()
+    reply = {}
+
+    def client():
+        request = Request(base + "/frame", data=jpeg, headers={
+            "Origin": base, "Content-Type": "image/jpeg", "X-Camera-Session": str(uuid.uuid4())})
+        with urlopen(request, timeout=10) as response:
+            reply.update(type=response.headers.get_content_type(), presence=response.headers["X-Room-Presence"],
+                         body=response.read())
+
+    thread = threading.Thread(target=client)
+    thread.start()
+    httpd.handle_request()
+    thread.join()
+    assert reply["type"] == "image/png" and reply["presence"]
+    overlay = cv2.imdecode(np.frombuffer(reply["body"], np.uint8), cv2.IMREAD_UNCHANGED)
+    assert overlay.shape == (480, 640, 4)
+    drawn = overlay[..., 3] == 255
+    assert set(np.unique(overlay[..., 3])) == {0, 255}
+    assert not drawn[0:100, 0:100].any()  # far from the dog: clear
+    assert drawn[150, 200:320].any() and drawn[150:270, 200].any()  # the dog's box outline is drawn
+    assert not (overlay[drawn][:, :3] == 120).all(axis=1).any()  # and no camera pixel is sent

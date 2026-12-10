@@ -119,3 +119,30 @@ def test_household_feeding_visits_go_to_the_pet_and_show_its_usual_hour(preview_
     # A track with no assigned segment counts toward no pet.
     assert habits == [{"pet": miso, "visits": 2, "per_day": 0.29, "usual_hours_utc": [hour]},
                       {"pet": None, "visits": 1, "per_day": 0.14, "usual_hours_utc": []}]
+    # A segment ending at the exact instant a visit starts does not share attribution with the new segment.
+    nori = call(httpd, "/pets", {"name": "Nori", "species": "cat"})[1]["id"]
+    t0 = start - timedelta(days=2)
+    t1 = t0 + timedelta(seconds=30)
+    t2 = t1 + timedelta(seconds=30)
+    records.record_pet_segments("boundary", [(1, "cat", feeding._utc(t0), feeding._utc(t1), "crowded"),
+                                           (1, "cat", feeding._utc(t1), feeding._utc(t2), "absent")])
+    by_start = {seg["started_at_utc"]: seg["id"] for seg in records.pet_segments("")}
+    records.assign_pet(by_start[feeding._utc(t0)], miso)
+    records.assign_pet(by_start[feeding._utc(t1)], nori)
+    records.record_feeding_visits("boundary", [(1, "cat", feeding._utc(t1), feeding._utc(t2), 30.0)])
+    [visit_boundary] = [v for v in records.feeding_visits(feeding._utc(t0)) if v["started_at_utc"] == feeding._utc(t1)]
+    assert visit_boundary["pet"] == nori
+
+
+def test_frontal_and_closeup_views_reaching_down_into_the_bowl_count_as_visits():
+    # A dog filmed from low in front: its box reaches down into the top 10% of the bowl while overlapping sideways.
+    visits = BowlVisits(BOWL)  # pixels 300-360 x 280-320
+    frontal = [285, 100, 375, 284]
+    behind = [285, 100, 375, 278]
+    below = [285, 315, 375, 390]
+    now = play(visits, [[(1, behind, "dog", RESTING)]] * 12)
+    now = play(visits, [[(1, below, "dog", RESTING)]] * 12, now)
+    assert visits.visits == []
+    now = play(visits, [[(1, frontal, "dog", RESTING)]] * 12, now)
+    visits.close(now)
+    assert len(spans(visits)) == 1 and spans(visits)[0][4] == 6.0

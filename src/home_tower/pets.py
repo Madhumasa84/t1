@@ -20,11 +20,11 @@ from datetime import timedelta
 from math import floor, hypot
 
 if __package__:
-    from .household import TrackSegments
+    from .household import SEGMENT_GAP_SECONDS, TrackSegments, iou
     from .posture import StateIntervals
     from .sleep import ACTIVE, EPOCH_SECONDS, STILL, UNCERTAIN, _utc_seconds, _utc_text, score_sleep, share_inside
 else:
-    from household import TrackSegments
+    from household import SEGMENT_GAP_SECONDS, TrackSegments, iou
     from posture import StateIntervals
     from sleep import ACTIVE, EPOCH_SECONDS, STILL, UNCERTAIN, _utc_seconds, _utc_text, score_sleep, share_inside
 
@@ -35,6 +35,9 @@ CARRIED_SHARE = .6
 MOTION_SECONDS = 1.0
 MOVING_SHARE = .15
 RESTING_SHARE = .05
+GROW_MOVING = .25
+GROW_RESTING = .10
+CROSS_SPECIES_IOU = .85
 # Pets sleep in shorter bouts than people: sleep starts after 5 minutes still, a minute of movement between sleep
 # stays sleep, and sleep 10 minutes apart is one episode. These are starting values, not yet checked on a household.
 PET_SLEEP = {"onset": 300.0, "brief_wake": 60.0, "episode_gap": 600.0, "night": 3 * 3600.0}
@@ -44,14 +47,29 @@ SLEEP_LOOKBACK = timedelta(hours=6)
 
 
 def pet_detections(result, low_confidence):
-    """The cat and dog rows of a detection result at or above low_confidence, and each row's species."""
+    """The cat and dog rows of a detection result at or above low_confidence, and each row's species.
+
+    A detection overlapping a stronger detection of the other species is dropped so one animal is not tracked as both.
+    """
     pet_ids = [index for index, label in result.names.items() if label in SPECIES]
     if not pet_ids or result.boxes is None:
         return result[:0], []
-    keep = [index for index, (cls, conf) in enumerate(zip(result.boxes.cls.tolist(), result.boxes.conf.tolist()))
-            if int(cls) in pet_ids and conf >= low_confidence]
-    pets = result[keep]
-    return pets, [result.names[int(cls)] for cls in pets.boxes.cls.tolist()]
+    candidates = [
+        (index, float(conf), box, result.names[int(cls)])
+        for index, (cls, conf, box) in enumerate(
+            zip(result.boxes.cls.tolist(), result.boxes.conf.tolist(), result.boxes.xyxy.tolist()))
+        if int(cls) in pet_ids and conf >= low_confidence
+    ]
+    candidates.sort(key=lambda row: row[1], reverse=True)
+    kept = []
+    for index, conf, box, kind in candidates:
+        if any(kind != other_kind and iou(box, other_box) >= CROSS_SPECIES_IOU
+               for _, _, other_box, other_kind in kept):
+            continue
+        kept.append((index, conf, box, kind))
+    kept.sort(key=lambda row: row[0])
+    indices = [row[0] for row in kept]
+    return result[indices], [row[3] for row in kept]
 
 
 class PetActivity:
@@ -96,10 +114,12 @@ class PetActivity:
                 state = CARRIED
             elif now - history[0][0] >= MOTION_SECONDS - 1e-9:
                 then = history[0]
-                moved = hypot(centre[0] - then[1], centre[1] - then[2]) / max(diagonal, then[3], 1.0)
-                if moved >= MOVING_SHARE:
+                scale = max(diagonal, then[3], 1.0)
+                moved = hypot(centre[0] - then[1], centre[1] - then[2]) / scale
+                grow = abs(diagonal - then[3]) / scale
+                if moved >= MOVING_SHARE or grow >= GROW_MOVING:
                     state = MOVING
-                elif moved < RESTING_SHARE:
+                elif moved < RESTING_SHARE and grow < GROW_RESTING:
                     state = RESTING
                 elif state == CARRIED:
                     state = None
@@ -108,9 +128,11 @@ class PetActivity:
             if state is not None:
                 self.states[track] = state
                 states[track] = state
-        for track in set(self.centres) - {track for track, _, _ in seen}:
-            del self.centres[track]
-            self.states.pop(track, None)
+        active = {track for track, _, _ in seen}
+        for track in list(self.centres):
+            if track not in active and now - self.centres[track][-1][0] > SEGMENT_GAP_SECONDS:
+                del self.centres[track]
+                self.states.pop(track, None)
         self.intervals.observe(states, now)
         return states
 
