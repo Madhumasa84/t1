@@ -59,7 +59,7 @@ Count viewing time for each assigned person while the TV is on and the person re
 
 For an assigned person in an agreed sleeping area, estimate sleep onset, wake time, overnight duration, and naps. Keep uncertainty visible when quiet wakefulness looks like sleep.
 
-**Built, not yet merged.** Set the sleeping area with **Set bed** in the preview or `--bed` on replay. [How the bed is read and what was measured](stage6_checks/README.md). No household night has been checked against a sleep log yet, and darkness reads uncertain until a night-capable camera is chosen.
+**Built, not yet merged.** Set the sleeping area with **Set bed** in the preview or `--bed` on replay. [How the bed is read and what was measured](checks/stage06_sleep/README.md). No household night has been checked against a sleep log yet, and darkness reads uncertain until a night-capable camera is chosen.
 
 **Ready to merge when** estimates meet the agreed timing tolerance against a household sleep log. Include an empty bed, resting awake, a short trip out of bed, a nap, a night spanning midnight, and loss of camera coverage.
 
@@ -71,7 +71,7 @@ Record when a person appears to eat, how long the meal lasts, and how often meal
 
 **Ready to merge when** meal times and counts agree with the household meal log within the agreed tolerance. Include two diners, cooking, sitting at the table without eating, and a camera gap during a meal. For meals, sleep, and TV viewing, compare two people’s independent labels before setting timing tolerances.
 
-**Built, not yet merged.** Set the table area with **Set table** in the preview or `--table` on replay, and confirm or reject meals in the preview. [How a meal is read and what was measured](stage7_checks/README.md). Sitting at the table reads correctly, but hand-to-mouth gestures don't yet separate eating from other hand-to-face movements, so a long sitting without food can count as a meal. Looking for food or a cup near the hand doesn't help: the detector finds neither while people eat. No household meal log has been checked yet.
+**Built, not yet merged.** Set the table area with **Set table** in the preview or `--table` on replay, and confirm or reject meals in the preview. [How a meal is read and what was measured](checks/stage07_meals/README.md). Sitting at the table reads correctly, but hand-to-mouth gestures don't yet separate eating from other hand-to-face movements, so a long sitting without food can count as a meal. Looking for food or a cup near the hand doesn't help: the detector finds neither while people eat. No household meal log has been checked yet.
 
 ## Stage 8 — Track pet activity
 
@@ -81,7 +81,7 @@ Support the household’s pet species and record visible movement and rest. Keep
 
 **Ready to merge when** the system handles a pet alone, two pets crossing, a person carrying a pet, and a pet leaving the view. Check the activity intervals, pet assignments, and human occupancy for each clip.
 
-**Built, not yet merged.** Add pets in the preview; a pet's time goes to it automatically when it is the household's only pet of its species. [How a pet is read and what was measured](stage8_checks/README.md). People's results are unchanged by pet detection, and resting, two pets and leaving the view read as intended. A pet moving in place (playing, chewing) now reads as moving: 71% of labeled moving on 13 held-out clips, against 30% from box travel alone. Carrying can be missed in close-ups or misread when someone kneels beside a pet. No household pet has been checked yet.
+**Built, not yet merged.** Add pets in the preview; a pet's time goes to it automatically when it is the household's only pet of its species. [How a pet is read and what was measured](checks/stage08_pets/README.md). People's results are unchanged by pet detection, and resting, two pets and leaving the view read as intended. A pet moving in place (playing, chewing) now reads as moving: 71% of labeled moving on 13 held-out clips, against 30% from box travel alone. Carrying can be missed in close-ups or misread when someone kneels beside a pet. No household pet has been checked yet.
 
 ## Stage 9 — Record pet feeding times
 
@@ -91,7 +91,7 @@ Mark the bowl area and look for sustained feeding behavior. Record the visit tim
 
 **Ready to merge when** visit counts and times agree with hand labels. Include walking past the bowl, a person refilling it, drinking nearby, two pets sharing the area, and one pet returning for another visit.
 
-**Built, not yet merged.** Set the bowl area with **Set bowl** in the preview or `--bowl` on replay. [How a visit is read and what was measured](stage9_checks/README.md). No false visits were read. 5 of 6 labeled visits were found on the clips the rule was worked out on, and 5 of 8 on 5 held-out bowl clips; three of the four misses are visits under 5 seconds when the clip ends. A pet lying at the bowl counts as a visit. No household feeding has been checked yet.
+**Built, not yet merged.** Set the bowl area with **Set bowl** in the preview or `--bowl` on replay. [How a visit is read and what was measured](checks/stage09_feeding/README.md). No false visits were read. 5 of 6 labeled visits were found on the clips the rule was worked out on, and 5 of 8 on 5 held-out bowl clips; three of the four misses are visits under 5 seconds when the clip ends. A pet lying at the bowl counts as a visit. No household feeding has been checked yet.
 
 ## Stage 10 — Estimate pet sleep time
 
@@ -101,7 +101,7 @@ Record rest intervals and estimate sleep where the camera view supports it. End 
 
 **Ready to merge when** labeled examples cover quiet wakefulness, sleep, changing position, leaving the bed, and disappearing behind furniture. Verify that time out of view adds zero observed sleep.
 
-**Built, not yet merged.** Pet sleep is scored from each pet's assigned activity, with no area to set. [How pet sleep is read and what was measured](stage10_checks/README.md). Time out of view and carried time never count as sleep. Only a motionless pet can be asleep: a pet lying awake with its head or breathing moving reads resting. On 13 held-out clips sleep reads still 60% of the time and lying awake 44% (92% and 95% before), so a pet lying awake without moving still reads as asleep. No household pet's sleep has been checked yet.
+**Built, not yet merged.** Pet sleep is scored from each pet's assigned activity, with no area to set. [How pet sleep is read and what was measured](checks/stage10_pet_sleep/README.md). Time out of view and carried time never count as sleep. Only a motionless pet can be asleep: a pet lying awake with its head or breathing moving reads resting. On 13 held-out clips sleep reads still 60% of the time and lying awake 44% (92% and 95% before), so a pet lying awake without moving still reads as asleep. No household pet's sleep has been checked yet.
 
 ## Stage 11 — Flag activity for review
 
@@ -111,7 +111,7 @@ When visible activity continues and none of the enabled features can explain it,
 
 **Ready to merge when** sustained unfamiliar activity creates one item per incident. Check ordinary movement, a lighting change, and camera movement for false alerts.
 
-**Built, not yet merged.** Sustained movement that no person, pet or TV explains becomes one review item per incident, with the room name set in the preview. [How unexplained activity is read and what was measured](stage11_checks/README.md). No false alerts on 10 clips with ordinary movement, lights switched and a moving camera, and one item each for 3 of 3 stock clips of things moving with nobody there. A lamp switched once is not flagged, but lights that keep flashing are (2 of 3 clips). No household incident has been recorded yet.
+**Built, not yet merged.** Sustained movement that no person, pet or TV explains becomes one review item per incident, with the room name set in the preview. [How unexplained activity is read and what was measured](checks/stage11_review/README.md). No false alerts on 10 clips with ordinary movement, lights switched and a moving camera, and one item each for 3 of 3 stock clips of things moving with nobody there. A lamp switched once is not flagged, but lights that keep flashing are (2 of 3 clips). No household incident has been recorded yet.
 
 ## Stage 12 — Put the day together
 
@@ -121,4 +121,4 @@ Show sitting, TV viewing, sleep, and meal routines by household member, along wi
 
 **Ready to merge when** every total can be reconciled with the underlying events. Check a night crossing midnight, overlapping activities such as sitting while watching TV, a corrected profile, a restart, and replaying the same recording twice. A replay must leave the totals unchanged.
 
-**Built, not yet merged.** The preview opens with a day summary: each member's sitting, TV, sleep and meals, each pet's activity, sleep and feeding, review items, and how much of the day the camera saw. [How a day is summed up and what was checked](stage12_checks/README.md). Every total reconciled with its events in tests and on two recordings through the real server. No household day has been checked yet, and recordings can't be added to a day.
+**Built, not yet merged.** The preview opens with a day summary: each member's sitting, TV, sleep and meals, each pet's activity, sleep and feeding, review items, and how much of the day the camera saw. [How a day is summed up and what was checked](checks/stage12_summary/README.md). Every total reconciled with its events in tests and on two recordings through the real server. No household day has been checked yet, and recordings can't be added to a day.

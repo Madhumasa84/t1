@@ -1,0 +1,7 @@
+# Tested on Python 3.10 with CPU-only PyTorch. Install with:
+#   uv pip install --torch-backend cpu -r requirements.txt
+# Ultralytics brings in PyTorch, OpenCV, NumPy and Pillow.
+ultralytics==8.4.216
+scipy==1.15.3
+lap==0.5.14  # ByteTrack's assignment solver
+pytest==9.2.0

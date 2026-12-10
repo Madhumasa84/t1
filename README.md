@@ -1,22 +1,133 @@
 # Home Tower
 
-Home Tower runs on a local CPU and uses a fixed camera to detect people, track them through a room and estimate how long they sit. The browser preview shows each track and lets you assign its sitting time to a household profile. The preview saves events and time intervals in SQLite. Camera footage stays out of the history database.
+Home Tower turns one fixed home camera into a private record of daily routines: who is in the room, how long each person sits, watches TV, sleeps and eats, what the household's pets are doing, and anything moving that nothing explains. It runs entirely on a local CPU. Frames are analysed in memory and never stored; only events and time intervals go into a local SQLite file.
 
-**Current status.** Room presence and the per-track sitting timer have been tested. Household assignments are in development. The open check is whether one person’s timer stops when they stand and walk past someone who stays seated. [Project plan](PLAN.md)
+**Status.** Every stage below is built and covered by tests and replayable checks on public, labelled video. None has yet been measured against recordings from the household itself; see [the project plan](PLAN.md) for what each stage still needs before it is accepted.
 
-## Set up on Linux
+## What it measures
 
-Install FFmpeg with H.264 encoding support and [uv](https://docs.astral.sh/uv/). From the repository root, create the tested Python 3.10 environment.
+| Stage | Feature | How it is read | Check |
+|---|---|---|---|
+| 1 | Room presence | Occupied, empty or camera unavailable, from tracked people | — |
+| 2 | Sitting time | Per-person posture from pose joints, held against flicker | [stage02_sitting](checks/stage02_sitting/README.md) |
+| 3 | Household profiles | Track segments assigned to people by hand, or by a saved face code | [stage03_profiles](checks/stage03_profiles/) |
+| 4 | Arrivals | A track entering through a configured doorway | — |
+| 5 | TV watch time | Screen on (read against the room) and head facing it | [stage05_tv](checks/stage05_tv/README.md) |
+| 6 | Sleep and wake | Movement in a configured bed area, scored in 30-second epochs | [stage06_sleep](checks/stage06_sleep/README.md) |
+| 7 | Meals | Time at a configured table and hand-to-mouth gestures | [stage07_meals](checks/stage07_meals/README.md) |
+| 8 | Pet activity | Cats and dogs read as moving, resting, still or carried | [stage08_pets](checks/stage08_pets/README.md) |
+| 9 | Pet feeding | Visits to a configured bowl area | [stage09_feeding](checks/stage09_feeding/README.md) |
+| 10 | Pet sleep | Still time scored in epochs, as for people | [stage10_pet_sleep](checks/stage10_pet_sleep/README.md) |
+| 11 | Review items | Sustained movement that no person, pet or TV explains | [stage11_review](checks/stage11_review/README.md) |
+| 12 | Daily summary | Every total for one day, reconciled with its events | [stage12_summary](checks/stage12_summary/README.md) |
+
+Each check's README describes how the feature is read, what was measured, what was tried and rejected, and the known limits.
+
+## Architecture
+
+### Overview
+
+```mermaid
+flowchart LR
+    cam[Browser camera] -- JPEG frames --> server
+    vid[Saved video] --> replay
+
+    subgraph pipeline [Shared per-frame pipeline]
+        direction TB
+        detect[YOLO26s detection] --> track[ByteTrack people tracker]
+        detect --> pets[Pet tracker and activity]
+        track --> pose[YOLO11n-pose joints]
+        pose --> posture[Posture]
+        track --> features[Feature trackers]
+        posture --> features
+        pets --> features
+    end
+
+    server[camera_server.py] --> pipeline
+    replay[compare_video.py] --> pipeline
+    features --> db[(SQLite history)]
+    db --> household[Household and summary]
+    household --> page[Browser page]
+    server -- transparent overlay PNG --> page
+    replay --> report[Annotated MP4 and JSON report]
+```
+
+There are two entry points, and they run the same pipeline code:
+
+- **Live preview** (`camera_server.py`). The browser page captures the webcam, sends each frame to the local server as a JPEG of at most 640 pixels, and draws the returned transparent overlay over its own video. The server is bound to `127.0.0.1` and rejects requests from other origins.
+- **Saved-video replay** (`compare_video.py`). Runs a recording through the same steps and writes an annotated MP4 and a JSON report, which is how the checks measure each stage.
+
+### Per-frame pipeline
+
+For every frame, in order:
+
+1. **Detect** people, cats, dogs, furniture and screens with YOLO26s. People shown on the TV screen are dropped.
+2. **Track** people with ByteTrack, and split each track into **segments**: stretches that belong to one person, ended where two people crowd each other or the track is lost. A segment is the unit a household member is assigned to.
+3. **Track pets** with their own ByteTrack instance, so pets never affect people's tracks or room presence. Each pet's activity comes from how far its box travels and how fast the picture inside it moves (dense optical flow, with the camera's own motion removed).
+4. **Estimate pose** with YOLO11n-pose, only when people are present, and turn joints into a held posture: sitting, standing, lying down or unclear.
+5. **Update the feature trackers**, each a small state machine fed with that frame's boxes, joints and postures: doorway arrivals, TV watching, bed epochs, table epochs, bowl visits and unexplained movement.
+6. **Persist** state changes and closed intervals to SQLite, and name waiting segments whose face clearly matches a saved profile.
+
+Configured areas (doorway, TV, bed, table, bowl) are normalized `[x1, y1, x2, y2]` boxes, set by drawing in the page or passed as flags on replay.
+
+### Modules
+
+All application code is in `src/home_tower/`.
+
+| Module | Responsibility |
+|---|---|
+| `camera_server.py` | Local HTTP server: receives frames, runs the pipeline, serves the page and its JSON endpoints |
+| `camera.html` | The single-page preview: camera capture, overlay, area drawing, assignments and the day summary |
+| `compare_video.py` | Model loading, detection, tracking and drawing helpers, and the saved-video replay |
+| `presence.py` | Room presence states and the SQLite history connection |
+| `posture.py` | Posture from pose joints, posture hold, and per-track state intervals |
+| `household.py` | Track segments, profiles, assignments, and every household table in SQLite |
+| `faces.py` | Optional face detection and matching (OpenCV YuNet and SFace) |
+| `arrivals.py` | Doorway arrivals |
+| `tv.py` | Screen reading and viewing direction, giving watching, not watching or uncertain |
+| `sleep.py` | Bed-area movement epochs and sleep and wake scoring |
+| `meals.py` | Table-area epochs, hand-to-mouth gestures and meal scoring |
+| `pets.py` | Pet tracking, activity readings and pet sleep |
+| `feeding.py` | Bowl visits |
+| `review.py` | Unexplained movement and review items |
+| `summary.py` | One day's totals, from the stored intervals and events |
+
+### Design principles
+
+- **Uncertain is a reading, not a guess.** When the camera can't establish something (the screen state, a face's direction, posture), the time is recorded as uncertain, never counted as the likelier answer.
+- **Scoring happens after the fact.** Trackers store raw intervals and epochs; sleep, meals and the daily summary are computed from them when asked, so a corrected assignment changes every total that depends on it.
+- **Time out of view counts as nothing.** Lost coverage ends intervals and is reported as a gap.
+- **Privacy by construction.** No frame or picture is written to disk. A saved face is a 128-number code, deleted with **Forget face**.
+
+### Data
+
+The history file (`room-presence.sqlite3` by default) holds presence events, posture and TV intervals, track segments and assignments, arrivals, sleep and meal epochs, pet segments and intervals, feeding visits, review items, profiles, face codes and settings. It is local to the machine and excluded from Git.
+
+## Repository layout
+
+```text
+src/home_tower/   application code (see Modules above)
+tests/            pytest regression tests; no models, camera or videos needed
+checks/           one folder per stage: labels, saved per-frame readings, scoring script, results and findings
+docs/             sitting-time guide and the full evaluation history
+tools/            early detector evaluations on photos and COCO
+PLAN.md           stage plan, acceptance criteria and status
+requirements.txt  pinned Python dependencies
+```
+
+Videos, model weights, generated outputs and the history database stay outside Git.
+
+## Setup
+
+Requires Linux, Python 3.10, FFmpeg with H.264 encoding, and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv venv --python 3.10 .venv
 source .venv/bin/activate
-uv pip install --torch-backend cpu ultralytics==8.4.216 scipy==1.15.3 lap==0.5.14 pytest
+uv pip install --torch-backend cpu -r requirements.txt
 ```
 
-## Run the preview
-
-Download the two pretrained models into `weights/` **beside** the checkout. YOLO26s detects people, ByteTrack tracks them, and YOLO11n-pose estimates joint positions.
+Download the models into `weights/` **beside** the checkout (not inside it):
 
 ```bash
 mkdir -p ../weights
@@ -26,7 +137,7 @@ for model in yolo26s yolo11n-pose; do
 done
 ```
 
-Optionally, add OpenCV's face models to name household members from their faces (`src/home_tower/faces.py`). Without them, everyone is assigned by hand. With them, assign a person under People in view and press **Save face** (with their consent); new stretches of their time are then named when their face clearly matches. Only a code of each face is stored, in the local history, never a picture, and **Forget face** deletes it.
+Face naming is optional. Without these two files everyone is assigned by hand:
 
 ```bash
 for model in face_detection_yunet/face_detection_yunet_2023mar face_recognition_sface/face_recognition_sface_2021dec; do
@@ -35,51 +146,72 @@ for model in face_detection_yunet/face_detection_yunet_2023mar face_recognition_
 done
 ```
 
-Start the server, open `http://localhost:8765` in a browser on the same computer, and allow camera access.
+## Usage
+
+### Live preview
 
 ```bash
 python src/home_tower/camera_server.py
 ```
 
-For sitting time, place the camera near seat height with hips, knees and feet in view. Add a profile in the preview, then use **People in view** to assign a track segment. A crossing or loss of tracking can start a new, unassigned segment. You can correct an assignment in the last 24 hours of history. The default history file is `room-presence.sqlite3`. [How sitting time and assignments work](docs/sitting-time.md)
+Open `http://localhost:8765` on the same computer and allow camera access. Then:
 
-To replay a recording, replace the example path with a video on your machine. The annotated MP4 and JSON report go into `pipeline_results/`.
+1. Add household members and pets.
+2. Draw the areas you want measured: doorway, TV (optional; detected automatically otherwise), bed, table and bowl.
+3. Assign each new segment under **People in view**, or press **Save face** for a member, with their consent, to have their later segments named automatically.
+
+Assignments from the last 24 hours can be corrected. Place the camera so it is fixed and sees the TV, and near seat height with hips, knees and feet in view for sitting time. [How sitting time and assignments work](docs/sitting-time.md)
+
+Run `python src/home_tower/camera_server.py --help` for the port, detector, history file and area flags.
+
+### Replay a recording
 
 ```bash
-python src/home_tower/compare_video.py --pipeline videos/example.mp4
+python src/home_tower/compare_video.py --pipeline path/to/video.mp4
 ```
 
-## Contribute
+The annotated MP4 and JSON report are written to `pipeline_results/`. The same area flags as the server apply, for example `--bed 0.1,0.4,0.6,0.9`.
 
-Start in `src/home_tower/` for the application and `tests/` for its regression tests. After setting up Python, you can run the tests and rescore the saved evaluation data without downloading videos or connecting a camera.
+## Verification
+
+Run the tests, which need no models, camera or videos:
 
 ```bash
 python -m pytest -q
-python stage2_checks/score.py --check
-python stage3_checks/attribution_check.py --check
-python stage6_checks/bed_check.py --check
-python stage7_checks/meal_check.py --check
-python stage8_checks/pet_check.py --check
-python stage9_checks/feeding_check.py --check
-python stage10_checks/pet_sleep_check.py --check
-python stage11_checks/review_check.py --check
-python stage12_checks/summary_check.py videos/stage5-charades/charades_0TKKR.mp4  # needs models
 ```
 
-Make your change on a branch. In your pull request, describe what changed, which checks you ran and any remaining limits. For a tracking or posture change, include the clip or dataset name, the expected result and the observed timing or attribution error. Keep raw household recordings, model weights, generated videos and local history out of Git.
+Stages 2 to 11 each store the per-frame readings the real pipeline produced on labelled public clips (`frames.json.gz`). `--check` replays them through the current scoring code and fails if the result differs from the saved `results.json`; `--run` reprocesses the videos with the models, which needs the clips and takes minutes to an hour. Stages 8, 9 and 11 also have held-out clips (`--holdout` or `--unattended`), labelled before they were read, to test settings on footage that had no part in choosing them.
 
-| Where | What you’ll find |
-| --- | --- |
-| [Project plan](PLAN.md) | Completed work, the current two-person check and later stages |
-| [Evaluation history](docs/evaluation-history.md) | Original measurements, clip sources, experiments and decisions |
-| [Stage 2 checks](stage2_checks/README.md) | Sitting-time labels, scoring methods and reproduction instructions |
-| [Stage 3 checks](stage3_checks/) | Attribution labels and scorer, plus a live rehearsal that requires local clips |
-| [Stage 5 checks](stage5_checks/README.md) | TV watch-time labels from Charades, how the screen is read, results and reproduction instructions |
-| [Stage 6 checks](stage6_checks/README.md) | How the bed is read, bed-reading results on GMDCSA24, limits and reproduction instructions |
-| [Stage 7 checks](stage7_checks/README.md) | How a meal is read, table and gesture results on 10 Charades clips, limits and reproduction instructions |
-| [Stage 8 checks](stage8_checks/README.md) | How a pet is read, pet activity results on 10 Mixkit clips and 13 held-out ones, limits and reproduction instructions |
-| [Stage 9 checks](stage9_checks/README.md) | How a feeding visit is read, results on 5 bowl clips and 5 held-out ones, limits and reproduction instructions |
-| [Stage 10 checks](stage10_checks/README.md) | How pet sleep is read, readings of sleeping and resting pets on 10 clips, limits and reproduction instructions |
-| [Stage 11 checks](stage11_checks/README.md) | How unexplained activity is read, false alerts on 10 clips with lights and camera movement, items raised on 9 clips with nobody there, limits and reproduction instructions |
-| [Stage 12 checks](stage12_checks/README.md) | How a day is summed up, reconciliation with the underlying events, limits and reproduction instructions |
-| [Tools](tools/) | Photo detection and COCO evaluation scripts |
+```bash
+python checks/stage02_sitting/score.py --check
+python checks/stage03_profiles/attribution_check.py --check
+python checks/stage05_tv/tv_check.py --check
+python checks/stage06_sleep/bed_check.py --check
+python checks/stage07_meals/meal_check.py --check
+python checks/stage08_pets/pet_check.py --check            # add --holdout for the held-out clips
+python checks/stage09_feeding/feeding_check.py --check     # add --holdout
+python checks/stage10_pet_sleep/pet_sleep_check.py --check
+python checks/stage11_review/review_check.py --check       # add --unattended
+python checks/stage12_summary/summary_check.py videos/stage5-charades/charades_0TKKR.mp4   # needs models
+```
+
+## Known limits
+
+- **Nothing has been measured in a real household yet.** All results come from public clips, many of them short or filmed by hand.
+- **Sleep for people has not been tested on a night**, and a standard webcam can't see in the dark.
+- **Meals can't tell eating from drinking or touching the face.**
+- **A pet lying awake without moving reads the same as one asleep.**
+- **Lights that keep flashing raise a review item.**
+- **The live preview runs at about 3 to 5 frames a second on CPU**, so boxes trail fast movement slightly.
+
+Each check's README has the measured numbers behind these.
+
+## Contributing
+
+Work on a branch. In a pull request, describe what changed, which tests and checks you ran, and any remaining limits; for a tracking or posture change, name the clip and give the expected and observed result. Label expected events before running a model on a clip, and keep held-out clips out of any tuning. Keep household recordings, model weights, generated videos and the history database out of Git.
+
+| Document | Contents |
+|---|---|
+| [PLAN.md](PLAN.md) | Stages, acceptance criteria and current status |
+| [docs/sitting-time.md](docs/sitting-time.md) | How sitting time and assignments work |
+| [docs/evaluation-history.md](docs/evaluation-history.md) | Original measurements, clip sources, experiments and decisions |

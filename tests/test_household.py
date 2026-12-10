@@ -1,5 +1,16 @@
-import pytest
+import json
+import threading
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
+import numpy as np
+import pytest
+import torch
+from ultralytics.engine.results import Results
+
+from home_tower import camera_server
+from home_tower import compare_video as video
 from home_tower.household import Household, TrackSegments, iou, overlap, profile_name
 from home_tower.presence import PresenceHistory
 
@@ -218,19 +229,6 @@ def test_a_segment_left_open_by_a_crash_ends_at_its_last_saved_interval(tmp_path
 
 
 # End-to-end through the browser preview's pipeline, with scripted boxes, track IDs and final posture labels.
-import json
-import threading
-from unittest.mock import patch
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
-
-import numpy as np
-import torch
-from ultralytics.engine.results import Results
-
-from home_tower import camera_server
-from home_tower import compare_video as video
-
 S, U = "sitting", "unclear"
 SOFA_LEFT, SOFA_RIGHT = [10, 40, 70, 110], [90, 40, 150, 110]
 

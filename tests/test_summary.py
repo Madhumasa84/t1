@@ -182,7 +182,7 @@ def test_review_item_and_midnight_wake_are_counted_on_one_day_only(records):
     from home_tower.pets import STILL
 
     ana = records.create_profile("Ana", "parent")
-    miso = records.create_pet("Miso", "cat")
+    records.create_pet("Miso", "cat")
     segment(records, "run", 1, "1 23:00", "2 00:10", ana)
     records.record_pet_segments("run", [(1, "cat", utc("1 23:00"), utc("2 00:10"), "absent")])
     records.record_review_items("run", "Hall", review.REASON, [(utc("1 23:59"), utc("2 00:01"), .05, [.1, .1, .2, .2])])

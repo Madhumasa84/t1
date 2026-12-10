@@ -1,18 +1,25 @@
+# Python and tooling
 .venv/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Model weights (kept in ../weights)
 *.pt
+*.onnx
+
+# Videos and recordings: datasets, household footage, generated output
 *.mp4
 *:Zone.Identifier
-/live video i tested/
 /videos/
+/live video i tested/
+/pipeline_results/
 /video_comparison_gated/
 /video_posture/
 /video_tracking/
-/pipeline_results/
 /coco2017_comparison/
 /coco50_predictions*/
 /runs/
 
+# Local history database
 room-presence.sqlite3*

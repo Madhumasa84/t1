@@ -1,3 +1,5 @@
+"""Draw YOLO11n's furniture and people detections on a single room photo: the first check of the detector."""
+
 from argparse import ArgumentParser
 from pathlib import Path
 

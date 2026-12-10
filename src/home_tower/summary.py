@@ -13,7 +13,7 @@ Sitting and watching TV overlap, so the totals are not meant to be added up.
 """
 
 from collections import defaultdict
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 
 if __package__:
     from . import meals, pets, sleep
