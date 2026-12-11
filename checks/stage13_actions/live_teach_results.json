@@ -1,0 +1,59 @@
+{
+ "clip_order": {
+  "encoder": "stgcnpp-ntu60-2d/1+86e1e77a",
+  "teaching_recordings": 10,
+  "taught": 9,
+  "refused_as_unusable": 0,
+  "not_recorded": 0,
+  "warned_looks_like_another_action": 0,
+  "demonstrations_by_action": {
+   "sit down": 5,
+   "stand up": 4
+  },
+  "taught_from_subjects": [
+   "1",
+   "2"
+  ],
+  "teaching_frames_per_second": 5.58,
+  "held_out_clips": 6,
+  "held_out_clips_with_neither_action": 3,
+  "test_frames_per_second": 5.78,
+  "labelled_actions_found": {
+   "sit down": "0 of 4",
+   "stand up": "0 of 2"
+  },
+  "recognized_intervals": 1,
+  "recognized_intervals_wrong": 1,
+  "unfamiliar_movement_intervals": 10,
+  "problems_of_refused_recordings": []
+ },
+ "each_subject_in_turn": {
+  "encoder": "stgcnpp-ntu60-2d/1+86e1e77a",
+  "teaching_recordings": 10,
+  "taught": 9,
+  "refused_as_unusable": 0,
+  "not_recorded": 0,
+  "warned_looks_like_another_action": 0,
+  "demonstrations_by_action": {
+   "sit down": 5,
+   "stand up": 4
+  },
+  "taught_from_subjects": [
+   "1",
+   "2",
+   "3"
+  ],
+  "teaching_frames_per_second": 5.87,
+  "held_out_clips": 6,
+  "held_out_clips_with_neither_action": 3,
+  "test_frames_per_second": 5.92,
+  "labelled_actions_found": {
+   "sit down": "0 of 4",
+   "stand up": "0 of 2"
+  },
+  "recognized_intervals": 1,
+  "recognized_intervals_wrong": 1,
+  "unfamiliar_movement_intervals": 11,
+  "problems_of_refused_recordings": []
+ }
+}

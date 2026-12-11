@@ -6,8 +6,10 @@ import pytest
 def preview_server(tmp_path, monkeypatch):
     """A preview server fed scripted, lit frames once every two seconds, with real SQLite persistence.
 
-    show(httpd, boxes, seconds, joints, postures, pets) shows [(track, xyxy)] boxes with optional {track: 17x3 joints},
-    {track: posture} and [[x1, y1, x2, y2, "cat" or "dog"]] pets for that long. Pets go through the real pet tracker.
+    show(httpd, boxes, seconds, joints, postures, pets, step) shows [(track, xyxy)] boxes with optional {track: 17x3
+    joints} (or a function of the time giving them), {track: posture} and [[x1, y1, x2, y2, "cat" or "dog"]] pets for
+    that long, a frame every step seconds. Pets go through the real pet tracker. open_preview(name, **options) opens
+    the history file name in a temporary folder and passes options to CameraPreview.
     """
     import torch
     from unittest.mock import patch
@@ -42,24 +44,27 @@ def preview_server(tmp_path, monkeypatch):
     monkeypatch.setattr(camera_server, "monotonic", lambda: state["now"])
     opened = []
 
-    def open_preview():
-        history = PresenceHistory(tmp_path / "history.sqlite3")
+    def open_preview(name="history.sqlite3", **options):
+        history = PresenceHistory(tmp_path / name)
         models = ((video.POSE_GATE_MODEL, "detector", [0]), (video.MODELS[-1], "pose", [0]))
         with patch.object(camera_server.video, "load_models", return_value=models):
-            preview = camera_server.CameraPreview(video.POSE_GATE_MODEL, history, 5)
+            preview = camera_server.CameraPreview(video.POSE_GATE_MODEL, history, 5, **options)
         httpd = camera_server.PreviewServer(("127.0.0.1", 0), camera_server.CameraHandler)
         httpd.preview = preview
         opened.append(httpd)
         return httpd
 
-    def show(httpd, boxes, seconds, joints=None, postures=None, pets=None):
-        for _ in range(int(seconds / 2)):
-            state["boxes"], state["joints"], state["postures"] = boxes, joints or {}, postures or {}
+    def show(httpd, boxes, seconds, joints=None, postures=None, pets=None, step=2.0):
+        for _ in range(int(seconds / step + 1e-9)):
+            state["boxes"], state["postures"] = boxes, postures or {}
+            state["joints"] = (joints(state["now"]) if callable(joints) else joints) or {}
             state["pets"] = pets or []
             httpd.preview.annotate("browser", frame.copy())
-            state["now"] += 2.0
+            state["now"] += step
 
     yield open_preview, show
     for httpd in opened:
         httpd.server_close()
+        if httpd.preview.action_worker is not None:
+            httpd.preview.action_worker.stop()
         httpd.preview.history.db.close()

@@ -15,14 +15,18 @@ import numpy as np
 from PIL.JpegImagePlugin import JpegImageFile
 
 if __package__:
-    from . import arrivals, faces, feeding, household, meals, pets, presence, review, sleep, summary, tv
+    from . import action_store, actions, arrivals, faces, feeding, household, meals, motion, pets, presence, review
+    from . import sleep, summary, tv
     from . import compare_video as video
 else:
+    import action_store
+    import actions
     import arrivals
     import faces
     import feeding
     import household
     import meals
+    import motion
     import pets
     import presence
     import review
@@ -52,11 +56,16 @@ def record_id(value):
 
 
 _UNSET = object()
+ACTION_PATHS = frozenset(("/actions/settings", "/actions/record", "/actions/record/stop", "/actions/teach",
+                          "/actions/teach/discard", "/actions/review/teach", "/actions/review/dismiss",
+                          "/actions/intervals/correct", "/actions/rename", "/actions/delete",
+                          "/actions/demonstrations/delete", "/actions/demonstrations/relabel", "/actions/styles",
+                          "/actions/forget"))
 
 
 class CameraPreview:
     def __init__(self, detector, history, grace, doorway=None, tv_box=None, tv_state=None, bed=None, table=None,
-                 bowl=None, face_models=None):
+                 bowl=None, face_models=None, action_encoder=actions.DEFAULT_ENCODER, action_worker=True):
         self.detection, self.pose = video.load_models((detector, video.MODELS[-1]))
         self._warm_up()
         self.room = presence.RoomPresence(grace)
@@ -80,6 +89,13 @@ class CameraPreview:
         self.session = None
         self.last_frame = 0
         self.last_observation = 0
+        # Action learning is off until turned on; the encoder loads, and its worker thread starts, only then.
+        self.actions = action_store.ActionStore(self.household)
+        self.action_encoder_choice, self.action_worker_wanted = action_encoder, action_worker
+        self.action_encoder = self.action_note = self.action_library = self.action_worker = self.action_model = None
+        self.pending_demonstration = None  # a recorded demonstration waiting to be taught or discarded
+        if self.actions.enabled():
+            self._load_actions()
         self.start_tracking(monotonic())
 
     def _warm_up(self):
@@ -121,6 +137,143 @@ class CameraPreview:
         self.camera_frame, self.camera_boxes, self.camera_rows = None, [], {}
         self.in_view = []
         self.utc_offset = time() - now
+        self.action_tracker = actions.ActionTracker(self.segments, self.action_library, worker=self.action_worker) \
+            if self.action_library is not None else None
+        self.saved_action_intervals = 0
+        self.actions.purge(utc_text(datetime.now(timezone.utc) - timedelta(days=self.actions.retention_days())))
+
+    # Action learning ---------------------------------------------------------------------------------------------
+    def _load_actions(self):
+        if self.action_encoder is None:
+            self.action_encoder, self.action_note = actions.load_encoder(self.action_encoder_choice)
+            self.action_model = self.actions.model_id(self.action_encoder)
+        self.action_library = self.actions.library(self.action_encoder)
+        if self.action_worker_wanted and self.action_worker is None:
+            self.action_worker = actions.ActionWorker()
+
+    def refresh_actions(self):
+        """Rebuild the library after actions or demonstrations changed."""
+        if self.action_encoder is None:
+            return
+        self.action_library = self.actions.library(self.action_encoder)
+        if self.action_tracker is not None:
+            self.action_tracker.set_library(self.action_library)
+
+    def set_actions_enabled(self, enabled):
+        self.actions.set_enabled(enabled)
+        if enabled:
+            self._load_actions()
+            if self.action_tracker is None:
+                self.action_tracker = actions.ActionTracker(self.segments, self.action_library,
+                                                            worker=self.action_worker)
+                self.saved_action_intervals = 0
+            return
+        if self.action_tracker is not None:
+            self.action_tracker.close()
+            self.save()
+            self.action_tracker = None
+        if self.action_worker is not None:
+            self.action_worker.stop()
+            self.action_worker = None
+        self.action_library = None
+        self.pending_demonstration = None
+
+    def _segment_in_view(self, row):
+        segment = next((segment for segment, saved in self.segment_rows.items() if saved == row), None)
+        if self.session is None or segment is None or row not in self.camera_rows.values():
+            raise ValueError("That person is not in view now")
+        return segment
+
+    def start_action_recording(self, row):
+        if self.action_tracker is None:
+            raise ValueError("Turn action learning on first")
+        self.pending_demonstration = None
+        self.action_tracker.start_recording(self._segment_in_view(row), self.last_observation)
+        return {"segment": row}
+
+    def stop_action_recording(self):
+        """End the recording and check it: long enough, the body visible, one person throughout."""
+        if self.action_tracker is None or self.action_tracker.recording is None:
+            raise ValueError("Nothing is being recorded")
+        segment = self.action_tracker.recording[0]
+        row = self.segment_rows.get(segment)
+        window = self.action_tracker.stop_recording(self.last_observation)
+        problems = motion.quality(window).problems()
+        encoding = self.action_encoder.encode(window)
+        self.pending_demonstration = {"window": window, "segment": row, "problems": problems, "encoding": encoding}
+        return self.pending_summary()
+
+    def pending_summary(self):
+        pending = self.pending_demonstration
+        if pending is None:
+            return None
+        reading = self.action_library.classify(pending["encoding"]) \
+            if self.action_library is not None and self.action_library.actions else None
+        return {"segment": pending["segment"], "seconds": round(pending["window"].duration, 2),
+                "problems": pending["problems"],
+                "profile": self.household.assignments([pending["segment"]]).get(pending["segment"])
+                if pending["segment"] is not None else None,
+                "looks_like": reading.name if reading is not None and reading.state == actions.RECOGNIZED else None}
+
+    def teach_pending(self, name, approved, despite_warning):
+        """Store the recorded demonstration as an example of the named action, made if new."""
+        pending = self.pending_demonstration
+        if pending is None:
+            raise ValueError("Record a demonstration first")
+        if pending["problems"]:
+            raise ValueError("This recording can't be used: " + "; ".join(pending["problems"]))
+        name = action_store.action_name(name)
+        action = self.actions.action_named(name)
+        if action is not None and not despite_warning:
+            other = self.action_library.suspicious(action, pending["encoding"].embedding)
+            if other is not None:
+                return {"warning": f"This looks more like {other} than {name}. Teach it as {name} anyway?"}
+        profile = self.household.assignments([pending["segment"]]).get(pending["segment"]) \
+            if pending["segment"] is not None else None
+        if profile is None and not approved:
+            raise ValueError("Choose who this person is first, or allow the recording to teach the action without "
+                             "linking it to anyone")
+        created = action is None
+        action = self.actions.action_named(name, create=True)
+        try:
+            demonstration = self.actions.add_demonstration(action, pending["window"], profile, pending["segment"],
+                                                           "live", approved=profile is None)
+        except Exception:
+            if created:
+                self.actions.delete_action(action)
+            raise
+        self.pending_demonstration = None
+        self.refresh_actions()
+        return {"action": action, "demonstration": demonstration}
+
+    def teach_from_review(self, interval, name, approved):
+        """Teach unfamiliar movement kept for review as a demonstration of the named action, made if new."""
+        self.actions.review_window(interval)  # fails before anything is made if the movement is gone
+        created = self.actions.action_named(name) is None
+        action = self.actions.action_named(name, create=True)
+        try:
+            demonstration = self.actions.teach_from_review(interval, action, approved)
+        except Exception:
+            if created:
+                self.actions.delete_action(action)
+            raise
+        self.refresh_actions()
+        return {"action": action, "demonstration": demonstration}
+
+    def actions_view(self, since):
+        tracker = self.action_tracker
+        recording = None
+        if tracker is not None and tracker.recording is not None:
+            segment, start = tracker.recording
+            recording = {"segment": self.segment_rows.get(segment), "seconds": round(self.last_observation - start, 1)}
+        return {"enabled": self.actions.enabled(), "retention_days": self.actions.retention_days(),
+                "max_retention_days": action_store.MAX_RETENTION_DAYS, "max_name_length": action_store.MAX_NAME_LENGTH,
+                "encoder": self.action_encoder.key if self.action_encoder is not None else None,
+                "encoder_note": self.action_note, "actions": self.actions.actions(),
+                "intervals": self.actions.intervals(since), "styles": {str(profile): rows for profile, rows in
+                                                                       self.actions.styles().items()},
+                "style_profiles": sorted(self.actions.style_profiles()), "incompatible": self.actions.incompatible,
+                "recording": recording, "pending": self.pending_summary(), "models": self.actions.models()}
 
     def _saved_faces(self):
         return {profile: [faces.code_from_bytes(code) for code in codes]
@@ -230,6 +383,13 @@ class CameraPreview:
             self.household.record_review_items(self.tracker_run, self.household.room(), review.REASON, [
                 (self.utc(start), self.utc(end), peak, area) for start, end, peak, area in items])
             self.saved_review_items += len(items)
+        if self.action_tracker is not None:
+            closed = self.action_tracker.intervals.closed[self.saved_action_intervals:]
+            if closed:
+                self.actions.record_intervals(self.tracker_run, self.action_model, [
+                    (item.track, self.segment_rows.get(item.segment), item, self.utc(item.start), self.utc(item.end))
+                    for item in closed])
+                self.saved_action_intervals += len(closed)
         for segment, _, _, end, ended_by in self.segments.segments[self.saved_segments:]:
             self.household.end_segment(self.segment_rows.pop(segment), self.utc(end), ended_by)
         self.saved_segments = len(self.segments.segments)
@@ -237,6 +397,8 @@ class CameraPreview:
     def end_coverage(self):
         self.intervals.close()
         self.segments.close()
+        if self.action_tracker is not None:
+            self.action_tracker.close()
         self.arrivals.reset_coverage()
         self.tv_tracker.reset_coverage()
         self.bed_timeline.close()
@@ -302,6 +464,10 @@ class CameraPreview:
         video.draw_unexplained(annotated, self.unexplained)
         self.bed_timeline.observe(frame, boxes, postures, now)
         self.table_timeline.observe((frame.shape[1], frame.shape[0]), people_joints, postures, now)
+        if self.action_tracker is not None:
+            self.action_tracker.observe(people_joints, segments, now, (frame.shape[1], frame.shape[0]),
+                                        video.object_boxes(detection))
+            video.draw_actions(annotated, boxes, segments, self.action_tracker, now)
         self.save()
         for track, arrived_at in new_arrivals:
             segment = segments.get(track)
@@ -321,7 +487,8 @@ class CameraPreview:
         self.track_names = {track: names[profiles[row]] for track, row in rows.items() if profiles.get(row) in names}
         self.in_view = [{"id": self.display_ids[track], "segment": rows.get(track), "profile": profiles.get(rows.get(track)),
                          "watch_state": watch_states.get(track),
-                         "named_by_face": rows.get(track) in self.named_by_face}
+                         "named_by_face": rows.get(track) in self.named_by_face,
+                         "action": self._action_now(segments.get(track))}
                         for track in sorted(set(track_ids.values()), key=self.display_ids.get)]
         previous = self.room.state
         state = self.room.observe(len(people), now)
@@ -332,6 +499,13 @@ class CameraPreview:
         self.last_observation = now
         self.last_frame = monotonic()
         return annotated
+
+
+    def _action_now(self, segment):
+        """The person's action state and name for the page; the drawn label adds its score and duration."""
+        current = self.action_tracker.current(segment) if self.action_tracker is not None and segment is not None \
+            else None
+        return {"state": current["state"], "action": current["action"]} if current is not None else None
 
 
 def overlay_png(drawn):
@@ -385,6 +559,9 @@ class CameraHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(error)}, 400)
                 return
             self.send_json(summary.daily_summary(self.server.preview.household, day, now))
+        elif self.path == "/actions":
+            since = utc_text(datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS))
+            self.send_json(self.server.preview.actions_view(since))
         elif self.path == "/household":
             since_time = datetime.now(timezone.utc) - timedelta(hours=HISTORY_HOURS)
             since = utc_text(since_time)
@@ -420,7 +597,7 @@ class CameraHandler(BaseHTTPRequestHandler):
             self.post_frame()
         elif self.path in ("/profiles", "/assign", "/doorway", "/tv", "/bed", "/table", "/meals/confirm",
                            "/arrivals/assign", "/arrivals/visitor", "/pets", "/pets/assign", "/bowl", "/room",
-                           "/review/dismiss", "/faces", "/faces/forget"):
+                           "/review/dismiss", "/faces", "/faces/forget") or self.path in ACTION_PATHS:
             self.post_household()
         else:
             self.send_error(404)
@@ -446,6 +623,9 @@ class CameraHandler(BaseHTTPRequestHandler):
             return
         records = self.server.preview.household
         try:
+            if self.path in ACTION_PATHS:
+                self.post_actions(body)
+                return
             if self.path == "/profiles":
                 self.send_json({"id": records.create_profile(body.get("name"), body.get("role"))}, 201)
                 return
@@ -542,6 +722,89 @@ class CameraHandler(BaseHTTPRequestHandler):
         except LookupError as error:
             self.send_json({"error": str(error)}, 404)
 
+    def post_actions(self, body):
+        """Action learning requests; each answers JSON, or raises ValueError (400) or LookupError (404)."""
+        preview = self.server.preview
+        store = preview.actions
+
+        def ids(*keys, optional=()):
+            for key in keys:
+                if not record_id(body.get(key)):
+                    raise ValueError(f"{key} must be an ID")
+            for key in optional:
+                if body.get(key) is not None and not record_id(body[key]):
+                    raise ValueError(f"{key} must be an ID or null")
+
+        def flag(key, default=False):
+            value = body.get(key, default)
+            if not isinstance(value, bool):
+                raise ValueError(f"{key} must be a boolean")
+            return value
+
+        path = self.path
+        if path == "/actions/settings":
+            enabled = flag("enabled") if "enabled" in body else None  # checked before anything changes
+            if "retention_days" in body:
+                store.set_retention_days(body["retention_days"])
+                store.purge(utc_text(datetime.now(timezone.utc) - timedelta(days=store.retention_days())))
+            if enabled is not None:
+                preview.set_actions_enabled(enabled)
+            result = {"enabled": store.enabled(), "retention_days": store.retention_days()}
+        elif path == "/actions/record":
+            ids("segment")
+            result = preview.start_action_recording(body["segment"])
+        elif path == "/actions/record/stop":
+            result = preview.stop_action_recording()
+        elif path == "/actions/teach":
+            result = preview.teach_pending(body.get("name"), flag("approved"), flag("despite_warning"))
+        elif path == "/actions/teach/discard":
+            preview.pending_demonstration = None
+            result = {"discarded": True}
+        elif path == "/actions/review/teach":
+            ids("interval")
+            result = preview.teach_from_review(body["interval"], body.get("name"), flag("approved"))
+        elif path == "/actions/review/dismiss":
+            ids("interval")
+            store.dismiss_review(body["interval"])
+            result = {"interval": body["interval"]}
+        elif path == "/actions/intervals/correct":
+            ids("interval", optional=("action",))
+            store.correct_interval(body["interval"], body.get("action"), flag("rejected"))
+            result = {"interval": body["interval"]}
+        elif path == "/actions/rename":
+            ids("action")
+            store.rename_action(body["action"], body.get("name"))
+            preview.refresh_actions()
+            result = {"action": body["action"]}
+        elif path == "/actions/delete":
+            ids("action")
+            store.delete_action(body["action"])
+            preview.refresh_actions()
+            result = {"action": body["action"]}
+        elif path == "/actions/demonstrations/delete":
+            ids("demonstration")
+            store.delete_demonstration(body["demonstration"])
+            preview.refresh_actions()
+            result = {"demonstration": body["demonstration"]}
+        elif path == "/actions/demonstrations/relabel":
+            ids("demonstration", "action")
+            store.relabel_demonstration(body["demonstration"], body["action"])
+            preview.refresh_actions()
+            result = {"demonstration": body["demonstration"], "action": body["action"]}
+        elif path == "/actions/styles":
+            ids("profile")
+            enabled = flag("enabled")
+            store.set_style_profile(body["profile"], enabled)
+            result = {"profile": body["profile"], "enabled": enabled}
+        else:  # /actions/forget
+            if body.get("confirm") is not True:
+                raise ValueError("Send confirm: true to delete every learned action")
+            preview.pending_demonstration = None
+            store.forget_all()
+            preview.refresh_actions()
+            result = {"forgotten": True}
+        self.send_json(result)
+
     def post_frame(self):
         if self.headers.get_content_type() != "image/jpeg":
             self.send_error(415)
@@ -599,6 +862,8 @@ def main():
                         help="Normalized table area x1,y1,x2,y2 in [0, 1] for meal routines")
     parser.add_argument("--bowl", type=feeding.parse_bowl, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized pet bowl area x1,y1,x2,y2 in [0, 1] for feeding times")
+    parser.add_argument("--action-encoder", choices=actions.ENCODER_CHOICES, default=actions.DEFAULT_ENCODER,
+                        help="How movement is compared with taught demonstrations, once action learning is turned on")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("--port must be between 1024 and 65535")
@@ -607,7 +872,7 @@ def main():
         server.preview = CameraPreview(args.detector, history, args.vacancy_grace,
                                        doorway=args.doorway, tv_box=args.tv, tv_state=args.tv_state,
                                        bed=args.bed, table=args.table, bowl=args.bowl,
-                                       face_models=faces.load_models())
+                                       face_models=faces.load_models(), action_encoder=args.action_encoder)
         print(f"Home Tower is ready at http://localhost:{args.port}/ ({args.detector})", flush=True)
         try:
             server.serve_forever()
@@ -615,6 +880,8 @@ def main():
             pass
         finally:
             server.preview.disconnect()
+            if server.preview.action_worker is not None:
+                server.preview.action_worker.stop()
             history.db.close()
 
 

@@ -105,6 +105,8 @@
                   border-radius: .45rem; padding: .4rem .55rem; }
   form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 12px; }
   label { display: grid; gap: 4px; color: var(--muted); }
+  label.check { display: flex; align-items: center; gap: 8px; }
+  #retention-days { width: 6em; }
   .total { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
   .error { color: var(--error); min-height: 1.2em; margin: 8px 0 0; }
   .error:empty { min-height: 0; margin: 0; }
@@ -286,6 +288,52 @@
     </details>
 
     <details class="card" open>
+      <summary><h2 id="actions-title">Action learning</h2></summary>
+      <p class="hint">Teach the camera movements by showing them, then see when they happen. Off until you turn it
+        on. Only body joint positions are kept, never pictures, and only on this computer; how someone moves is still
+        personal, so delete it below whenever you like.</p>
+      <label class="check"><input type="checkbox" id="actions-enabled"> Recognize taught actions</label>
+      <p id="actions-encoder" class="hint"></p>
+      <div id="actions-body" hidden>
+        <h3>Teach an action</h3>
+        <p class="hint">Press Record action beside a person under People in view, perform the action once, then
+          press Stop. Teach each action 5 to 10 times, by different people if you can. Movement with objects
+          (drinking, cooking) is judged by the body alone.</p>
+        <p id="recording" hidden><span id="recording-text"></span> <button type="button" id="record-stop">Stop</button></p>
+        <form id="teach-form" hidden>
+          <p id="teach-summary"></p>
+          <label>Action <input name="name" required maxlength="40" list="action-names" autocomplete="off"></label>
+          <datalist id="action-names"></datalist>
+          <label id="teach-approve" class="check" hidden><input type="checkbox" name="approved"> This person isn't
+            assigned: use the recording for the action only, linked to nobody</label>
+          <button>Teach</button> <button type="button" class="secondary" id="teach-discard">Discard</button>
+        </form>
+        <h3>Known actions</h3>
+        <ul id="known-actions"><li class="empty">Nothing taught yet.</li></ul>
+        <h3>Recognized, last 24 hours</h3>
+        <p class="hint">Mark a wrong reading, or say what it was. Score 1 is an exact match; 0.5 is the edge of what
+          is accepted.</p>
+        <ul id="action-intervals"><li class="empty">Nothing recognized.</li></ul>
+        <h3>Unfamiliar movement</h3>
+        <p class="hint">Movement that matched no taught action. Its joint positions are kept for review until you
+          teach or dismiss it, or the retention time ends.</p>
+        <ul id="action-review"><li class="empty">Nothing to review.</li></ul>
+        <h3>Movement characteristics</h3>
+        <p class="hint">Off for each person until turned on. Only stretches assigned to them count, compared with
+          everyone's. They describe how someone moved; they never decide who someone is.</p>
+        <ul id="action-styles"></ul>
+      </div>
+      <h3>Stored data</h3>
+      <form id="retention-form">
+        <label>Days to keep recognitions and unfamiliar movement <input type="number" name="days" id="retention-days"
+          min="1" max="365" required></label>
+        <button class="secondary">Save</button>
+      </form>
+      <button type="button" class="secondary" id="forget-actions">Delete all learned actions</button>
+      <p id="actions-status" class="error" role="status"></p>
+    </details>
+
+    <details class="card" open>
       <summary><h2 id="profiles-title">Household profiles</h2></summary>
       <p class="hint">Everyone the camera should count. Roles: parent, grandparent or child. With someone's
         consent, assign them under People in view and press Save face: new stretches of their time are then named
@@ -464,6 +512,25 @@
   const profileStatus = document.querySelector('#profile-status');
   const faceStatus = document.querySelector('#face-status');
   const profileList = document.querySelector('#profile-list');
+  const actionsEnabled = document.querySelector('#actions-enabled');
+  const actionsEncoder = document.querySelector('#actions-encoder');
+  const actionsBody = document.querySelector('#actions-body');
+  const recording = document.querySelector('#recording');
+  const recordingText = document.querySelector('#recording-text');
+  const recordStop = document.querySelector('#record-stop');
+  const teachForm = document.querySelector('#teach-form');
+  const teachSummary = document.querySelector('#teach-summary');
+  const teachApprove = document.querySelector('#teach-approve');
+  const actionNames = document.querySelector('#action-names');
+  const knownActions = document.querySelector('#known-actions');
+  const actionIntervals = document.querySelector('#action-intervals');
+  const actionReview = document.querySelector('#action-review');
+  const actionStyles = document.querySelector('#action-styles');
+  const retentionForm = document.querySelector('#retention-form');
+  const retentionDays = document.querySelector('#retention-days');
+  const actionsStatus = document.querySelector('#actions-status');
+  let peopleActionsKey = '';
+  let learned = {enabled: false, actions: [], intervals: [], styles: {}, style_profiles: [], recording: null, pending: null};
   let household = {profiles: [], segments: [], arrivals: [], doorway: null, tv: {box: null, state: 'auto', states: []}, roles: []};
   let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | 'table' | 'bowl' | null
   let dragStart = null;
@@ -632,13 +699,233 @@
       const who = text('span', person.profile !== null ? profileName(person.profile) : `ID ${person.id}`);
       if (person.profile !== null) who.append(' ', text('span', `ID ${person.id}`, 'hint'));
       if (person.named_by_face) who.append(' ', text('span', '· named by face', 'named'));
+      const doing = actionText(person.action);
+      if (doing) who.append(' ', text('span', `· ${doing}`, 'hint'));
       const controls = text('div', '', 'actions');
+      if (learned.enabled && !learned.recording) controls.append(recordButton(person));
       if (household.faces?.available && person.profile !== null) controls.append(saveFaceButton(person));
       controls.append(picker(person.segment, person.profile, `Who is ID ${person.id}?`));
       return item(who, controls);
     }));
     if (!people.length) inView.replaceChildren(item(text('span', 'Nobody is being tracked.', 'empty')));
   }
+
+  function actionText(action) {
+    if (!action || action.state === 'still') return '';
+    if (action.state === 'recognized') return action.action;
+    if (action.state === 'unknown') return 'unfamiliar movement';
+    return 'action unclear';
+  }
+
+  function recordButton(person) {
+    const button = text('button', 'Record action', 'secondary');
+    button.type = 'button';
+    button.onclick = async () => {
+      button.disabled = true;
+      await send('/actions/record', {segment: person.segment}, actionsStatus);
+      await refreshActions();
+    };
+    return button;
+  }
+
+  function button(label, onclick, className = 'secondary') {
+    const element = text('button', label, className);
+    element.type = 'button';
+    element.onclick = async () => {
+      element.disabled = true;
+      await onclick();
+      element.disabled = false;
+      await refreshActions();
+    };
+    return element;
+  }
+
+  function actionPicker(current, label, onchange, blank = 'Move to…') {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', label);
+    select.append(new Option(blank, ''));
+    for (const action of learned.actions) select.append(new Option(action.name, action.id));
+    select.value = '';
+    select.onchange = async () => {
+      if (!select.value) return;
+      select.disabled = true;
+      await onchange(Number(select.value));
+      await refreshActions();
+    };
+    return select;
+  }
+
+  function personOf(profile) {
+    return profile !== null && profile !== undefined ? profileName(profile) : 'unassigned';
+  }
+
+  function showActions() {
+    actionsEnabled.checked = learned.enabled;
+    actionsBody.hidden = !learned.enabled;
+    actionsEncoder.textContent = learned.enabled && learned.encoder
+      ? `Comparing movement with ${learned.encoder}.` + (learned.encoder_note ? ` ${learned.encoder_note}.` : '')
+        + (learned.incompatible ? ` ${learned.incompatible} recording(s) were saved by another version and are not used.` : '')
+      : '';
+    if (document.activeElement !== retentionDays) retentionDays.value = learned.retention_days ?? 30;
+    actionNames.replaceChildren(...learned.actions.map(action => new Option(action.name)));
+    recording.hidden = !learned.recording;
+    if (learned.recording) recordingText.textContent = `Recording ${personOf(household.segments.find(
+      segment => segment.id === learned.recording.segment)?.profile)}: ${learned.recording.seconds.toFixed(1)} s`;
+    const pending = learned.pending;
+    teachForm.hidden = !pending;
+    if (pending) {
+      const parts = [`${pending.seconds.toFixed(1)} s of ${personOf(pending.profile)}`];
+      if (pending.looks_like) parts.push(`looks like ${pending.looks_like}`);
+      teachSummary.textContent = parts.join(' · ') + (pending.problems.length ? '. ' + pending.problems.join(' ') : '');
+      teachSummary.className = pending.problems.length ? 'error' : '';
+      teachForm.querySelector('button:not([type])').disabled = pending.problems.length > 0;
+      teachApprove.hidden = pending.profile !== null;
+    }
+    const known = learned.actions.map(action => {
+      const block = document.createElement('details');
+      const summary = text('summary', `${action.name} · ${action.demonstration_count} demonstration(s)`);
+      block.append(summary);
+      const list = document.createElement('ul');
+      list.append(...action.demonstrations.map(demonstration => item(
+        text('span', `${clock(demonstration.recorded_at_utc)} · ${demonstration.unassigned ? 'linked to nobody'
+          : personOf(demonstration.profile)} · ${demonstration.duration_seconds} s`),
+        actionPicker(null, `Move this demonstration of ${action.name} to another action`, target =>
+          send('/actions/demonstrations/relabel', {demonstration: demonstration.id, action: target}, actionsStatus)),
+        button('Delete', () => send('/actions/demonstrations/delete', {demonstration: demonstration.id}, actionsStatus)))));
+      const rename = button('Rename', async () => {
+        const name = prompt(`New name for ${action.name}`, action.name);
+        if (name) await send('/actions/rename', {action: action.id, name}, actionsStatus);
+      });
+      const remove = button('Delete action', async () => {
+        if (confirm(`Delete ${action.name}, its demonstrations and its recognitions?`)) {
+          await send('/actions/delete', {action: action.id}, actionsStatus);
+        }
+      });
+      block.append(list, rename, remove);
+      return item(block);
+    });
+    knownActions.replaceChildren(...(known.length ? known : [item(text('span', 'Nothing taught yet.', 'empty'))]));
+    const recognized = learned.intervals.filter(entry => entry.state === 'recognized').map(entry => {
+      const name = entry.correction === 'relabelled' ? `${entry.corrected_name} (corrected from ${entry.name})`
+        : entry.name || 'a deleted action';
+      const parts = [span(entry), personOf(entry.profile), name, `score ${entry.score.toFixed(2)}`];
+      if (entry.context.length) parts.push(`near ${entry.context.join(', ')}`);
+      if (!entry.complete) parts.push('cut short');
+      const summary = text('span', parts.join(' · ') + ' ');
+      if (entry.correction === 'confirmed') summary.append(text('span', 'Confirmed', 'named'));
+      if (entry.correction === 'rejected') summary.append(text('span', 'Wrong', 'badge'));
+      const controls = text('div', '', 'actions');
+      controls.append(
+        button('Right', () => send('/actions/intervals/correct', {interval: entry.id}, actionsStatus)),
+        button('Wrong', () => send('/actions/intervals/correct', {interval: entry.id, rejected: true}, actionsStatus)),
+        actionPicker(null, 'What was it?', target =>
+          send('/actions/intervals/correct', {interval: entry.id, action: target}, actionsStatus), 'It was…'));
+      return item(summary, controls);
+    });
+    actionIntervals.replaceChildren(...(recognized.length ? recognized : [item(text('span', 'Nothing recognized.', 'empty'))]));
+    const unfamiliar = learned.intervals.filter(entry => entry.state === 'unknown' && entry.reviewable).map(entry => {
+      const summary = text('span', `${span(entry)} · ${personOf(entry.profile)} · unfamiliar movement`);
+      const form = document.createElement('form');
+      const name = document.createElement('input');
+      name.required = true;
+      name.maxLength = 40;
+      name.setAttribute('list', 'action-names');
+      name.setAttribute('aria-label', 'Teach it as');
+      name.placeholder = 'Teach it as…';
+      form.append(name, text('button', 'Teach', 'secondary'),
+        button('Dismiss', () => send('/actions/review/dismiss', {interval: entry.id}, actionsStatus)));
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const approved = entry.profile === null
+          && confirm('Nobody is assigned to this movement. Use it for the action only, linked to nobody?');
+        if (entry.profile === null && !approved) return;
+        await send('/actions/review/teach', {interval: entry.id, name: name.value, approved}, actionsStatus);
+        await refreshActions();
+      };
+      return item(summary, form);
+    });
+    actionReview.replaceChildren(...(unfamiliar.length ? unfamiliar : [item(text('span', 'Nothing to review.', 'empty'))]));
+    actionStyles.replaceChildren(...household.profiles.map(profile => {
+      const on = learned.style_profiles.includes(profile.id);
+      const block = item(text('strong', profile.name),
+        button(on ? 'Turn off and delete' : 'Turn on', async () => {
+          if (on && !confirm(`Delete every movement characteristic of ${profile.name}?`)) return;
+          await send('/actions/styles', {profile: profile.id, enabled: !on}, actionsStatus);
+        }));
+      if (on) {
+        const rows = learned.styles[String(profile.id)] || [];
+        const list = document.createElement('ul');
+        list.append(...rows.map(entry => item(text('span', `${entry.name} · ${entry.performances} time(s)` + (
+          entry.comparisons.length ? ' · ' + entry.comparisons.map(found => found.words).join(', ')
+            : entry.performances < 3 || entry.others < 3 ? ' · too few to compare' : ' · like everyone else')))));
+        if (!rows.length) list.append(item(text('span', 'Nothing recognized for them yet.', 'empty')));
+        block.append(list);
+      }
+      return block;
+    }));
+    if (!household.profiles.length) actionStyles.replaceChildren(item(text('span', 'Add a profile first.', 'empty')));
+  }
+
+  async function refreshActions() {
+    try {
+      const response = await fetch('/actions');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      learned = await response.json();
+      showActions();
+      // The Record buttons under People in view depend on these; redraw that list only when they change.
+      const key = JSON.stringify([learned.enabled, Boolean(learned.recording)]);
+      if (key !== peopleActionsKey) {
+        peopleActionsKey = key;
+        shownPeople = '';
+        showPeople(lastPeople);
+      }
+    } catch (error) {
+      actionsStatus.textContent = 'Could not load action learning (' + error.message + ').';
+    }
+  }
+
+  actionsEnabled.onchange = async () => {
+    actionsEnabled.disabled = true;
+    await send('/actions/settings', {enabled: actionsEnabled.checked}, actionsStatus);
+    actionsEnabled.disabled = false;
+    await refreshActions();
+  };
+  recordStop.onclick = async () => {
+    recordStop.disabled = true;
+    await send('/actions/record/stop', {}, actionsStatus);
+    recordStop.disabled = false;
+    await refreshActions();
+  };
+  teachForm.onsubmit = async event => {
+    event.preventDefault();
+    const body = {name: teachForm.elements.name.value, approved: teachForm.elements.approved.checked};
+    let response = await fetch('/actions/teach', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    let reply = await response.json().catch(() => ({}));
+    if (response.ok && reply.warning && confirm(reply.warning)) {
+      response = await fetch('/actions/teach', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...body, despite_warning: true})});
+      reply = await response.json().catch(() => ({}));
+    }
+    actionsStatus.textContent = response.ok ? '' : reply.error || 'The server returned HTTP ' + response.status + '.';
+    if (response.ok && !reply.warning) teachForm.reset();
+    await refreshActions();
+  };
+  document.querySelector('#teach-discard').onclick = async () => {
+    await send('/actions/teach/discard', {}, actionsStatus);
+    teachForm.reset();
+    await refreshActions();
+  };
+  retentionForm.onsubmit = async event => {
+    event.preventDefault();
+    await send('/actions/settings', {retention_days: Number(retentionDays.value)}, actionsStatus);
+    await refreshActions();
+  };
+  document.querySelector('#forget-actions').onclick = async () => {
+    if (!confirm('Delete every taught action, demonstration, recognition, unfamiliar movement and movement characteristic?')) return;
+    await send('/actions/forget', {confirm: true}, actionsStatus);
+    await refreshActions();
+  };
 
   function profileName(id) {
     return household.profiles.find(profile => profile.id === id)?.name || 'this person';
@@ -966,6 +1253,7 @@
     } catch (error) {
       householdStatus.textContent = 'Could not load household history (' + error.message + ').';
     }
+    await refreshActions();
   }
 
   setDoorwayBtn.onclick = () => setDrawing(drawingTarget === 'doorway' ? null : 'doorway');

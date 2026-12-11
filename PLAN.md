@@ -122,3 +122,14 @@ Show sitting, TV viewing, sleep, and meal routines by household member, along wi
 **Ready to merge when** every total can be reconciled with the underlying events. Check a night crossing midnight, overlapping activities such as sitting while watching TV, a corrected profile, a restart, and replaying the same recording twice. A replay must leave the totals unchanged.
 
 **Built, not yet merged.** The preview opens with a day summary: each member's sitting, TV, sleep and meals, each pet's activity, sleep and feeding, review items, and how much of the day the camera saw. [How a day is summed up and what was checked](checks/stage12_summary/README.md). Every total reconciled with its events in tests and on two recordings through the real server. No household day has been checked yet, and recordings can't be added to a day.
+
+## Stage 13 — Learn actions from demonstrations
+
+- [ ] `feature/adaptive-action-learning`
+
+Let the household teach the camera a movement from a few recorded demonstrations and recognize it later, for whoever is assigned to the segment. Keep what was done (the action) apart from how a person does it (their style). Unfamiliar movement is a reading for review, never a new action by itself, and too little visible body is a separate reading from unfamiliar movement. Action learning stays off until the household turns it on, and it changes no other stage's readings.
+
+**Ready to merge when** actions taught on the installed camera by household members are recognized in later sessions, for the people who taught them and for others, with few false recognitions of everyday movement. Check a crossing, an unassigned person, a wrong label, a restart and deleting everything. Measure the live frame rate with it on.
+
+**Built, not yet merged.** Movement is buffered per segment from the existing pose joints and compared with each taught action's demonstrations, using ST-GCN++ embeddings when the checkpoint is present and motion features otherwise. [How actions are learned and read](docs/action-learning.md) · [What was measured](checks/stage13_actions/README.md). Measured only on GMDCSA24's public clips of four people, with five fall-dataset actions taught from three people and tested on the fourth: 55% of the held-out person's actions recognized with no unrelated movement accepted, but in a continuous stream short actions are mostly missed, and sit-downs and stand-ups taught through the live server from five demonstrations were not recognized. No household action has been taught or checked yet.
+

@@ -24,6 +24,8 @@ from ultralytics.utils.metrics import box_iou
 from ultralytics.utils.plotting import Annotator, colors
 
 if __package__:
+    from . import actions as action_learning
+    from .action_store import read_only_library
     from .arrivals import DoorwayArrivals, box_pixels, parse_doorway
     from .presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from .posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
@@ -36,6 +38,8 @@ if __package__:
     from .sleep import BedTimeline, parse_bed
     from .tv import AUTO, NOT_WATCHING, TV_OFF, TV_ON, TV_STATES, WATCHING, TvWatchTracker, filter_screen_people, parse_tv
 else:
+    import actions as action_learning
+    from action_store import read_only_library
     from arrivals import DoorwayArrivals, box_pixels, parse_doorway
     from presence import DEFAULT_GRACE, LIVE_GAP_SECONDS, UNAVAILABLE, RoomPresence, grace_seconds
     from posture import (HOLD_SECONDS, JOINT_CONFIDENCE, SITTING, UNCLEAR, PostureHold, PostureIntervals,
@@ -110,6 +114,12 @@ def scene_detections(result):
     for index in moving:
         keep &= result.boxes.cls != index
     return result[keep]
+
+
+def object_boxes(result):
+    """[(label, xyxy)] of the furniture and screens in a detector result, for action context."""
+    scene = scene_detections(result)
+    return [(scene.names[int(index)], box) for index, box in zip(scene.boxes.cls.tolist(), scene.boxes.xyxy.tolist())]
 
 
 def person_boxes(people, track_ids):
@@ -326,6 +336,29 @@ def draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrived, tim
         _place_label(view, " | ".join(parts), int(box[0]) + 4, int(box[1]) + 40, placed)
 
 
+def action_label(current, now):
+    """What a person's action reading says, for a label; None when they are still or not read yet."""
+    if current is None or current["state"] == action_learning.STILL:
+        return None
+    if current["state"] == action_learning.RECOGNIZED:
+        if current["since"] is None:
+            return f"{current['action']}? {current['score']:.2f}"
+        return f"{current['action']} {current['score']:.2f} {clock(now - current['since'])}"
+    if current["state"] == action_learning.UNKNOWN:
+        return "unfamiliar movement" if current["since"] is not None else "unfamiliar movement?"
+    return "action unclear: too little visible"
+
+
+def draw_actions(view, boxes, segment_ids, action_tracker, now, placed=None):
+    """Label each person with a segment with their action reading, inside the bottom of their box."""
+    placed = [] if placed is None else placed
+    for track, box in boxes:
+        segment = segment_ids.get(track) if track is not None else None
+        text = action_label(action_tracker.current(segment), now) if segment is not None else None
+        if text:
+            _place_label(view, text, int(box[0]) + 4, max(int(box[1]) + 60, int(box[3]) - 8), placed, (255, 220, 120))
+
+
 def output_paths(source, output, pipeline):
     suffix = "annotated" if pipeline else "comparison"
     video = output / f"{source.stem}_{suffix}.mp4"
@@ -345,7 +378,10 @@ def check_output_paths(sources, output, pipeline):
 
 
 def compare(source, output, models, *, pipeline=False, preview=False, detector=POSE_GATE_MODEL,
-            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO, bed=None, table=None, bowl=None):
+            vacancy_grace=DEFAULT_GRACE, doorway=None, tv=None, tv_state=AUTO, bed=None, table=None, bowl=None,
+            action_library=None):
+    """action_library: an ActionLibrary (see read_only_library) to recognize learned actions with, read in step with
+    the video so every run gives the same readings; None leaves actions out, and the report is as before."""
     camera = isinstance(source, int)
     video = temporary = report_path = None
     if not preview:
@@ -386,6 +422,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
         posture_hold = PostureHold(1 if preview else fps)
         intervals = PostureIntervals()
         segments = TrackSegments()
+        action_tracker = action_learning.ActionTracker(segments, action_library) if action_library is not None else None
         arrivals = DoorwayArrivals(doorway)
         tv_tracker = TvWatchTracker(tv, tv_state)
         bed_timeline = BedTimeline(bed)
@@ -422,6 +459,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         presence.disconnect()
                         intervals.close()
                         segments.close()
+                        if action_tracker is not None:
+                            action_tracker.close()
                         arrivals.reset_coverage()
                         tv_tracker.reset_coverage()
                         bed_timeline.close()
@@ -447,6 +486,7 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                         if name in furniture:
                             furniture[name].update(labels - {"person", *SPECIES})
                         if name == detector:
+                            detector_result = result
                             detected_tv = tv_boxes(strong)
                             gate_people, track_ids = track_people(frame, result, tracker)
                             boxes = person_boxes(gate_people, track_ids)
@@ -475,6 +515,9 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                                     ranges.append([frames, frames])
                         if name == MODELS[-1]:
                             people_joints = matched_joints(gate_people, result, track_ids)
+                            if action_tracker is not None:
+                                action_tracker.observe(people_joints, segment_ids, timestamp, (width, height),
+                                                       object_boxes(detector_result))
                             watch_states = tv_tracker.observe(frame, people_joints, detected_tv, timestamp)
                             view, usable, shown, unclear, postures = gated_pose_view(
                                 background if pipeline else frame, gate_people, result, track_ids, posture_hold,
@@ -486,6 +529,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                                 draw_review(view, boxes, segment_ids, watch_states, tv_tracker, arrivals.confirmed,
                                             timestamp, bed_timeline, table_timeline, pet_activity, bowl_visits,
                                             unexplained)
+                                if action_tracker is not None:
+                                    draw_actions(view, boxes, segment_ids, action_tracker, timestamp)
                             for track_id, posture in postures.items():
                                 posture_counts.setdefault(track_id, Counter())[posture] += 1
                             pose_counts["raw_usable_pose_frames"] += bool(usable)
@@ -532,6 +577,8 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
                 # A recording's last frame lasts one frame period. Live coverage ends at the last observation.
                 intervals.close(None if camera else last_timestamp + 1 / fps)
                 segments.close(None if camera else last_timestamp + 1 / fps)
+                if action_tracker is not None:
+                    action_tracker.close()
                 tv_tracker.close(None if camera else last_timestamp + 1 / fps)
                 bed_timeline.close(None if camera else last_timestamp + 1 / fps)
                 table_timeline.close(None if camera else last_timestamp + 1 / fps)
@@ -589,6 +636,10 @@ def compare(source, output, models, *, pipeline=False, preview=False, detector=P
             name: median(values[1:] or values) for name, values in times.items()
         },
     }
+    if action_tracker is not None:
+        report["actions"] = {"encoder": action_library.encoder.key, "known_actions": sorted(
+            action_library.names[action] for action in action_library.actions), "readings": action_tracker.evaluations,
+            "intervals": action_tracker.intervals.report()}
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2), flush=True)
 
@@ -615,6 +666,10 @@ def main():
                         help="Normalized table area x1,y1,x2,y2 in [0, 1] for meal routines")
     parser.add_argument("--bowl", type=parse_bowl, default=None, metavar="X1,Y1,X2,Y2",
                         help="Normalized pet bowl area x1,y1,x2,y2 in [0, 1] for feeding times")
+    parser.add_argument("--actions", type=Path, default=None, metavar="HISTORY.sqlite3",
+                        help="Recognize the actions taught in this history file (opened read-only)")
+    parser.add_argument("--action-encoder", choices=action_learning.ENCODER_CHOICES,
+                        default=action_learning.DEFAULT_ENCODER, help="How movement is compared with demonstrations")
     args = parser.parse_args()
     preview = args.preview or args.camera is not None
     if args.camera is not None and (args.camera < 0 or args.videos):
@@ -642,13 +697,25 @@ def main():
         except ValueError as error:
             parser.error(str(error))
         output.mkdir(parents=True, exist_ok=True)
+    action_library = None
+    if args.actions is not None:
+        if not args.actions.is_file():
+            parser.error(f"{args.actions} not found")
+        encoder, note = action_learning.load_encoder(args.action_encoder)
+        if note:
+            print(note, flush=True)
+        action_library, incompatible = read_only_library(args.actions, encoder)
+        if incompatible:
+            print(f"{incompatible} demonstrations were saved in a format this version can't read", flush=True)
+        if not action_library.actions:
+            parser.error(f"{args.actions} has no taught actions")
     models = load_models((args.detector, MODELS[-1]) if pipeline else MODELS)
     sources = [args.camera] if args.camera is not None else args.videos
     for source in sources:
         try:
             compare(source, output, models, pipeline=pipeline, preview=preview, detector=args.detector,
                     vacancy_grace=args.vacancy_grace, doorway=args.doorway, tv=args.tv, tv_state=args.tv_state,
-                    bed=args.bed, table=args.table, bowl=args.bowl)
+                    bed=args.bed, table=args.table, bowl=args.bowl, action_library=action_library)
         except ValueError as error:
             parser.error(str(error))
 

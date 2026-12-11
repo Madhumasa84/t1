@@ -20,6 +20,7 @@ Home Tower turns one fixed home camera into a private record of daily routines: 
 | 10 | Pet sleep | Still time scored in epochs, as for people | [stage10_pet_sleep](checks/stage10_pet_sleep/README.md) |
 | 11 | Review items | Sustained movement that no person, pet or TV explains | [stage11_review](checks/stage11_review/README.md) |
 | 12 | Daily summary | Every total for one day, reconciled with its events | [stage12_summary](checks/stage12_summary/README.md) |
+| 13 | Action learning (optional, off by default) | Movements taught from a few demonstrations, recognized from pose sequences, with per-person movement characteristics | [stage13_actions](checks/stage13_actions/README.md) |
 
 Each check's README describes how the feature is read, what was measured, what was tried and rejected, and the known limits.
 
@@ -65,7 +66,7 @@ For every frame, in order:
 2. **Track** people with ByteTrack, and split each track into **segments**: stretches that belong to one person, ended where two people crowd each other or the track is lost. A segment is the unit a household member is assigned to.
 3. **Track pets** with their own ByteTrack instance, so pets never affect people's tracks or room presence. Each pet's activity comes from how far its box travels and how fast the picture inside it moves (dense optical flow, with the camera's own motion removed).
 4. **Estimate pose** with YOLO11n-pose, only when people are present, and turn joints into a held posture: sitting, standing, lying down or unclear.
-5. **Update the feature trackers**, each a small state machine fed with that frame's boxes, joints and postures: doorway arrivals, TV watching, bed epochs, table epochs, bowl visits and unexplained movement.
+5. **Update the feature trackers**, each a small state machine fed with that frame's boxes, joints and postures: doorway arrivals, TV watching, bed epochs, table epochs, bowl visits and unexplained movement. When action learning is on, each segment's joints also go into its motion buffer, read against the taught actions every half second (live, on a background thread).
 6. **Persist** state changes and closed intervals to SQLite, and name waiting segments whose face clearly matches a saved profile.
 
 Configured areas (doorway, TV, bed, table, bowl) are normalized `[x1, y1, x2, y2]` boxes, set by drawing in the page or passed as flags on replay.
@@ -91,17 +92,22 @@ All application code is in `src/home_tower/`.
 | `feeding.py` | Bowl visits |
 | `review.py` | Unexplained movement and review items |
 | `summary.py` | One day's totals, from the stored intervals and events |
+| `motion.py` | Motion buffers per segment, resampling across gaps, body-relative movement features and style statistics |
+| `actions.py` | Action library, prototype matching (features, DTW), readings, action intervals, the tracker and its worker |
+| `action_store.py` | Action tables (by numbered migration): actions, demonstrations, prototypes, intervals, review, style |
+| `stgcn.py` | Optional ST-GCN++ encoder (pure PyTorch port of MMAction2's), checkpoint checks and preprocessing |
+| `projection.py` | Optional action and style projection heads, trained offline for the evaluation |
 
 ### Design principles
 
 - **Uncertain is a reading, not a guess.** When the camera can't establish something (the screen state, a face's direction, posture), the time is recorded as uncertain, never counted as the likelier answer.
 - **Scoring happens after the fact.** Trackers store raw intervals and epochs; sleep, meals and the daily summary are computed from them when asked, so a corrected assignment changes every total that depends on it.
 - **Time out of view counts as nothing.** Lost coverage ends intervals and is reported as a gap.
-- **Privacy by construction.** No frame or picture is written to disk. A saved face is a 128-number code, deleted with **Forget face**.
+- **Privacy by construction.** No frame or picture is written to disk. A saved face is a 128-number code, deleted with **Forget face**. Taught actions keep derived joint positions (fractions of the frame), never pixels; they are still personal and can be deleted (see [action learning](docs/action-learning.md)).
 
 ### Data
 
-The history file (`room-presence.sqlite3` by default) holds presence events, posture and TV intervals, track segments and assignments, arrivals, sleep and meal epochs, pet segments and intervals, feeding visits, review items, profiles, face codes and settings. It is local to the machine and excluded from Git.
+The history file (`room-presence.sqlite3` by default) holds presence events, posture and TV intervals, track segments and assignments, arrivals, sleep and meal epochs, pet segments and intervals, feeding visits, review items, profiles, face codes and settings, and, once action learning is used, the action tables. It is local to the machine and excluded from Git.
 
 ## Repository layout
 
@@ -146,6 +152,16 @@ for model in face_detection_yunet/face_detection_yunet_2023mar face_recognition_
 done
 ```
 
+Action learning compares movement with **ST-GCN++** embeddings when its checkpoint is present, and with simpler motion features otherwise (which reject unfamiliar movement poorly; see [the results](checks/stage13_actions/README.md)). The checkpoint is MMAction2's 2D NTU60 joint model, 5.9 MB:
+
+```bash
+mkdir -p ../weights/stgcnpp
+curl --fail --location --output ../weights/stgcnpp/stgcnpp_8xb16-joint-u100-80e_ntu60-xsub-keypoint-2d_20221228-86e1e77a.pth \
+  "https://download.openmmlab.com/mmaction/v1.0/skeleton/stgcnpp/stgcnpp_8xb16-joint-u100-80e_ntu60-xsub-keypoint-2d/stgcnpp_8xb16-joint-u100-80e_ntu60-xsub-keypoint-2d_20221228-86e1e77a.pth"
+```
+
+Only that file is loaded: its SHA-256 is checked, and a checkpoint for another skeleton (such as the 25-joint 3D NTU models) is refused.
+
 ## Usage
 
 ### Live preview
@@ -162,7 +178,9 @@ Open `http://localhost:8765` on the same computer and allow camera access. Then:
 
 Assignments from the last 24 hours can be corrected. Place the camera so it is fixed and sees the TV, and near seat height with hips, knees and feet in view for sitting time. [How sitting time and assignments work](docs/sitting-time.md)
 
-Run `python src/home_tower/camera_server.py --help` for the port, detector, history file and area flags.
+Run `python src/home_tower/camera_server.py --help` for the port, detector, history file, area and action encoder flags.
+
+**Action learning** is off until turned on in the page's **Action learning** card. Press **Record action** beside a person in view, perform the movement, press **Stop**, name it and press **Teach**; five to ten demonstrations, by different people if possible, work best. Recognized actions appear on the overlay and in the card, where they can be confirmed, corrected or deleted, together with unfamiliar movement to teach from or dismiss. A member's movement characteristics (how fast, how upright, compared with everyone else) appear only once turned on for that member. [How action learning works](docs/action-learning.md)
 
 ### Replay a recording
 
@@ -170,7 +188,7 @@ Run `python src/home_tower/camera_server.py --help` for the port, detector, hist
 python src/home_tower/compare_video.py --pipeline path/to/video.mp4
 ```
 
-The annotated MP4 and JSON report are written to `pipeline_results/`. The same area flags as the server apply, for example `--bed 0.1,0.4,0.6,0.9`.
+The annotated MP4 and JSON report are written to `pipeline_results/`. The same area flags as the server apply, for example `--bed 0.1,0.4,0.6,0.9`. Add `--actions room-presence.sqlite3` to recognize the actions taught in a history file (opened read-only) and report them under `actions`.
 
 ## Verification
 
@@ -193,6 +211,7 @@ python checks/stage09_feeding/feeding_check.py --check     # add --holdout
 python checks/stage10_pet_sleep/pet_sleep_check.py --check
 python checks/stage11_review/review_check.py --check       # add --unattended
 python checks/stage12_summary/summary_check.py videos/stage5-charades/charades_0TKKR.mp4   # needs models
+python checks/stage13_actions/action_eval.py --check       # needs the cached poses, labels and ST-GCN++ checkpoint
 ```
 
 ## Known limits
@@ -203,6 +222,7 @@ python checks/stage12_summary/summary_check.py videos/stage5-charades/charades_0
 - **A pet lying awake without moving reads the same as one asleep.**
 - **Lights that keep flashing raise a review item.**
 - **The live preview runs at about 3 to 5 frames a second on CPU**, so boxes trail fast movement slightly.
+- **Action learning has only been measured on public clips of four people**, and recognizes actions from the skeleton alone: it can't tell drinking from eating, or which object is picked up.
 
 Each check's README has the measured numbers behind these.
 

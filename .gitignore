@@ -6,6 +6,7 @@ __pycache__/
 
 # Model weights (kept in ../weights)
 *.pt
+*.pth
 *.onnx
 
 # Videos and recordings: datasets, household footage, generated output
@@ -21,5 +22,9 @@ __pycache__/
 /coco50_predictions*/
 /runs/
 
-# Local history database
+# Local history databases (they hold learned actions' pose sequences too)
 room-presence.sqlite3*
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
