@@ -39,6 +39,17 @@ def squat(t, speed=1.0, **placement):
     return pose(points, **placement)
 
 
+def sit_down(t, at=2.0, seconds=.8, depth=.5, **placement):
+    """Standing until `at`, then lowering onto a seat over `seconds` and staying there: one short posture change."""
+    progress = min(1.0, max(0.0, (t - at) / seconds))
+    lowered = depth * (1 - math.cos(math.pi * progress)) / 2
+    points = STANDING.copy()
+    points[:13, 1] += lowered  # everything above the knees drops
+    points[[13, 14], 0] += np.array([-.2, .2]) * lowered / depth
+    points[:11, 0] += .3 * lowered  # and the trunk leans forward
+    return pose(points, **placement)
+
+
 def reach(t, speed=1.0, **placement):
     """Both arms pushed forward and back at shoulder height, as when reaching to a shelf."""
     extend = (1 - math.cos(2 * math.pi * 1.2 * speed * t)) / 2

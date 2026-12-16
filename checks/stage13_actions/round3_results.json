@@ -1,0 +1,3892 @@
+{
+ "reject": {
+  "check_against_product": {
+   "segments": 79,
+   "same_reading": 79
+  },
+  "cross_home": {
+   "knn3 (product)": {
+    "G to C": {
+     "params": {
+      "k": 3
+     },
+     "tau": 0.1087,
+     "inner_recall": 0.619,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.374,
+     "wrong_action": 0.113,
+     "false_rejection": 0.513,
+     "precision": 0.524,
+     "far_other": 0.152,
+     "far_static": 0.253,
+     "auroc_other": 0.714,
+     "auroc_static": 0.67,
+     "recall_by_action": {
+      "walk": "24/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "15/47"
+     }
+    },
+    "C to G": {
+     "params": {
+      "k": 3
+     },
+     "tau": 0.0654,
+     "inner_recall": 0.322,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.323,
+     "wrong_action": 0.026,
+     "false_rejection": 0.651,
+     "precision": 0.91,
+     "far_other": 0.0,
+     "far_static": 0.006,
+     "auroc_other": 0.888,
+     "auroc_static": 0.898,
+     "recall_by_action": {
+      "walk": "4/62",
+      "sit_down": "0/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "57/77"
+     }
+    }
+   },
+   "nearest demonstration": {
+    "G to C": {
+     "params": {
+      "k": 1
+     },
+     "tau": 0.0703,
+     "inner_recall": 0.534,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.296,
+     "wrong_action": 0.096,
+     "false_rejection": 0.609,
+     "precision": 0.596,
+     "far_other": 0.0,
+     "far_static": 0.145,
+     "auroc_other": 0.721,
+     "auroc_static": 0.663,
+     "recall_by_action": {
+      "walk": "14/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "15/47"
+     }
+    },
+    "C to G": {
+     "params": {
+      "k": 1
+     },
+     "tau": 0.0499,
+     "inner_recall": 0.313,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.36,
+     "wrong_action": 0.037,
+     "false_rejection": 0.603,
+     "precision": 0.895,
+     "far_other": 0.0,
+     "far_static": 0.006,
+     "auroc_other": 0.882,
+     "auroc_static": 0.91,
+     "recall_by_action": {
+      "walk": "2/62",
+      "sit_down": "6/21",
+      "stand_up": "3/16",
+      "lie_down": "0/13",
+      "fall": "57/77"
+     }
+    }
+   },
+   "k-means prototypes": {
+    "G to C": {
+     "params": {
+      "k": 5
+     },
+     "tau": 0.077,
+     "inner_recall": 0.497,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.226,
+     "wrong_action": 0.096,
+     "false_rejection": 0.678,
+     "precision": 0.605,
+     "far_other": 0.0,
+     "far_static": 0.072,
+     "auroc_other": 0.716,
+     "auroc_static": 0.671,
+     "recall_by_action": {
+      "walk": "10/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "12/47"
+     }
+    },
+    "C to G": {
+     "params": {
+      "k": 5
+     },
+     "tau": 0.0556,
+     "inner_recall": 0.304,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.312,
+     "wrong_action": 0.026,
+     "false_rejection": 0.661,
+     "precision": 0.908,
+     "far_other": 0.014,
+     "far_static": 0.0,
+     "auroc_other": 0.876,
+     "auroc_static": 0.9,
+     "recall_by_action": {
+      "walk": "5/62",
+      "sit_down": "4/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "50/77"
+     }
+    }
+   },
+   "class-specific thresholds": {
+    "G to C": {
+     "params": {
+      "q": 0.5
+     },
+     "tau": 1.0115,
+     "inner_recall": 0.593,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.278,
+     "wrong_action": 0.096,
+     "false_rejection": 0.626,
+     "precision": 0.525,
+     "far_other": 0.182,
+     "far_static": 0.145,
+     "auroc_other": 0.667,
+     "auroc_static": 0.679,
+     "recall_by_action": {
+      "walk": "25/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "3/47"
+     }
+    },
+    "C to G": {
+     "params": {
+      "q": 0.5
+     },
+     "tau": 0.7185,
+     "inner_recall": 0.217,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.254,
+     "wrong_action": 0.048,
+     "false_rejection": 0.698,
+     "precision": 0.842,
+     "far_other": 0.0,
+     "far_static": 0.0,
+     "auroc_other": 0.85,
+     "auroc_static": 0.881,
+     "recall_by_action": {
+      "walk": "0/62",
+      "sit_down": "1/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "47/77"
+     }
+    }
+   },
+   "mahalanobis": {
+    "G to C": {
+     "params": {
+      "dims": 64,
+      "shrink": 0.3
+     },
+     "tau": 8.1792,
+     "inner_recall": 0.587,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.409,
+     "wrong_action": 0.078,
+     "false_rejection": 0.513,
+     "precision": 0.58,
+     "far_other": 0.182,
+     "far_static": 0.229,
+     "auroc_other": 0.701,
+     "auroc_static": 0.694,
+     "recall_by_action": {
+      "walk": "32/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "11/47"
+     }
+    },
+    "C to G": {
+     "params": {
+      "dims": 64,
+      "shrink": 0.1
+     },
+     "tau": 5.8881,
+     "inner_recall": 0.391,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.291,
+     "wrong_action": 0.016,
+     "false_rejection": 0.693,
+     "precision": 0.917,
+     "far_other": 0.028,
+     "far_static": 0.0,
+     "auroc_other": 0.878,
+     "auroc_static": 0.893,
+     "recall_by_action": {
+      "walk": "6/62",
+      "sit_down": "2/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "47/77"
+     }
+    }
+   },
+   "energy": {
+    "G to C": {
+     "params": {
+      "t": 0.01
+     },
+     "tau": 0.0893,
+     "inner_recall": 0.571,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.348,
+     "wrong_action": 0.096,
+     "false_rejection": 0.557,
+     "precision": 0.588,
+     "far_other": 0.091,
+     "far_static": 0.169,
+     "auroc_other": 0.713,
+     "auroc_static": 0.671,
+     "recall_by_action": {
+      "walk": "15/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "20/47"
+     }
+    },
+    "C to G": {
+     "params": {
+      "t": 0.01
+     },
+     "tau": 0.0652,
+     "inner_recall": 0.322,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.323,
+     "wrong_action": 0.032,
+     "false_rejection": 0.646,
+     "precision": 0.897,
+     "far_other": 0.0,
+     "far_static": 0.006,
+     "auroc_other": 0.887,
+     "auroc_static": 0.899,
+     "recall_by_action": {
+      "walk": "4/62",
+      "sit_down": "0/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "57/77"
+     }
+    }
+   },
+   "calibrated confidence": {
+    "G to C": {
+     "params": {},
+     "tau": 0.387,
+     "inner_recall": 0.661,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.365,
+     "wrong_action": 0.104,
+     "false_rejection": 0.53,
+     "precision": 0.575,
+     "far_other": 0.212,
+     "far_static": 0.145,
+     "auroc_other": 0.687,
+     "auroc_static": 0.7,
+     "recall_by_action": {
+      "walk": "25/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "12/47"
+     }
+    },
+    "C to G": {
+     "params": {},
+     "tau": 0.2915,
+     "inner_recall": 0.287,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.291,
+     "wrong_action": 0.021,
+     "false_rejection": 0.688,
+     "precision": 0.917,
+     "far_other": 0.0,
+     "far_static": 0.006,
+     "auroc_other": 0.883,
+     "auroc_static": 0.902,
+     "recall_by_action": {
+      "walk": "0/62",
+      "sit_down": "1/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "54/77"
+     }
+    }
+   }
+  },
+  "within_home": {
+   "knn3 (product)": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.683,
+     "wrong_action": 0.063,
+     "false_rejection": 0.254,
+     "precision": 0.725,
+     "far_other": 0.125,
+     "far_static": 0.172,
+     "auroc_other": 0.901,
+     "auroc_static": 0.889,
+     "recall_by_action": {
+      "walk": "40/62",
+      "sit_down": "14/21",
+      "stand_up": "15/16",
+      "lie_down": "2/13",
+      "fall": "58/77"
+     },
+     "params_by_fold": [
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      }
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.33,
+     "wrong_action": 0.009,
+     "false_rejection": 0.661,
+     "precision": 0.864,
+     "far_other": 0.061,
+     "far_static": 0.036,
+     "auroc_other": 0.672,
+     "auroc_static": 0.729,
+     "recall_by_action": {
+      "walk": "18/43",
+      "sit_down": "3/10",
+      "stand_up": "0/15",
+      "fall": "17/47"
+     },
+     "params_by_fold": [
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      }
+     ]
+    }
+   },
+   "nearest demonstration": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.577,
+     "wrong_action": 0.048,
+     "false_rejection": 0.376,
+     "precision": 0.762,
+     "far_other": 0.083,
+     "far_static": 0.117,
+     "auroc_other": 0.899,
+     "auroc_static": 0.891,
+     "recall_by_action": {
+      "walk": "23/62",
+      "sit_down": "11/21",
+      "stand_up": "11/16",
+      "lie_down": "8/13",
+      "fall": "56/77"
+     },
+     "params_by_fold": [
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      }
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.304,
+     "wrong_action": 0.0,
+     "false_rejection": 0.696,
+     "precision": 0.897,
+     "far_other": 0.061,
+     "far_static": 0.024,
+     "auroc_other": 0.667,
+     "auroc_static": 0.738,
+     "recall_by_action": {
+      "walk": "17/43",
+      "sit_down": "2/10",
+      "stand_up": "0/15",
+      "fall": "16/47"
+     },
+     "params_by_fold": [
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      },
+      {
+       "k": 1
+      }
+     ]
+    }
+   },
+   "k-means prototypes": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.63,
+     "wrong_action": 0.095,
+     "false_rejection": 0.275,
+     "precision": 0.73,
+     "far_other": 0.083,
+     "far_static": 0.123,
+     "auroc_other": 0.883,
+     "auroc_static": 0.891,
+     "recall_by_action": {
+      "walk": "32/62",
+      "sit_down": "12/21",
+      "stand_up": "15/16",
+      "lie_down": "10/13",
+      "fall": "50/77"
+     },
+     "params_by_fold": [
+      {
+       "k": 2
+      },
+      {
+       "k": 2
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 2
+      }
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.261,
+     "wrong_action": 0.026,
+     "false_rejection": 0.713,
+     "precision": 0.811,
+     "far_other": 0.061,
+     "far_static": 0.024,
+     "auroc_other": 0.644,
+     "auroc_static": 0.716,
+     "recall_by_action": {
+      "walk": "15/43",
+      "sit_down": "1/10",
+      "stand_up": "1/15",
+      "fall": "13/47"
+     },
+     "params_by_fold": [
+      {
+       "k": 5
+      },
+      {
+       "k": 5
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 5
+      },
+      {
+       "k": 5
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 2
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 5
+      }
+     ]
+    }
+   },
+   "class-specific thresholds": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.587,
+     "wrong_action": 0.069,
+     "false_rejection": 0.344,
+     "precision": 0.793,
+     "far_other": 0.069,
+     "far_static": 0.067,
+     "auroc_other": 0.88,
+     "auroc_static": 0.897,
+     "recall_by_action": {
+      "walk": "39/62",
+      "sit_down": "13/21",
+      "stand_up": "4/16",
+      "lie_down": "5/13",
+      "fall": "50/77"
+     },
+     "params_by_fold": [
+      {
+       "q": 0.75
+      },
+      {
+       "q": 0.9
+      },
+      {
+       "q": 0.9
+      },
+      {
+       "q": 0.5
+      }
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.165,
+     "wrong_action": 0.035,
+     "false_rejection": 0.8,
+     "precision": 0.731,
+     "far_other": 0.03,
+     "far_static": 0.024,
+     "auroc_other": 0.624,
+     "auroc_static": 0.692,
+     "recall_by_action": {
+      "walk": "5/43",
+      "sit_down": "1/10",
+      "stand_up": "1/15",
+      "fall": "12/47"
+     },
+     "params_by_fold": [
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.9
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.5
+      },
+      {
+       "q": 0.9
+      }
+     ]
+    }
+   },
+   "mahalanobis": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.635,
+     "wrong_action": 0.016,
+     "false_rejection": 0.349,
+     "precision": 0.789,
+     "far_other": 0.125,
+     "far_static": 0.123,
+     "auroc_other": 0.88,
+     "auroc_static": 0.894,
+     "recall_by_action": {
+      "walk": "42/62",
+      "sit_down": "14/21",
+      "stand_up": "14/16",
+      "lie_down": "4/13",
+      "fall": "46/77"
+     },
+     "params_by_fold": [
+      {
+       "dims": 32,
+       "shrink": 0.1
+      },
+      {
+       "dims": 32,
+       "shrink": 0.3
+      },
+      {
+       "dims": 32,
+       "shrink": 0.3
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      }
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.426,
+     "wrong_action": 0.017,
+     "false_rejection": 0.557,
+     "precision": 0.86,
+     "far_other": 0.091,
+     "far_static": 0.036,
+     "auroc_other": 0.608,
+     "auroc_static": 0.71,
+     "recall_by_action": {
+      "walk": "24/43",
+      "sit_down": "3/10",
+      "stand_up": "1/15",
+      "fall": "21/47"
+     },
+     "params_by_fold": [
+      {
+       "dims": 64,
+       "shrink": 0.1
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      },
+      {
+       "dims": 32,
+       "shrink": 0.1
+      },
+      {
+       "dims": 32,
+       "shrink": 0.1
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      },
+      {
+       "dims": 32,
+       "shrink": 0.1
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      },
+      {
+       "dims": 64,
+       "shrink": 0.1
+      }
+     ]
+    }
+   },
+   "energy": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.688,
+     "wrong_action": 0.079,
+     "false_rejection": 0.233,
+     "precision": 0.743,
+     "far_other": 0.056,
+     "far_static": 0.16,
+     "auroc_other": 0.906,
+     "auroc_static": 0.89,
+     "recall_by_action": {
+      "walk": "33/62",
+      "sit_down": "14/21",
+      "stand_up": "12/16",
+      "lie_down": "6/13",
+      "fall": "65/77"
+     },
+     "params_by_fold": [
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      }
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.33,
+     "wrong_action": 0.009,
+     "false_rejection": 0.661,
+     "precision": 0.844,
+     "far_other": 0.121,
+     "far_static": 0.024,
+     "auroc_other": 0.661,
+     "auroc_static": 0.728,
+     "recall_by_action": {
+      "walk": "18/43",
+      "sit_down": "3/10",
+      "stand_up": "0/15",
+      "fall": "17/47"
+     },
+     "params_by_fold": [
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.03
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.03
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.01
+      },
+      {
+       "t": 0.03
+      }
+     ]
+    }
+   },
+   "calibrated confidence": {
+    "G": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.667,
+     "wrong_action": 0.074,
+     "false_rejection": 0.259,
+     "precision": 0.783,
+     "far_other": 0.083,
+     "far_static": 0.092,
+     "auroc_other": 0.884,
+     "auroc_static": 0.906,
+     "recall_by_action": {
+      "walk": "37/62",
+      "sit_down": "13/21",
+      "stand_up": "15/16",
+      "lie_down": "5/13",
+      "fall": "56/77"
+     },
+     "params_by_fold": [
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "C": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.322,
+     "wrong_action": 0.009,
+     "false_rejection": 0.67,
+     "precision": 0.881,
+     "far_other": 0.061,
+     "far_static": 0.024,
+     "auroc_other": 0.664,
+     "auroc_static": 0.73,
+     "recall_by_action": {
+      "walk": "17/43",
+      "sit_down": "3/10",
+      "stand_up": "0/15",
+      "fall": "17/47"
+     },
+     "params_by_fold": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    }
+   }
+  },
+  "selection": {
+   "chosen": "nearest demonstration",
+   "baseline_mean_recall": 0.349,
+   "mean_over_directions": {
+    "knn3 (product)": {
+     "recall": 0.349,
+     "far_other": 0.076,
+     "precision": 0.717,
+     "auroc_other": 0.801
+    },
+    "nearest demonstration": {
+     "recall": 0.328,
+     "far_other": 0.0,
+     "precision": 0.746,
+     "auroc_other": 0.801
+    },
+    "k-means prototypes": {
+     "recall": 0.269,
+     "far_other": 0.007,
+     "precision": 0.756,
+     "auroc_other": 0.796
+    },
+    "class-specific thresholds": {
+     "recall": 0.266,
+     "far_other": 0.091,
+     "precision": 0.683,
+     "auroc_other": 0.758
+    },
+    "mahalanobis": {
+     "recall": 0.35,
+     "far_other": 0.105,
+     "precision": 0.748,
+     "auroc_other": 0.789
+    },
+    "energy": {
+     "recall": 0.336,
+     "far_other": 0.045,
+     "precision": 0.742,
+     "auroc_other": 0.8
+    },
+    "calibrated confidence": {
+     "recall": 0.328,
+     "far_other": 0.106,
+     "precision": 0.746,
+     "auroc_other": 0.785
+    }
+   },
+   "eligible": [
+    "nearest demonstration",
+    "energy",
+    "knn3 (product)",
+    "mahalanobis",
+    "calibrated confidence"
+   ]
+  }
+ },
+ "diagnose": {
+  "threshold": 0.138,
+  "segments": {
+   "G": {
+    "sitting": 59,
+    "lying": 13,
+    "other": 72,
+    "walk": 62,
+    "standing": 34,
+    "fall": 77,
+    "lie_down": 13,
+    "stand_up": 16,
+    "fallen": 57,
+    "sit_down": 21
+   },
+   "C": {
+    "other": 33,
+    "walk": 43,
+    "sit_down": 10,
+    "standing": 26,
+    "sitting": 20,
+    "fall": 47,
+    "fallen": 36,
+    "lying": 1,
+    "stand_up": 15
+   }
+  },
+  "baseline": {
+   "within_G": {
+    "recall": 0.683,
+    "precision": 0.721,
+    "far_other": 0.083,
+    "far_static": 0.196,
+    "auroc_other": 0.908,
+    "auroc_static": 0.893,
+    "false_rejection": 0.254
+   },
+   "within_C": {
+    "recall": 0.6,
+    "precision": 0.535,
+    "far_other": 0.545,
+    "far_static": 0.386,
+    "auroc_other": 0.675,
+    "auroc_static": 0.734,
+    "false_rejection": 0.313
+   },
+   "G_to_C": {
+    "recall": 0.461,
+    "precision": 0.449,
+    "far_other": 0.303,
+    "far_static": 0.458,
+    "auroc_other": 0.714,
+    "auroc_static": 0.67,
+    "false_rejection": 0.391
+   },
+   "C_to_G": {
+    "recall": 0.63,
+    "precision": 0.768,
+    "far_other": 0.056,
+    "far_static": 0.098,
+    "auroc_other": 0.888,
+    "auroc_static": 0.898,
+    "false_rejection": 0.286
+   }
+  },
+  "prototype_quality": {
+   "summary": {
+    "G tested, G teaching": {
+     "known_to_right_action_median": 0.068,
+     "known_to_nearest_wrong_action_median": 0.153,
+     "other_to_nearest_action_median": 0.2032,
+     "known_within_threshold": 0.823,
+     "other_within_threshold": 0.113
+    },
+    "G tested, C teaching": {
+     "known_to_right_action_median": 0.0927,
+     "known_to_nearest_wrong_action_median": 0.2197,
+     "other_to_nearest_action_median": 0.2394,
+     "known_within_threshold": 0.677,
+     "other_within_threshold": 0.085
+    },
+    "C tested, G teaching": {
+     "known_to_right_action_median": 0.0988,
+     "known_to_nearest_wrong_action_median": 0.1571,
+     "other_to_nearest_action_median": 0.1381,
+     "known_within_threshold": 0.66,
+     "other_within_threshold": 0.483
+    },
+    "C tested, C teaching": {
+     "known_to_right_action_median": 0.0778,
+     "known_to_nearest_wrong_action_median": 0.1603,
+     "other_to_nearest_action_median": 0.1057,
+     "known_within_threshold": 0.767,
+     "other_within_threshold": 0.759
+    }
+   },
+   "home_probe_leave_person_out": {
+    "all": {
+     "accuracy": 0.724,
+     "segments": 617,
+     "chance": 0.669
+    },
+    "walk": {
+     "accuracy": 0.724,
+     "segments": 105,
+     "chance": 0.59
+    },
+    "sit_down": {
+     "accuracy": 0.6,
+     "segments": 30,
+     "chance": 0.7
+    },
+    "stand_up": {
+     "accuracy": 0.724,
+     "segments": 29,
+     "chance": 0.552
+    },
+    "fall": {
+     "accuracy": 0.741,
+     "segments": 112,
+     "chance": 0.661
+    },
+    "other": {
+     "accuracy": 0.87,
+     "segments": 100,
+     "chance": 0.71
+    }
+   },
+   "pair_distance_by_action": {
+    "walk": {
+     "G-G median pair distance": 0.2839,
+     "C-C median pair distance": 0.2005,
+     "G-C median pair distance": 0.2582
+    },
+    "sit_down": {
+     "G-G median pair distance": 0.1616,
+     "C-C median pair distance": 0.2317,
+     "G-C median pair distance": 0.2451
+    },
+    "stand_up": {
+     "G-G median pair distance": 0.18,
+     "C-C median pair distance": 0.337,
+     "G-C median pair distance": 0.3604
+    },
+    "lie_down": {
+     "G-G median pair distance": 0.109
+    },
+    "fall": {
+     "G-G median pair distance": 0.0962,
+     "C-C median pair distance": 0.2118,
+     "G-C median pair distance": 0.1887
+    }
+   }
+  },
+  "perturbations": {
+   "legs x0.85": {
+    "median_embedding_shift": 0.0017,
+    "within_G": {
+     "recall": 0.693,
+     "precision": 0.74,
+     "far_other": 0.042,
+     "far_static": 0.209,
+     "auroc_other": 0.909,
+     "auroc_static": 0.892,
+     "false_rejection": 0.259
+    },
+    "G_to_C, C changed": {
+     "recall": 0.461,
+     "precision": 0.465,
+     "far_other": 0.333,
+     "far_static": 0.422,
+     "auroc_other": 0.717,
+     "auroc_static": 0.671,
+     "false_rejection": 0.409
+    }
+   },
+   "legs x1.15": {
+    "median_embedding_shift": 0.0013,
+    "within_G": {
+     "recall": 0.683,
+     "precision": 0.725,
+     "far_other": 0.111,
+     "far_static": 0.178,
+     "auroc_other": 0.906,
+     "auroc_static": 0.889,
+     "false_rejection": 0.254
+    },
+    "G_to_C, C changed": {
+     "recall": 0.47,
+     "precision": 0.45,
+     "far_other": 0.333,
+     "far_static": 0.446,
+     "auroc_other": 0.711,
+     "auroc_static": 0.667,
+     "false_rejection": 0.374
+    }
+   },
+   "arms x0.85": {
+    "median_embedding_shift": 0.0034,
+    "within_G": {
+     "recall": 0.683,
+     "precision": 0.733,
+     "far_other": 0.083,
+     "far_static": 0.184,
+     "auroc_other": 0.906,
+     "auroc_static": 0.897,
+     "false_rejection": 0.259
+    },
+    "G_to_C, C changed": {
+     "recall": 0.461,
+     "precision": 0.461,
+     "far_other": 0.303,
+     "far_static": 0.434,
+     "auroc_other": 0.718,
+     "auroc_static": 0.671,
+     "false_rejection": 0.4
+    }
+   },
+   "vertical squash x0.8": {
+    "median_embedding_shift": 0.0002,
+    "within_G": {
+     "recall": 0.683,
+     "precision": 0.705,
+     "far_other": 0.097,
+     "far_static": 0.221,
+     "auroc_other": 0.909,
+     "auroc_static": 0.885,
+     "false_rejection": 0.259
+    },
+    "G_to_C, C changed": {
+     "recall": 0.47,
+     "precision": 0.454,
+     "far_other": 0.333,
+     "far_static": 0.446,
+     "auroc_other": 0.715,
+     "auroc_static": 0.67,
+     "false_rejection": 0.383
+    }
+   },
+   "vertical squash x0.65": {
+    "median_embedding_shift": 0.0007,
+    "within_G": {
+     "recall": 0.677,
+     "precision": 0.711,
+     "far_other": 0.097,
+     "far_static": 0.209,
+     "auroc_other": 0.907,
+     "auroc_static": 0.882,
+     "false_rejection": 0.265
+    },
+    "G_to_C, C changed": {
+     "recall": 0.461,
+     "precision": 0.445,
+     "far_other": 0.394,
+     "far_static": 0.434,
+     "auroc_other": 0.715,
+     "auroc_static": 0.669,
+     "false_rejection": 0.391
+    }
+   },
+   "rotated 15 degrees": {
+    "median_embedding_shift": 0.0288,
+    "within_G": {
+     "recall": 0.651,
+     "precision": 0.691,
+     "far_other": 0.069,
+     "far_static": 0.19,
+     "auroc_other": 0.908,
+     "auroc_static": 0.903,
+     "false_rejection": 0.249
+    },
+    "G_to_C, C changed": {
+     "recall": 0.522,
+     "precision": 0.492,
+     "far_other": 0.424,
+     "far_static": 0.422,
+     "auroc_other": 0.729,
+     "auroc_static": 0.678,
+     "false_rejection": 0.365
+    }
+   },
+   "mirrored": {
+    "median_embedding_shift": 0.028,
+    "within_G": {
+     "recall": 0.714,
+     "precision": 0.722,
+     "far_other": 0.139,
+     "far_static": 0.196,
+     "auroc_other": 0.915,
+     "auroc_static": 0.892,
+     "false_rejection": 0.233
+    },
+    "G_to_C, C changed": {
+     "recall": 0.478,
+     "precision": 0.495,
+     "far_other": 0.212,
+     "far_static": 0.373,
+     "auroc_other": 0.731,
+     "auroc_static": 0.667,
+     "false_rejection": 0.365
+    }
+   },
+   "confidence binarized": {
+    "median_embedding_shift": 0.0383,
+    "within_G": {
+     "recall": 0.667,
+     "precision": 0.741,
+     "far_other": 0.069,
+     "far_static": 0.19,
+     "auroc_other": 0.898,
+     "auroc_static": 0.876,
+     "false_rejection": 0.291
+    },
+    "G_to_C, C changed": {
+     "recall": 0.443,
+     "precision": 0.49,
+     "far_other": 0.273,
+     "far_static": 0.325,
+     "auroc_other": 0.707,
+     "auroc_static": 0.648,
+     "false_rejection": 0.409
+    },
+    "both binarized: G_to_C": {
+     "recall": 0.47,
+     "precision": 0.458,
+     "far_other": 0.273,
+     "far_static": 0.446,
+     "auroc_other": 0.721,
+     "auroc_static": 0.645,
+     "false_rejection": 0.374
+    },
+    "both binarized: C_to_G": {
+     "recall": 0.593,
+     "precision": 0.718,
+     "far_other": 0.125,
+     "far_static": 0.11,
+     "auroc_other": 0.873,
+     "auroc_static": 0.871,
+     "false_rejection": 0.317
+    },
+    "both binarized: within_G": {
+     "recall": 0.72,
+     "precision": 0.747,
+     "far_other": 0.069,
+     "far_static": 0.19,
+     "auroc_other": 0.91,
+     "auroc_static": 0.888,
+     "false_rejection": 0.228
+    }
+   }
+  },
+  "proportions": {
+   "G": {
+    "G1": {
+     "shoulder_width": 0.427,
+     "hip_width": 0.27,
+     "upper_arm": 0.549,
+     "forearm": 0.467,
+     "thigh": 0.727,
+     "shank": 0.707,
+     "box_height_over_torso": 3.279
+    },
+    "G2": {
+     "shoulder_width": 0.342,
+     "hip_width": 0.233,
+     "upper_arm": 0.533,
+     "forearm": 0.433,
+     "thigh": 0.719,
+     "shank": 0.683,
+     "box_height_over_torso": 3.199
+    },
+    "G3": {
+     "shoulder_width": 0.382,
+     "hip_width": 0.262,
+     "upper_arm": 0.502,
+     "forearm": 0.375,
+     "thigh": 0.726,
+     "shank": 0.709,
+     "box_height_over_torso": 3.297
+    },
+    "G4": {
+     "shoulder_width": 0.385,
+     "hip_width": 0.252,
+     "upper_arm": 0.541,
+     "forearm": 0.462,
+     "thigh": 0.792,
+     "shank": 0.803,
+     "box_height_over_torso": 3.227
+    }
+   },
+   "C": {
+    "C1": {
+     "shoulder_width": 0.52,
+     "hip_width": 0.332,
+     "upper_arm": 0.557,
+     "forearm": 0.465,
+     "thigh": 0.776,
+     "shank": 0.701,
+     "box_height_over_torso": 3.519
+    },
+    "C10": {
+     "shoulder_width": 0.481,
+     "hip_width": 0.313,
+     "upper_arm": 0.587,
+     "forearm": 0.476,
+     "thigh": 0.777,
+     "shank": 0.703,
+     "box_height_over_torso": 3.443
+    },
+    "C2": {
+     "shoulder_width": 0.471,
+     "hip_width": 0.298,
+     "upper_arm": 0.558,
+     "forearm": 0.493,
+     "thigh": 0.689,
+     "shank": 0.587,
+     "box_height_over_torso": 3.133
+    },
+    "C3": {
+     "shoulder_width": 0.488,
+     "hip_width": 0.307,
+     "upper_arm": 0.56,
+     "forearm": 0.478,
+     "thigh": 0.727,
+     "shank": 0.66,
+     "box_height_over_torso": 3.408
+    },
+    "C4": {
+     "shoulder_width": 0.528,
+     "hip_width": 0.347,
+     "upper_arm": 0.565,
+     "forearm": 0.447,
+     "thigh": 0.687,
+     "shank": 0.615,
+     "box_height_over_torso": 3.225
+    },
+    "C5": {
+     "shoulder_width": 0.614,
+     "hip_width": 0.389,
+     "upper_arm": 0.568,
+     "forearm": 0.466,
+     "thigh": 0.692,
+     "shank": 0.631,
+     "box_height_over_torso": 3.313
+    },
+    "C6": {
+     "shoulder_width": 0.588,
+     "hip_width": 0.37,
+     "upper_arm": 0.561,
+     "forearm": 0.432,
+     "thigh": 0.622,
+     "shank": 0.564,
+     "box_height_over_torso": 3.288
+    },
+    "C7": {
+     "shoulder_width": 0.499,
+     "hip_width": 0.306,
+     "upper_arm": 0.602,
+     "forearm": 0.466,
+     "thigh": 0.716,
+     "shank": 0.621,
+     "box_height_over_torso": 3.313
+    },
+    "C8": {
+     "shoulder_width": 0.577,
+     "hip_width": 0.365,
+     "upper_arm": 0.565,
+     "forearm": 0.421,
+     "thigh": 0.725,
+     "shank": 0.668,
+     "box_height_over_torso": 3.577
+    },
+    "C9": {
+     "shoulder_width": 0.606,
+     "hip_width": 0.385,
+     "upper_arm": 0.569,
+     "forearm": 0.431,
+     "thigh": 0.677,
+     "shank": 0.61,
+     "box_height_over_torso": 3.202
+    }
+   }
+  },
+  "visibility": {
+   "G": {
+    "frames_with_pose": 1.0,
+    "visible_share": {
+     "face": 0.731,
+     "arms": 0.983,
+     "hips": 0.998,
+     "knees": 0.99,
+     "ankles": 0.97
+    },
+    "median_confidence": {
+     "face": 0.732,
+     "arms": 0.957,
+     "hips": 0.992,
+     "knees": 0.985,
+     "ankles": 0.952
+    }
+   },
+   "C": {
+    "frames_with_pose": 1.0,
+    "visible_share": {
+     "face": 0.666,
+     "arms": 0.99,
+     "hips": 0.997,
+     "knees": 0.979,
+     "ankles": 0.919
+    },
+    "median_confidence": {
+     "face": 0.557,
+     "arms": 0.933,
+     "hips": 0.99,
+     "knees": 0.974,
+     "ankles": 0.927
+    }
+   }
+  },
+  "readable": {
+   "G": {
+    "insufficient_share": 0.026,
+    "known_insufficient": 0.016
+   },
+   "C": {
+    "insufficient_share": 0.117,
+    "known_insufficient": 0.104
+   }
+  },
+  "durations": {
+   "G": {
+    "walk": {
+     "n": 62,
+     "median": 1.62,
+     "iqr": [
+      1.0,
+      2.19
+     ]
+    },
+    "sit_down": {
+     "n": 21,
+     "median": 1.98,
+     "iqr": [
+      1.32,
+      2.26
+     ]
+    },
+    "stand_up": {
+     "n": 16,
+     "median": 2.08,
+     "iqr": [
+      1.36,
+      3.115
+     ]
+    },
+    "lie_down": {
+     "n": 13,
+     "median": 2.9,
+     "iqr": [
+      2.3,
+      3.8
+     ]
+    },
+    "fall": {
+     "n": 77,
+     "median": 1.84,
+     "iqr": [
+      1.52,
+      2.36
+     ]
+    }
+   },
+   "C": {
+    "walk": {
+     "n": 43,
+     "median": 1.94,
+     "iqr": [
+      1.185,
+      5.63
+     ]
+    },
+    "sit_down": {
+     "n": 10,
+     "median": 3.47,
+     "iqr": [
+      3.21,
+      4.397
+     ]
+    },
+    "stand_up": {
+     "n": 15,
+     "median": 1.52,
+     "iqr": [
+      1.005,
+      2.33
+     ]
+    },
+    "lie_down": {
+     "n": 0,
+     "median": null,
+     "iqr": null
+    },
+    "fall": {
+     "n": 47,
+     "median": 2.4,
+     "iqr": [
+      2.03,
+      2.87
+     ]
+    }
+   }
+  },
+  "speed": {
+   "C retimed to G's median duration per action: G_to_C": {
+    "recall": 0.496,
+    "precision": 0.475,
+    "far_other": 0.303,
+    "far_static": 0.458,
+    "auroc_other": 0.713,
+    "auroc_static": 0.671,
+    "false_rejection": 0.374
+   }
+  },
+  "alignment": {
+   "0.3 s earlier": {
+    "median_embedding_shift": 0.0219,
+    "within_G": {
+     "recall": 0.667,
+     "precision": 0.681,
+     "far_other": 0.083,
+     "far_static": 0.215,
+     "auroc_other": 0.891,
+     "auroc_static": 0.859,
+     "false_rejection": 0.238
+    },
+    "G_to_C": {
+     "recall": 0.47,
+     "precision": 0.458,
+     "far_other": 0.394,
+     "far_static": 0.422,
+     "auroc_other": 0.723,
+     "auroc_static": 0.681,
+     "false_rejection": 0.391
+    }
+   },
+   "0.3 s later": {
+    "median_embedding_shift": 0.0248,
+    "within_G": {
+     "recall": 0.635,
+     "precision": 0.694,
+     "far_other": 0.111,
+     "far_static": 0.184,
+     "auroc_other": 0.877,
+     "auroc_static": 0.879,
+     "false_rejection": 0.286
+    },
+    "G_to_C": {
+     "recall": 0.478,
+     "precision": 0.529,
+     "far_other": 0.182,
+     "far_static": 0.386,
+     "auroc_other": 0.723,
+     "auroc_static": 0.655,
+     "false_rejection": 0.426
+    }
+   },
+   "0.5 s more each side": {
+    "median_embedding_shift": 0.0329,
+    "within_G": {
+     "recall": 0.556,
+     "precision": 0.571,
+     "far_other": 0.097,
+     "far_static": 0.294,
+     "auroc_other": 0.886,
+     "auroc_static": 0.819,
+     "false_rejection": 0.317
+    },
+    "G_to_C": {
+     "recall": 0.452,
+     "precision": 0.433,
+     "far_other": 0.364,
+     "far_static": 0.458,
+     "auroc_other": 0.754,
+     "auroc_static": 0.716,
+     "false_rejection": 0.391
+    }
+   },
+   "1 s more each side": {
+    "median_embedding_shift": 0.0627,
+    "within_G": {
+     "recall": 0.503,
+     "precision": 0.461,
+     "far_other": 0.139,
+     "far_static": 0.374,
+     "auroc_other": 0.869,
+     "auroc_static": 0.762,
+     "false_rejection": 0.286
+    },
+    "G_to_C": {
+     "recall": 0.374,
+     "precision": 0.358,
+     "far_other": 0.333,
+     "far_static": 0.482,
+     "auroc_other": 0.786,
+     "auroc_static": 0.661,
+     "false_rejection": 0.4
+    }
+   }
+  },
+  "boundaries": {
+   "G": {
+    "actions": 189,
+    "no_movement_over_it": 1,
+    "start_offset_median": -0.108,
+    "end_offset_median": 0.232,
+    "abs_start_offset_median": 0.374,
+    "abs_end_offset_median": 0.622,
+    "iou_median": 0.568
+   },
+   "C": {
+    "actions": 115,
+    "no_movement_over_it": 2,
+    "start_offset_median": 0.0,
+    "end_offset_median": -0.11,
+    "abs_start_offset_median": 0.38,
+    "abs_end_offset_median": 0.88,
+    "iou_median": 0.501
+   }
+  },
+  "demonstration_vs_reading": {
+   "summary": {
+    "same action, other people, 3 nearest (reference)": 0.071,
+    "movement read": {
+     "median_distance_to_label_cut": 0.0543,
+     "n": 285,
+     "by_action": {
+      "walk": 0.1179,
+      "sit_down": 0.0561,
+      "stand_up": 0.0688,
+      "lie_down": 0.0167,
+      "fall": 0.036
+     }
+    },
+    "recorded, 0 s to press": {
+     "median_distance_to_label_cut": 0.0509,
+     "n": 286,
+     "by_action": {
+      "walk": 0.0842,
+      "sit_down": 0.0508,
+      "stand_up": 0.066,
+      "lie_down": 0.045,
+      "fall": 0.0296
+     }
+    },
+    "recorded, 0.5 s to press": {
+     "median_distance_to_label_cut": 0.0799,
+     "n": 284,
+     "by_action": {
+      "walk": 0.1572,
+      "sit_down": 0.0727,
+      "stand_up": 0.0968,
+      "lie_down": 0.0409,
+      "fall": 0.0471
+     }
+    },
+    "recorded, 1 s to press": {
+     "median_distance_to_label_cut": 0.0903,
+     "n": 285,
+     "by_action": {
+      "walk": 0.2017,
+      "sit_down": 0.0763,
+      "stand_up": 0.0894,
+      "lie_down": 0.0517,
+      "fall": 0.0663
+     }
+    },
+    "recorded, 2 s to press": {
+     "median_distance_to_label_cut": 0.1263,
+     "n": 276,
+     "by_action": {
+      "walk": 0.2796,
+      "sit_down": 0.1009,
+      "stand_up": 0.1196,
+      "lie_down": 0.0631,
+      "fall": 0.0912
+     }
+    }
+   }
+  }
+ },
+ "short": {
+  "demonstrations": {
+   "label-cut": {
+    "within G, full_rate": {
+     "event_recall": 0.603,
+     "interval_precision": 0.684,
+     "event_f1": 0.641,
+     "wrong_per_minute": 2.718,
+     "short_recall": 0.578,
+     "sit_stand_found": "25/37",
+     "recall_by_action": {
+      "walk": "23/62",
+      "sit_down": "11/21",
+      "stand_up": "14/16",
+      "lie_down": "2/13",
+      "fall": "64/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 25,
+      "read unknown": 5,
+      "read as fall": 4,
+      "read as lie_down": 1,
+      "recognized by a reading, no interval": 1,
+      "read as stand_up": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.504,
+     "interval_precision": 0.458,
+     "event_f1": 0.48,
+     "wrong_per_minute": 6.521,
+     "short_recall": 0.45,
+     "sit_stand_found": "5/25",
+     "recall_by_action": {
+      "walk": "33/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "20/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 15,
+      "found": 5,
+      "read as walk": 3,
+      "read as lie_down": 1,
+      "read as stand_up": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.566,
+     "interval_precision": 0.723,
+     "event_f1": 0.635,
+     "wrong_per_minute": 2.102,
+     "short_recall": 0.529,
+     "sit_stand_found": "24/37",
+     "recall_by_action": {
+      "walk": "18/62",
+      "sit_down": "11/21",
+      "stand_up": "13/16",
+      "lie_down": "1/13",
+      "fall": "64/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 24,
+      "read unknown": 10,
+      "recognized by a reading, no interval": 2,
+      "read as fall": 1
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.478,
+     "interval_precision": 0.494,
+     "event_f1": 0.486,
+     "wrong_per_minute": 5.821,
+     "short_recall": 0.375,
+     "sit_stand_found": "8/25",
+     "recall_by_action": {
+      "walk": "31/43",
+      "sit_down": "5/10",
+      "stand_up": "3/15",
+      "fall": "16/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 12,
+      "found": 8,
+      "read as walk": 4,
+      "no reading over it": 1
+     }
+    }
+   },
+   "label-cut at ~4 fps": {
+    "within G, full_rate": {
+     "event_recall": 0.571,
+     "interval_precision": 0.625,
+     "event_f1": 0.597,
+     "wrong_per_minute": 3.322,
+     "short_recall": 0.539,
+     "sit_stand_found": "25/37",
+     "recall_by_action": {
+      "walk": "19/62",
+      "sit_down": "12/21",
+      "stand_up": "13/16",
+      "lie_down": "4/13",
+      "fall": "60/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 25,
+      "read unknown": 7,
+      "read as fall": 4,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.417,
+     "interval_precision": 0.496,
+     "event_f1": 0.453,
+     "wrong_per_minute": 4.084,
+     "short_recall": 0.325,
+     "sit_stand_found": "4/25",
+     "recall_by_action": {
+      "walk": "26/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "18/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 16,
+      "found": 4,
+      "read as lie_down": 3,
+      "read as walk": 1,
+      "read as stand_up": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.593,
+     "interval_precision": 0.669,
+     "event_f1": 0.628,
+     "wrong_per_minute": 2.871,
+     "short_recall": 0.539,
+     "sit_stand_found": "24/37",
+     "recall_by_action": {
+      "walk": "24/62",
+      "sit_down": "12/21",
+      "stand_up": "12/16",
+      "lie_down": "6/13",
+      "fall": "58/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 24,
+      "read unknown": 9,
+      "read as fall": 2,
+      "read as lie_down": 1,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.435,
+     "interval_precision": 0.482,
+     "event_f1": 0.457,
+     "wrong_per_minute": 5.166,
+     "short_recall": 0.325,
+     "sit_stand_found": "6/25",
+     "recall_by_action": {
+      "walk": "28/43",
+      "sit_down": "4/10",
+      "stand_up": "2/15",
+      "fall": "16/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 14,
+      "found": 6,
+      "read as walk": 2,
+      "no reading over it": 1,
+      "read as lie_down": 1,
+      "recognized by a reading, no interval": 1
+     }
+    }
+   },
+   "recorded +0 s": {
+    "within G, full_rate": {
+     "event_recall": 0.566,
+     "interval_precision": 0.686,
+     "event_f1": 0.62,
+     "wrong_per_minute": 2.467,
+     "short_recall": 0.539,
+     "sit_stand_found": "23/37",
+     "recall_by_action": {
+      "walk": "22/62",
+      "sit_down": "11/21",
+      "stand_up": "12/16",
+      "lie_down": "5/13",
+      "fall": "57/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 23,
+      "read unknown": 9,
+      "read as fall": 3,
+      "read as sit_down": 1,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.374,
+     "interval_precision": 0.477,
+     "event_f1": 0.419,
+     "wrong_per_minute": 4.156,
+     "short_recall": 0.325,
+     "sit_stand_found": "4/25",
+     "recall_by_action": {
+      "walk": "27/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "12/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 16,
+      "found": 4,
+      "read as walk": 3,
+      "read as lie_down": 1,
+      "read as fall": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.571,
+     "interval_precision": 0.712,
+     "event_f1": 0.634,
+     "wrong_per_minute": 2.256,
+     "short_recall": 0.52,
+     "sit_stand_found": "23/37",
+     "recall_by_action": {
+      "walk": "24/62",
+      "sit_down": "11/21",
+      "stand_up": "12/16",
+      "lie_down": "5/13",
+      "fall": "56/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 23,
+      "read unknown": 10,
+      "read as fall": 2,
+      "read as walk": 2
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.478,
+     "interval_precision": 0.5,
+     "event_f1": 0.489,
+     "wrong_per_minute": 5.312,
+     "short_recall": 0.425,
+     "sit_stand_found": "7/25",
+     "recall_by_action": {
+      "walk": "30/43",
+      "sit_down": "4/10",
+      "stand_up": "3/15",
+      "fall": "18/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 12,
+      "found": 7,
+      "read as walk": 2,
+      "read as fall": 2,
+      "no reading over it": 1,
+      "recognized by a reading, no interval": 1
+     }
+    }
+   },
+   "recorded +0.5 s": {
+    "within G, full_rate": {
+     "event_recall": 0.524,
+     "interval_precision": 0.646,
+     "event_f1": 0.578,
+     "wrong_per_minute": 2.819,
+     "short_recall": 0.49,
+     "sit_stand_found": "20/37",
+     "recall_by_action": {
+      "walk": "16/62",
+      "sit_down": "9/21",
+      "stand_up": "11/16",
+      "lie_down": "5/13",
+      "fall": "58/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 20,
+      "read unknown": 6,
+      "read as fall": 4,
+      "read as walk": 2,
+      "recognized by a reading, no interval": 2,
+      "read as lie_down": 2,
+      "read as sit_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.322,
+     "interval_precision": 0.411,
+     "event_f1": 0.361,
+     "wrong_per_minute": 4.514,
+     "short_recall": 0.2,
+     "sit_stand_found": "3/25",
+     "recall_by_action": {
+      "walk": "21/43",
+      "sit_down": "1/10",
+      "stand_up": "2/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 17,
+      "found": 3,
+      "read as walk": 2,
+      "read as lie_down": 2,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.508,
+     "interval_precision": 0.667,
+     "event_f1": 0.577,
+     "wrong_per_minute": 2.563,
+     "short_recall": 0.49,
+     "sit_stand_found": "19/37",
+     "recall_by_action": {
+      "walk": "21/62",
+      "sit_down": "8/21",
+      "stand_up": "11/16",
+      "lie_down": "2/13",
+      "fall": "54/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 19,
+      "read as walk": 8,
+      "read unknown": 5,
+      "read as fall": 2,
+      "recognized by a reading, no interval": 2,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.443,
+     "interval_precision": 0.554,
+     "event_f1": 0.493,
+     "wrong_per_minute": 4.22,
+     "short_recall": 0.375,
+     "sit_stand_found": "8/25",
+     "recall_by_action": {
+      "walk": "30/43",
+      "sit_down": "5/10",
+      "stand_up": "3/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 12,
+      "found": 8,
+      "read as walk": 3,
+      "no reading over it": 1,
+      "read as fall": 1
+     }
+    }
+   },
+   "recorded +1 s": {
+    "within G, full_rate": {
+     "event_recall": 0.497,
+     "interval_precision": 0.63,
+     "event_f1": 0.556,
+     "wrong_per_minute": 2.869,
+     "short_recall": 0.49,
+     "sit_stand_found": "19/37",
+     "recall_by_action": {
+      "walk": "17/62",
+      "sit_down": "8/21",
+      "stand_up": "11/16",
+      "lie_down": "3/13",
+      "fall": "55/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 19,
+      "read unknown": 6,
+      "read as fall": 5,
+      "read as walk": 4,
+      "recognized by a reading, no interval": 2,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.304,
+     "interval_precision": 0.398,
+     "event_f1": 0.345,
+     "wrong_per_minute": 4.013,
+     "short_recall": 0.175,
+     "sit_stand_found": "4/25",
+     "recall_by_action": {
+      "walk": "19/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "12/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 16,
+      "found": 4,
+      "read as walk": 2,
+      "read as lie_down": 1,
+      "recognized by a reading, no interval": 1,
+      "read as fall": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.508,
+     "interval_precision": 0.662,
+     "event_f1": 0.575,
+     "wrong_per_minute": 2.615,
+     "short_recall": 0.5,
+     "sit_stand_found": "18/37",
+     "recall_by_action": {
+      "walk": "19/62",
+      "sit_down": "7/21",
+      "stand_up": "11/16",
+      "lie_down": "1/13",
+      "fall": "58/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 18,
+      "read as walk": 7,
+      "read unknown": 6,
+      "read as fall": 3,
+      "recognized by a reading, no interval": 3
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.391,
+     "interval_precision": 0.556,
+     "event_f1": 0.459,
+     "wrong_per_minute": 3.493,
+     "short_recall": 0.325,
+     "sit_stand_found": "7/25",
+     "recall_by_action": {
+      "walk": "26/43",
+      "sit_down": "4/10",
+      "stand_up": "3/15",
+      "fall": "12/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 15,
+      "found": 7,
+      "read as walk": 2,
+      "no reading over it": 1
+     }
+    }
+   },
+   "recorded +2 s": {
+    "within G, full_rate": {
+     "event_recall": 0.397,
+     "interval_precision": 0.475,
+     "event_f1": 0.432,
+     "wrong_per_minute": 3.725,
+     "short_recall": 0.402,
+     "sit_stand_found": "14/37",
+     "recall_by_action": {
+      "walk": "25/62",
+      "sit_down": "2/21",
+      "stand_up": "12/16",
+      "lie_down": "3/13",
+      "fall": "33/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 14,
+      "read as walk": 10,
+      "read unknown": 5,
+      "read as fall": 4,
+      "recognized by a reading, no interval": 2,
+      "read as lie_down": 2
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.209,
+     "interval_precision": 0.255,
+     "event_f1": 0.23,
+     "wrong_per_minute": 5.016,
+     "short_recall": 0.075,
+     "sit_stand_found": "3/25",
+     "recall_by_action": {
+      "walk": "7/43",
+      "sit_down": "1/10",
+      "stand_up": "2/15",
+      "fall": "14/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 17,
+      "found": 3,
+      "read as walk": 2,
+      "read as fall": 2,
+      "read as lie_down": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.392,
+     "interval_precision": 0.503,
+     "event_f1": 0.441,
+     "wrong_per_minute": 3.64,
+     "short_recall": 0.461,
+     "sit_stand_found": "12/37",
+     "recall_by_action": {
+      "walk": "33/62",
+      "sit_down": "2/21",
+      "stand_up": "10/16",
+      "lie_down": "0/13",
+      "fall": "29/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 12,
+      "read as walk": 10,
+      "read unknown": 9,
+      "recognized by a reading, no interval": 4,
+      "read as fall": 1,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.261,
+     "interval_precision": 0.365,
+     "event_f1": 0.304,
+     "wrong_per_minute": 4.439,
+     "short_recall": 0.225,
+     "sit_stand_found": "2/25",
+     "recall_by_action": {
+      "walk": "14/43",
+      "sit_down": "0/10",
+      "stand_up": "2/15",
+      "fall": "14/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 15,
+      "read as walk": 4,
+      "found": 2,
+      "read as fall": 2,
+      "no reading over it": 1,
+      "read as sit_down": 1
+     }
+    }
+   },
+   "recorded +1 s, trimmed": {
+    "within G, full_rate": {
+     "event_recall": 0.455,
+     "interval_precision": 0.615,
+     "event_f1": 0.523,
+     "wrong_per_minute": 2.769,
+     "short_recall": 0.422,
+     "sit_stand_found": "17/37",
+     "recall_by_action": {
+      "walk": "15/62",
+      "sit_down": "7/21",
+      "stand_up": "10/16",
+      "lie_down": "2/13",
+      "fall": "52/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 17,
+      "read unknown": 10,
+      "read as fall": 5,
+      "recognized by a reading, no interval": 2,
+      "read as sit_down": 1,
+      "read as walk": 1,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.322,
+     "interval_precision": 0.468,
+     "event_f1": 0.381,
+     "wrong_per_minute": 3.583,
+     "short_recall": 0.25,
+     "sit_stand_found": "4/25",
+     "recall_by_action": {
+      "walk": "18/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "15/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 16,
+      "found": 4,
+      "read as walk": 2,
+      "read as lie_down": 1,
+      "recognized by a reading, no interval": 1,
+      "read as fall": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.487,
+     "interval_precision": 0.615,
+     "event_f1": 0.543,
+     "wrong_per_minute": 2.922,
+     "short_recall": 0.451,
+     "sit_stand_found": "18/37",
+     "recall_by_action": {
+      "walk": "21/62",
+      "sit_down": "7/21",
+      "stand_up": "11/16",
+      "lie_down": "1/13",
+      "fall": "52/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 18,
+      "read unknown": 9,
+      "read as fall": 4,
+      "read as walk": 4,
+      "recognized by a reading, no interval": 2
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.374,
+     "interval_precision": 0.486,
+     "event_f1": 0.423,
+     "wrong_per_minute": 4.002,
+     "short_recall": 0.275,
+     "sit_stand_found": "7/25",
+     "recall_by_action": {
+      "walk": "24/43",
+      "sit_down": "4/10",
+      "stand_up": "3/15",
+      "fall": "12/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 14,
+      "found": 7,
+      "read as walk": 2,
+      "no reading over it": 1,
+      "read as fall": 1
+     }
+    }
+   },
+   "recorded +2 s, trimmed": {
+    "within G, full_rate": {
+     "event_recall": 0.381,
+     "interval_precision": 0.562,
+     "event_f1": 0.454,
+     "wrong_per_minute": 2.819,
+     "short_recall": 0.382,
+     "sit_stand_found": "11/37",
+     "recall_by_action": {
+      "walk": "18/62",
+      "sit_down": "4/21",
+      "stand_up": "7/16",
+      "lie_down": "2/13",
+      "fall": "41/77"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 12,
+      "found": 11,
+      "read as walk": 6,
+      "read as fall": 6,
+      "recognized by a reading, no interval": 1,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.183,
+     "interval_precision": 0.304,
+     "event_f1": 0.228,
+     "wrong_per_minute": 3.439,
+     "short_recall": 0.075,
+     "sit_stand_found": "1/25",
+     "recall_by_action": {
+      "walk": "6/43",
+      "sit_down": "0/10",
+      "stand_up": "1/15",
+      "fall": "14/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 20,
+      "read as fall": 2,
+      "read as walk": 1,
+      "found": 1,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.376,
+     "interval_precision": 0.581,
+     "event_f1": 0.456,
+     "wrong_per_minute": 2.666,
+     "short_recall": 0.363,
+     "sit_stand_found": "10/37",
+     "recall_by_action": {
+      "walk": "19/62",
+      "sit_down": "2/21",
+      "stand_up": "8/16",
+      "lie_down": "2/13",
+      "fall": "40/77"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 13,
+      "read as walk": 11,
+      "found": 10,
+      "read as fall": 2,
+      "read as stand_up": 1
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.243,
+     "interval_precision": 0.378,
+     "event_f1": 0.296,
+     "wrong_per_minute": 4.075,
+     "short_recall": 0.075,
+     "sit_stand_found": "2/25",
+     "recall_by_action": {
+      "walk": "13/43",
+      "sit_down": "2/10",
+      "stand_up": "0/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 16,
+      "read as walk": 2,
+      "recognized by a reading, no interval": 2,
+      "read as fall": 2,
+      "found": 2,
+      "no reading over it": 1
+     }
+    }
+   },
+   "label-cut, one averaged prototype per action": {
+    "within G, full_rate": {
+     "event_recall": 0.534,
+     "interval_precision": 0.737,
+     "event_f1": 0.62,
+     "wrong_per_minute": 1.812,
+     "short_recall": 0.451,
+     "sit_stand_found": "24/37",
+     "recall_by_action": {
+      "walk": "16/62",
+      "sit_down": "13/21",
+      "stand_up": "11/16",
+      "lie_down": "8/13",
+      "fall": "53/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 24,
+      "read unknown": 9,
+      "read as lie_down": 4
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.33,
+     "interval_precision": 0.429,
+     "event_f1": 0.373,
+     "wrong_per_minute": 4.299,
+     "short_recall": 0.25,
+     "sit_stand_found": "5/25",
+     "recall_by_action": {
+      "walk": "24/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "9/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 17,
+      "found": 5,
+      "read as lie_down": 2,
+      "recognized by a reading, no interval": 1
+     }
+    }
+   },
+   "recorded +1 s, still ends": {
+    "within G, full_rate": {
+     "event_recall": 0.429,
+     "interval_precision": 0.604,
+     "event_f1": 0.501,
+     "wrong_per_minute": 2.769,
+     "short_recall": 0.422,
+     "sit_stand_found": "18/37",
+     "recall_by_action": {
+      "walk": "14/62",
+      "sit_down": "8/21",
+      "stand_up": "10/16",
+      "lie_down": "3/13",
+      "fall": "46/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 18,
+      "read unknown": 10,
+      "read as fall": 3,
+      "recognized by a reading, no interval": 3,
+      "read as sit_down": 1,
+      "read as walk": 1,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.287,
+     "interval_precision": 0.386,
+     "event_f1": 0.329,
+     "wrong_per_minute": 3.869,
+     "short_recall": 0.2,
+     "sit_stand_found": "3/25",
+     "recall_by_action": {
+      "walk": "17/43",
+      "sit_down": "1/10",
+      "stand_up": "2/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 17,
+      "found": 3,
+      "read as walk": 2,
+      "read as lie_down": 1,
+      "read as fall": 1,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.45,
+     "interval_precision": 0.63,
+     "event_f1": 0.525,
+     "wrong_per_minute": 2.615,
+     "short_recall": 0.412,
+     "sit_stand_found": "17/37",
+     "recall_by_action": {
+      "walk": "19/62",
+      "sit_down": "7/21",
+      "stand_up": "10/16",
+      "lie_down": "0/13",
+      "fall": "49/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 17,
+      "read unknown": 9,
+      "read as walk": 6,
+      "read as fall": 3,
+      "recognized by a reading, no interval": 2
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.365,
+     "interval_precision": 0.47,
+     "event_f1": 0.411,
+     "wrong_per_minute": 4.512,
+     "short_recall": 0.25,
+     "sit_stand_found": "7/25",
+     "recall_by_action": {
+      "walk": "22/43",
+      "sit_down": "4/10",
+      "stand_up": "3/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 13,
+      "found": 7,
+      "read as walk": 2,
+      "no reading over it": 1,
+      "read as sit_down": 1,
+      "read as fall": 1
+     }
+    }
+   },
+   "recorded +2 s, still ends": {
+    "within G, full_rate": {
+     "event_recall": 0.402,
+     "interval_precision": 0.529,
+     "event_f1": 0.457,
+     "wrong_per_minute": 3.322,
+     "short_recall": 0.412,
+     "sit_stand_found": "17/37",
+     "recall_by_action": {
+      "walk": "16/62",
+      "sit_down": "7/21",
+      "stand_up": "10/16",
+      "lie_down": "1/13",
+      "fall": "42/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 17,
+      "read unknown": 9,
+      "read as walk": 4,
+      "read as fall": 4,
+      "recognized by a reading, no interval": 2,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.252,
+     "interval_precision": 0.381,
+     "event_f1": 0.303,
+     "wrong_per_minute": 3.726,
+     "short_recall": 0.075,
+     "sit_stand_found": "3/25",
+     "recall_by_action": {
+      "walk": "8/43",
+      "sit_down": "1/10",
+      "stand_up": "2/15",
+      "fall": "18/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 17,
+      "found": 3,
+      "read as fall": 2,
+      "read as walk": 1,
+      "read as stand_up": 1,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.444,
+     "interval_precision": 0.602,
+     "event_f1": 0.511,
+     "wrong_per_minute": 2.717,
+     "short_recall": 0.461,
+     "sit_stand_found": "16/37",
+     "recall_by_action": {
+      "walk": "19/62",
+      "sit_down": "5/21",
+      "stand_up": "11/16",
+      "lie_down": "3/13",
+      "fall": "46/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 16,
+      "read unknown": 10,
+      "read as walk": 7,
+      "read as fall": 2,
+      "recognized by a reading, no interval": 2
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.296,
+     "interval_precision": 0.383,
+     "event_f1": 0.334,
+     "wrong_per_minute": 4.803,
+     "short_recall": 0.1,
+     "sit_stand_found": "4/25",
+     "recall_by_action": {
+      "walk": "16/43",
+      "sit_down": "3/10",
+      "stand_up": "1/15",
+      "fall": "14/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 14,
+      "found": 4,
+      "read as walk": 3,
+      "read as fall": 2,
+      "no reading over it": 1,
+      "recognized by a reading, no interval": 1
+     }
+    }
+   },
+   "recorded +0.5 s, still ends": {
+    "within G, full_rate": {
+     "event_recall": 0.487,
+     "interval_precision": 0.649,
+     "event_f1": 0.556,
+     "wrong_per_minute": 2.618,
+     "short_recall": 0.471,
+     "sit_stand_found": "19/37",
+     "recall_by_action": {
+      "walk": "15/62",
+      "sit_down": "9/21",
+      "stand_up": "10/16",
+      "lie_down": "3/13",
+      "fall": "55/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 19,
+      "read unknown": 8,
+      "read as walk": 4,
+      "read as fall": 3,
+      "read as sit_down": 1,
+      "recognized by a reading, no interval": 1,
+      "read as lie_down": 1
+     }
+    },
+    "G to C, full_rate": {
+     "event_recall": 0.296,
+     "interval_precision": 0.449,
+     "event_f1": 0.357,
+     "wrong_per_minute": 3.511,
+     "short_recall": 0.15,
+     "sit_stand_found": "3/25",
+     "recall_by_action": {
+      "walk": "18/43",
+      "sit_down": "1/10",
+      "stand_up": "2/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 16,
+      "read as walk": 3,
+      "found": 3,
+      "read as fall": 2,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "within G, live_4hz": {
+     "event_recall": 0.508,
+     "interval_precision": 0.638,
+     "event_f1": 0.566,
+     "wrong_per_minute": 2.82,
+     "short_recall": 0.5,
+     "sit_stand_found": "19/37",
+     "recall_by_action": {
+      "walk": "23/62",
+      "sit_down": "8/21",
+      "stand_up": "11/16",
+      "lie_down": "3/13",
+      "fall": "51/77"
+     },
+     "sit_stand_outcomes": {
+      "found": 19,
+      "read as walk": 8,
+      "read unknown": 6,
+      "read as fall": 3,
+      "recognized by a reading, no interval": 1
+     }
+    },
+    "G to C, live_4hz": {
+     "event_recall": 0.452,
+     "interval_precision": 0.53,
+     "event_f1": 0.488,
+     "wrong_per_minute": 4.584,
+     "short_recall": 0.475,
+     "sit_stand_found": "5/25",
+     "recall_by_action": {
+      "walk": "34/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "13/47"
+     },
+     "sit_stand_outcomes": {
+      "read unknown": 13,
+      "found": 5,
+      "read as walk": 4,
+      "no reading over it": 1,
+      "read as fall": 1,
+      "recognized by a reading, no interval": 1
+     }
+    }
+   }
+  },
+  "oracle": {
+   "within G": {
+    "recognized": 29,
+    "read unknown": 5,
+    "read as fall": 3
+   },
+   "G to C": {
+    "read unknown": 10,
+    "read as lie_down": 5,
+    "recognized": 4,
+    "read as walk": 3,
+    "read insufficient": 3
+   }
+  },
+  "demo_count": {
+   "1 per action, label-cut": {
+    "event_f1_mean": 0.29,
+    "sit_stand_found_mean": 7.8,
+    "of": "37",
+    "wrong_per_minute_mean": 1.475
+   },
+   "1 per action, recorded +1 s": {
+    "event_f1_mean": 0.389,
+    "sit_stand_found_mean": 10.6,
+    "of": "37",
+    "wrong_per_minute_mean": 1.711
+   },
+   "1 per action, recorded +1 s, trimmed": {
+    "event_f1_mean": 0.336,
+    "sit_stand_found_mean": 10.2,
+    "of": "37",
+    "wrong_per_minute_mean": 2.347
+   },
+   "3 per action, label-cut": {
+    "event_f1_mean": 0.351,
+    "sit_stand_found_mean": 6.0,
+    "of": "37",
+    "wrong_per_minute_mean": 0.83
+   },
+   "3 per action, recorded +1 s": {
+    "event_f1_mean": 0.386,
+    "sit_stand_found_mean": 8.0,
+    "of": "37",
+    "wrong_per_minute_mean": 1.445
+   },
+   "3 per action, recorded +1 s, trimmed": {
+    "event_f1_mean": 0.393,
+    "sit_stand_found_mean": 8.4,
+    "of": "37",
+    "wrong_per_minute_mean": 1.281
+   },
+   "5 per action, label-cut": {
+    "event_f1_mean": 0.478,
+    "sit_stand_found_mean": 15.8,
+    "of": "37",
+    "wrong_per_minute_mean": 1.271
+   },
+   "5 per action, recorded +1 s": {
+    "event_f1_mean": 0.465,
+    "sit_stand_found_mean": 17.2,
+    "of": "37",
+    "wrong_per_minute_mean": 1.947
+   },
+   "5 per action, recorded +1 s, trimmed": {
+    "event_f1_mean": 0.463,
+    "sit_stand_found_mean": 17.0,
+    "of": "37",
+    "wrong_per_minute_mean": 1.752
+   },
+   "10 per action, label-cut": {
+    "event_f1_mean": 0.574,
+    "sit_stand_found_mean": 24.6,
+    "of": "37",
+    "wrong_per_minute_mean": 1.598
+   },
+   "10 per action, recorded +1 s": {
+    "event_f1_mean": 0.51,
+    "sit_stand_found_mean": 22.0,
+    "of": "37",
+    "wrong_per_minute_mean": 2.398
+   },
+   "10 per action, recorded +1 s, trimmed": {
+    "event_f1_mean": 0.492,
+    "sit_stand_found_mean": 24.0,
+    "of": "37",
+    "wrong_per_minute_mean": 2.213
+   }
+  }
+ },
+ "live_replay": {
+  "clip_order": {
+   "server": {
+    "taught": 3,
+    "demonstrations_by_action": {
+     "sit down": 1,
+     "stand up": 2
+    },
+    "labelled_actions_found": {
+     "sit down": "0 of 4",
+     "stand up": "0 of 2"
+    },
+    "recognized_intervals": 1,
+    "recognized_intervals_wrong": 1,
+    "test_frames_per_second": 3.36
+   },
+   "stored_demonstrations": 3,
+   "incompatible": 0,
+   "stored_seconds": [
+    2.32,
+    1.41,
+    2.6
+   ],
+   "label_cut_seconds": [
+    1.7,
+    1.96,
+    1.34,
+    1.62,
+    2.12,
+    2.44,
+    1.42,
+    2.1,
+    2.32,
+    2.06
+   ],
+   "stored demonstrations": {
+    "full_rate": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 0": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 1": {
+     "sit_stand_found": "1/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 1,
+      "recognized by a reading, no interval": 1
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 2": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    }
+   },
+   "same events, cut from labels": {
+    "full_rate": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 0": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 1": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 2": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    }
+   },
+   "stored_to_nearest_label_cut_event": {
+    "median": 0.0628,
+    "values": [
+     0.0703,
+     0.0136,
+     0.0628
+    ]
+   }
+  },
+  "each_subject_in_turn": {
+   "server": {
+    "taught": 4,
+    "demonstrations_by_action": {
+     "sit down": 3,
+     "stand up": 1
+    },
+    "labelled_actions_found": {
+     "sit down": "0 of 4",
+     "stand up": "0 of 2"
+    },
+    "recognized_intervals": 1,
+    "recognized_intervals_wrong": 1,
+    "test_frames_per_second": 2.77
+   },
+   "stored_demonstrations": 4,
+   "incompatible": 0,
+   "stored_seconds": [
+    2.2,
+    1.32,
+    2.57,
+    2.08
+   ],
+   "label_cut_seconds": [
+    1.7,
+    2.12,
+    1.0,
+    1.96,
+    1.98,
+    2.44,
+    2.1,
+    1.42,
+    1.42,
+    2.32
+   ],
+   "stored demonstrations": {
+    "full_rate": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 0": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 1": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 2": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 4,
+      "found": 2
+     },
+     "wrong_per_minute": 0.0
+    }
+   },
+   "same events, cut from labels": {
+    "full_rate": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 0": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 1": {
+     "sit_stand_found": "3/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 3
+     },
+     "wrong_per_minute": 0.0
+    },
+    "live_4hz, draw 2": {
+     "sit_stand_found": "2/6",
+     "outcomes": {
+      "read unknown": 3,
+      "found": 2,
+      "recognized by a reading, no interval": 1
+     },
+     "wrong_per_minute": 0.0
+    }
+   },
+   "stored_to_nearest_label_cut_event": {
+    "median": 0.0467,
+    "values": [
+     0.0307,
+     0.0443,
+     0.0491,
+     0.0673
+    ]
+   }
+  }
+ },
+ "live_path": {
+  "640 px JPEG, 4 Hz": {
+   "clips": 9,
+   "frames": 421,
+   "frames_with_person": 416,
+   "frames_with_joints": 416,
+   "segments": 13,
+   "seconds": 179,
+   "clip_order: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "clip_order: label-cut": {
+    "found": "2/6",
+    "outcomes": {
+     "read unknown": 4,
+     "found": 2
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: label-cut": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   }
+  },
+  "640 px JPEG, every frame": {
+   "clips": 9,
+   "frames": 3113,
+   "frames_with_person": 3073,
+   "frames_with_joints": 3073,
+   "segments": 13,
+   "seconds": 1479,
+   "clip_order: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "clip_order: label-cut": {
+    "found": "3/6",
+    "outcomes": {
+     "read unknown": 3,
+     "found": 3
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: label-cut": {
+    "found": "3/6",
+    "outcomes": {
+     "read unknown": 3,
+     "found": 3
+    },
+    "recognized_wrong": 0
+   }
+  },
+  "as decoded, 4 Hz": {
+   "clips": 9,
+   "frames": 421,
+   "frames_with_person": 418,
+   "frames_with_joints": 418,
+   "segments": 12,
+   "seconds": 98,
+   "clip_order: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "clip_order: label-cut": {
+    "found": "2/6",
+    "outcomes": {
+     "read unknown": 4,
+     "found": 2
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: label-cut": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   }
+  },
+  "as decoded, every frame": {
+   "clips": 9,
+   "frames": 3113,
+   "frames_with_person": 3088,
+   "frames_with_joints": 3087,
+   "segments": 11,
+   "seconds": 793,
+   "clip_order: stored": {
+    "found": "1/6",
+    "outcomes": {
+     "read unknown": 5,
+     "found": 1
+    },
+    "recognized_wrong": 0
+   },
+   "clip_order: label-cut": {
+    "found": "3/6",
+    "outcomes": {
+     "read unknown": 3,
+     "found": 3
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: stored": {
+    "found": "2/6",
+    "outcomes": {
+     "read unknown": 4,
+     "found": 2
+    },
+    "recognized_wrong": 0
+   },
+   "each_subject_in_turn: label-cut": {
+    "found": "3/6",
+    "outcomes": {
+     "read unknown": 3,
+     "found": 3
+    },
+    "recognized_wrong": 0
+   }
+  }
+ },
+ "training": {
+  "tested on G": {
+   "checkpoint": "pipeline_results/stage13_round3/runs/caucafall_partial/stgcnpp-caucafall-partial.pth",
+   "tested_home": "G",
+   "pretrained": {
+    "within_tested_home": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.683,
+     "wrong_action": 0.063,
+     "false_rejection": 0.254,
+     "precision": 0.725,
+     "far_other": 0.125,
+     "far_static": 0.172,
+     "auroc_other": 0.901,
+     "auroc_static": 0.889,
+     "recall_by_action": {
+      "walk": "40/62",
+      "sit_down": "14/21",
+      "stand_up": "15/16",
+      "lie_down": "2/13",
+      "fall": "58/77"
+     },
+     "params_by_fold": [
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      }
+     ]
+    },
+    "other_home_teaching": {
+     "params": {
+      "k": 3
+     },
+     "tau": 0.0654,
+     "inner_recall": 0.322,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.323,
+     "wrong_action": 0.026,
+     "false_rejection": 0.651,
+     "precision": 0.91,
+     "far_other": 0.0,
+     "far_static": 0.006,
+     "auroc_other": 0.888,
+     "auroc_static": 0.898,
+     "recall_by_action": {
+      "walk": "4/62",
+      "sit_down": "0/21",
+      "stand_up": "0/16",
+      "lie_down": "0/13",
+      "fall": "57/77"
+     }
+    },
+    "closed_set_within_tested_home": 0.871
+   },
+   "fine-tuned": {
+    "within_tested_home": {
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.667,
+     "wrong_action": 0.037,
+     "false_rejection": 0.296,
+     "precision": 0.84,
+     "far_other": 0.069,
+     "far_static": 0.074,
+     "auroc_other": 0.869,
+     "auroc_static": 0.899,
+     "recall_by_action": {
+      "walk": "41/62",
+      "sit_down": "10/21",
+      "stand_up": "8/16",
+      "lie_down": "2/13",
+      "fall": "65/77"
+     },
+     "params_by_fold": [
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      }
+     ]
+    },
+    "other_home_teaching": {
+     "params": {
+      "k": 3
+     },
+     "tau": 0.1383,
+     "inner_recall": 0.67,
+     "known": 189,
+     "other": 72,
+     "static": 163,
+     "recall": 0.598,
+     "wrong_action": 0.053,
+     "false_rejection": 0.349,
+     "precision": 0.779,
+     "far_other": 0.056,
+     "far_static": 0.11,
+     "auroc_other": 0.863,
+     "auroc_static": 0.891,
+     "recall_by_action": {
+      "walk": "38/62",
+      "sit_down": "3/21",
+      "stand_up": "4/16",
+      "lie_down": "0/13",
+      "fall": "68/77"
+     }
+    },
+    "closed_set_within_tested_home": 0.86
+   }
+  },
+  "tested on C": {
+   "checkpoint": "pipeline_results/stage13_round3/runs/gmdcsa24_partial/stgcnpp-gmdcsa24-partial.pth",
+   "tested_home": "C",
+   "pretrained": {
+    "within_tested_home": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.33,
+     "wrong_action": 0.009,
+     "false_rejection": 0.661,
+     "precision": 0.864,
+     "far_other": 0.061,
+     "far_static": 0.036,
+     "auroc_other": 0.672,
+     "auroc_static": 0.729,
+     "recall_by_action": {
+      "walk": "18/43",
+      "sit_down": "3/10",
+      "stand_up": "0/15",
+      "fall": "17/47"
+     },
+     "params_by_fold": [
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      }
+     ]
+    },
+    "other_home_teaching": {
+     "params": {
+      "k": 3
+     },
+     "tau": 0.1087,
+     "inner_recall": 0.619,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.374,
+     "wrong_action": 0.113,
+     "false_rejection": 0.513,
+     "precision": 0.524,
+     "far_other": 0.152,
+     "far_static": 0.253,
+     "auroc_other": 0.714,
+     "auroc_static": 0.67,
+     "recall_by_action": {
+      "walk": "24/43",
+      "sit_down": "2/10",
+      "stand_up": "2/15",
+      "fall": "15/47"
+     }
+    },
+    "closed_set_within_tested_home": 0.767
+   },
+   "fine-tuned": {
+    "within_tested_home": {
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.096,
+     "wrong_action": 0.0,
+     "false_rejection": 0.904,
+     "precision": 0.786,
+     "far_other": 0.061,
+     "far_static": 0.012,
+     "auroc_other": 0.602,
+     "auroc_static": 0.703,
+     "recall_by_action": {
+      "walk": "11/43",
+      "sit_down": "0/10",
+      "stand_up": "0/15",
+      "fall": "0/47"
+     },
+     "params_by_fold": [
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      },
+      {
+       "k": 3
+      }
+     ]
+    },
+    "other_home_teaching": {
+     "params": {
+      "k": 3
+     },
+     "tau": 0.1332,
+     "inner_recall": 0.889,
+     "known": 115,
+     "other": 33,
+     "static": 83,
+     "recall": 0.513,
+     "wrong_action": 0.017,
+     "false_rejection": 0.47,
+     "precision": 0.628,
+     "far_other": 0.364,
+     "far_static": 0.253,
+     "auroc_other": 0.661,
+     "auroc_static": 0.645,
+     "recall_by_action": {
+      "walk": "33/43",
+      "sit_down": "3/10",
+      "stand_up": "2/15",
+      "fall": "21/47"
+     }
+    },
+    "closed_set_within_tested_home": 0.796
+   }
+  }
+ },
+ "heldout": {
+  "segments": {
+   "walk": 17,
+   "sit_down": 12,
+   "sitting": 11,
+   "stand_up": 14,
+   "fall": 13,
+   "lying": 3,
+   "fallen": 8
+  },
+  "clips": 24,
+  "configurations": {
+   "product as it is (knn3, threshold 0.138)": {
+    "params": {
+     "k": 3
+    },
+    "tau": 0.138,
+    "known": 56,
+    "other": 0,
+    "static": 22,
+    "recall": 0.5,
+    "wrong_action": 0.25,
+    "false_rejection": 0.25,
+    "precision": 0.56,
+    "far_other": null,
+    "far_static": 0.364,
+    "auroc_other": null,
+    "auroc_static": 0.869,
+    "recall_by_action": {
+     "walk": "14/17",
+     "sit_down": "5/12",
+     "stand_up": "4/14",
+     "fall": "5/13"
+    },
+    "by_camera": {
+     "cam1": {
+      "recall": 0.4,
+      "far_static": 0.4,
+      "known": 10,
+      "static": 5
+     },
+     "cam2": {
+      "recall": 0.333,
+      "far_static": 0.4,
+      "known": 9,
+      "static": 5
+     },
+     "cam3": {
+      "recall": 1.0,
+      "far_static": null,
+      "known": 2,
+      "static": 0
+     },
+     "cam4": {
+      "recall": 1.0,
+      "far_static": 0.0,
+      "known": 3,
+      "static": 1
+     },
+     "cam5": {
+      "recall": 0.714,
+      "far_static": 0.0,
+      "known": 7,
+      "static": 3
+     },
+     "cam6": {
+      "recall": 0.5,
+      "far_static": 1.0,
+      "known": 6,
+      "static": 1
+     },
+     "cam7": {
+      "recall": 0.429,
+      "far_static": 1.0,
+      "known": 7,
+      "static": 3
+     },
+     "cam8": {
+      "recall": 0.417,
+      "far_static": 0.0,
+      "known": 12,
+      "static": 4
+     }
+    }
+   },
+   "knn3 (product), threshold chosen on all 14 development people": {
+    "params": {
+     "k": 3
+    },
+    "tau": 0.0766,
+    "known": 56,
+    "other": 0,
+    "static": 22,
+    "recall": 0.25,
+    "wrong_action": 0.143,
+    "false_rejection": 0.607,
+    "precision": 0.609,
+    "far_other": null,
+    "far_static": 0.045,
+    "auroc_other": null,
+    "auroc_static": 0.869,
+    "recall_by_action": {
+     "walk": "7/17",
+     "sit_down": "2/12",
+     "stand_up": "0/14",
+     "fall": "5/13"
+    },
+    "by_camera": {
+     "cam1": {
+      "recall": 0.3,
+      "far_static": 0.2,
+      "known": 10,
+      "static": 5
+     },
+     "cam2": {
+      "recall": 0.111,
+      "far_static": 0.0,
+      "known": 9,
+      "static": 5
+     },
+     "cam3": {
+      "recall": 0.5,
+      "far_static": null,
+      "known": 2,
+      "static": 0
+     },
+     "cam4": {
+      "recall": 0.333,
+      "far_static": 0.0,
+      "known": 3,
+      "static": 1
+     },
+     "cam5": {
+      "recall": 0.143,
+      "far_static": 0.0,
+      "known": 7,
+      "static": 3
+     },
+     "cam6": {
+      "recall": 0.5,
+      "far_static": 0.0,
+      "known": 6,
+      "static": 1
+     },
+     "cam7": {
+      "recall": 0.286,
+      "far_static": 0.0,
+      "known": 7,
+      "static": 3
+     },
+     "cam8": {
+      "recall": 0.167,
+      "far_static": 0.0,
+      "known": 12,
+      "static": 4
+     }
+    }
+   },
+   "nearest demonstration, threshold chosen on all 14 development people": {
+    "params": {
+     "k": 1
+    },
+    "tau": 0.0523,
+    "known": 56,
+    "other": 0,
+    "static": 22,
+    "recall": 0.179,
+    "wrong_action": 0.089,
+    "false_rejection": 0.732,
+    "precision": 0.625,
+    "far_other": null,
+    "far_static": 0.045,
+    "auroc_other": null,
+    "auroc_static": 0.853,
+    "recall_by_action": {
+     "walk": "3/17",
+     "sit_down": "1/12",
+     "stand_up": "0/14",
+     "fall": "6/13"
+    },
+    "by_camera": {
+     "cam1": {
+      "recall": 0.2,
+      "far_static": 0.2,
+      "known": 10,
+      "static": 5
+     },
+     "cam2": {
+      "recall": 0.111,
+      "far_static": 0.0,
+      "known": 9,
+      "static": 5
+     },
+     "cam3": {
+      "recall": 0.0,
+      "far_static": null,
+      "known": 2,
+      "static": 0
+     },
+     "cam4": {
+      "recall": 0.0,
+      "far_static": 0.0,
+      "known": 3,
+      "static": 1
+     },
+     "cam5": {
+      "recall": 0.286,
+      "far_static": 0.0,
+      "known": 7,
+      "static": 3
+     },
+     "cam6": {
+      "recall": 0.5,
+      "far_static": 0.0,
+      "known": 6,
+      "static": 1
+     },
+     "cam7": {
+      "recall": 0.143,
+      "far_static": 0.0,
+      "known": 7,
+      "static": 3
+     },
+     "cam8": {
+      "recall": 0.083,
+      "far_static": 0.0,
+      "known": 12,
+      "static": 4
+     }
+    }
+   }
+  },
+  "streams": {
+   "full_rate": {
+    "event_recall": 0.518,
+    "interval_precision": 0.447,
+    "event_f1": 0.48,
+    "wrong_per_minute": 7.619,
+    "short_recall": 0.25,
+    "sit_stand_found": "12/26",
+    "recall_by_action": {
+     "walk": "15/17",
+     "sit_down": "5/12",
+     "stand_up": "7/14",
+     "fall": "2/13"
+    },
+    "sit_stand_outcomes": {
+     "found": 12,
+     "read as walk": 4,
+     "recognized by a reading, no interval": 4,
+     "read unknown": 2,
+     "no reading over it": 1,
+     "read insufficient": 1,
+     "read as fall": 1,
+     "read as lie_down": 1
+    }
+   },
+   "live_4hz": {
+    "event_recall": 0.5,
+    "interval_precision": 0.486,
+    "event_f1": 0.493,
+    "wrong_per_minute": 5.879,
+    "short_recall": 0.125,
+    "sit_stand_found": "11/26",
+    "recall_by_action": {
+     "walk": "16/17",
+     "sit_down": "6/12",
+     "stand_up": "5/14",
+     "fall": "1/13"
+    },
+    "sit_stand_outcomes": {
+     "found": 11,
+     "recognized by a reading, no interval": 6,
+     "read as walk": 4,
+     "read as fall": 2,
+     "no reading over it": 1,
+     "read insufficient": 1,
+     "read unknown": 1
+    }
+   }
+  }
+ }
+}

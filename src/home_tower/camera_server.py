@@ -1,6 +1,7 @@
 """Serve a local browser webcam preview using the Home Tower pipeline."""
 
 import argparse
+from collections import deque
 import json
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -39,6 +40,8 @@ else:
 MAX_BYTES = 512 * 1024
 MAX_JSON_BYTES = 4096
 HISTORY_HOURS = 24
+FRAME_RATE_SECONDS = 10.0  # the processing rate shown while teaching is measured over this long
+FRAME_RATE_FRAMES = 200
 MAX_EDGE = 640
 # The live preview draws on a blank canvas of this colour, and every pixel left this colour is sent transparent, so the
 # page shows the camera video itself and only the drawings on top. Drawn colours, black outlines included, never equal it.
@@ -94,6 +97,7 @@ class CameraPreview:
         self.action_encoder_choice, self.action_worker_wanted = action_encoder, action_worker
         self.action_encoder = self.action_note = self.action_library = self.action_worker = self.action_model = None
         self.pending_demonstration = None  # a recorded demonstration waiting to be taught or discarded
+        self.frame_times = deque(maxlen=FRAME_RATE_FRAMES)  # monotonic times of the last frames processed
         if self.actions.enabled():
             self._load_actions()
         self.start_tracking(monotonic())
@@ -192,15 +196,21 @@ class CameraPreview:
         return {"segment": row}
 
     def stop_action_recording(self):
-        """End the recording and check it: long enough, the body visible, one person throughout."""
+        """End the recording and check it: long enough, the body visible, one person throughout, judged from Record to
+        Stop. The movement in it is found with the few seconds before Record that the motion buffer still holds."""
         if self.action_tracker is None or self.action_tracker.recording is None:
             raise ValueError("Nothing is being recorded")
-        segment = self.action_tracker.recording[0]
+        segment, started = self.action_tracker.recording
         row = self.segment_rows.get(segment)
-        window = self.action_tracker.stop_recording(self.last_observation)
-        problems = motion.quality(window).problems()
+        stopped = self.last_observation
+        context = self.action_tracker.stop_recording(stopped, context=motion.ONSET_CONTEXT)
+        quality = motion.quality(context.between(started, stopped), started, stopped)
+        found = motion.recorded_movement(context, started, stopped)
+        window = motion.trimmed(context, found, started, stopped)  # what is taught: the movement, not the reaction
         encoding = self.action_encoder.encode(window)
-        self.pending_demonstration = {"window": window, "segment": row, "problems": problems, "encoding": encoding}
+        self.pending_demonstration = {"window": window, "segment": row, "problems": quality.problems(),
+                                      "encoding": encoding, "quality": quality, "found": found, "started": started,
+                                      "seconds": stopped - started}
         return self.pending_summary()
 
     def pending_summary(self):
@@ -209,8 +219,17 @@ class CameraPreview:
             return None
         reading = self.action_library.classify(pending["encoding"]) \
             if self.action_library is not None and self.action_library.actions else None
-        return {"segment": pending["segment"], "seconds": round(pending["window"].duration, 2),
+        quality, found, started = pending["quality"], pending["found"], pending["started"]
+        movement = found.movement
+        return {"segment": pending["segment"], "seconds": round(pending["seconds"], 2),
                 "problems": pending["problems"],
+                "quality": {"frame_rate": round(quality.frame_rate, 1) if quality.frame_rate is not None else None,
+                            "visible": round(quality.readable_share, 2), "poses": quality.poses,
+                            "longest_gap": round(quality.longest_gap, 1),
+                            "movement": None if movement is None else {
+                                "start": round(max(0.0, movement.start - started), 1),
+                                "end": round(min(pending["seconds"], movement.end - started), 1)},
+                            "movements": found.count, "kept_seconds": round(pending["window"].duration, 2)},
                 "profile": self.household.assignments([pending["segment"]]).get(pending["segment"])
                 if pending["segment"] is not None else None,
                 "looks_like": reading.name if reading is not None and reading.state == actions.RECOGNIZED else None}
@@ -273,7 +292,17 @@ class CameraPreview:
                 "intervals": self.actions.intervals(since), "styles": {str(profile): rows for profile, rows in
                                                                        self.actions.styles().items()},
                 "style_profiles": sorted(self.actions.style_profiles()), "incompatible": self.actions.incompatible,
-                "recording": recording, "pending": self.pending_summary(), "models": self.actions.models()}
+                "recording": recording, "pending": self.pending_summary(), "models": self.actions.models(),
+                "frame_rate": self.frame_rate(),
+                "in_view": [{"segment": person["segment"], "profile": person["profile"]} for person in self.in_view]}
+
+    def frame_rate(self):
+        """Frames processed a second over the last FRAME_RATE_SECONDS, None before two frames or after a pause."""
+        now = monotonic()
+        recent = [moment for moment in self.frame_times if now - moment <= FRAME_RATE_SECONDS]
+        if len(recent) < 2 or recent[-1] <= recent[0]:
+            return None
+        return round((len(recent) - 1) / (recent[-1] - recent[0]), 1)
 
     def _saved_faces(self):
         return {profile: [faces.code_from_bytes(code) for code in codes]
@@ -498,6 +527,7 @@ class CameraPreview:
             self.history.touch()
         self.last_observation = now
         self.last_frame = monotonic()
+        self.frame_times.append(now)
         return annotated
 
 

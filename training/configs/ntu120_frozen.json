@@ -1,0 +1,150 @@
+{
+  "note": "Stage 1 on NTU RGB+D 120 (single-person classes): the NTU60 backbone frozen, a new classifier and the contrastive projection learn. About 1 GPU-hour budgeted; measure clips_per_second in the first epoch.",
+  "task": "actions",
+  "data": {
+    "sets": [
+      "data/ntu120.npz"
+    ],
+    "train_subjects": [
+      "ntu:001",
+      "ntu:002",
+      "ntu:004",
+      "ntu:005",
+      "ntu:008",
+      "ntu:009",
+      "ntu:013",
+      "ntu:014",
+      "ntu:015",
+      "ntu:016",
+      "ntu:017",
+      "ntu:018",
+      "ntu:019",
+      "ntu:025",
+      "ntu:027",
+      "ntu:028",
+      "ntu:031",
+      "ntu:034",
+      "ntu:035",
+      "ntu:038",
+      "ntu:045",
+      "ntu:046",
+      "ntu:047",
+      "ntu:049",
+      "ntu:050",
+      "ntu:052",
+      "ntu:053",
+      "ntu:054",
+      "ntu:055",
+      "ntu:056",
+      "ntu:057",
+      "ntu:058",
+      "ntu:059",
+      "ntu:070",
+      "ntu:074",
+      "ntu:078",
+      "ntu:080",
+      "ntu:081",
+      "ntu:082",
+      "ntu:083",
+      "ntu:084",
+      "ntu:085",
+      "ntu:086",
+      "ntu:089"
+    ],
+    "validation_subjects": [
+      "ntu:091",
+      "ntu:092",
+      "ntu:093",
+      "ntu:094",
+      "ntu:095",
+      "ntu:097",
+      "ntu:098",
+      "ntu:100",
+      "ntu:103"
+    ],
+    "novel_classes": [
+      "ntu:squat down",
+      "ntu:move heavy objects",
+      "ntu:stretch oneself",
+      "ntu:yawn",
+      "ntu:open a box",
+      "ntu:put on bag",
+      "ntu:take off bag",
+      "ntu:running on the spot",
+      "ntu:arm circles",
+      "ntu:blow nose"
+    ],
+    "validation_novel_classes": [
+      "ntu:hands up (both hands)",
+      "ntu:cross arms",
+      "ntu:arm swings",
+      "ntu:side kick",
+      "ntu:fold paper",
+      "ntu:open bottle",
+      "ntu:put something into a bag",
+      "ntu:take something out of a bag"
+    ]
+  },
+  "model": {
+    "checkpoint": "weights/stgcnpp_8xb16-joint-u100-80e_ntu60-xsub-keypoint-2d_20221228-86e1e77a.pth",
+    "mode": "frozen",
+    "projection": 128
+  },
+  "train": {
+    "epochs": 4,
+    "batches_per_epoch": 1000,
+    "classes_per_batch": 16,
+    "shots": 4,
+    "support": 2,
+    "views": 1,
+    "lr": 0.05,
+    "warmup_batches": 200,
+    "losses": {
+      "classify": 1.0,
+      "contrastive": 0.5,
+      "episode": 0.0
+    },
+    "amp": true,
+    "workers": 4,
+    "max_hours": 2.0
+  },
+  "augment": {
+    "crop": [
+      0.6,
+      1.0
+    ],
+    "speed": [
+      0.7,
+      1.4
+    ],
+    "low_fps": 0.5,
+    "low_fps_range": [
+      3.0,
+      5.0
+    ],
+    "mirror": 0.5,
+    "rotate": 10,
+    "height": [
+      0.88,
+      1.12
+    ],
+    "box": [
+      1.12,
+      1.6
+    ],
+    "shift": 0.03,
+    "joint_noise": 0.008,
+    "mask": 0.3,
+    "confidence": 0.2,
+    "random_frames": true
+  },
+  "eval": {
+    "way": 5,
+    "shots": 3,
+    "episodes": 300,
+    "low_fps": [
+      4.0
+    ]
+  },
+  "output": "runs/ntu120_frozen"
+}

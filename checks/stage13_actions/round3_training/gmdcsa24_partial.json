@@ -1,0 +1,81 @@
+{
+  "task": "actions",
+  "seed": 0,
+  "data": {
+    "sets": [
+      "data/gmdcsa24.npz"
+    ],
+    "train_subjects": [
+      "gmdcsa24:1",
+      "gmdcsa24:2",
+      "gmdcsa24:3"
+    ],
+    "validation_subjects": [
+      "gmdcsa24:4"
+    ]
+  },
+  "model": {
+    "checkpoint": "weights/stgcnpp_8xb16-joint-u100-80e_ntu60-xsub-keypoint-2d_20221228-86e1e77a.pth",
+    "mode": "partial",
+    "blocks": 3
+  },
+  "train": {
+    "epochs": 8,
+    "batches_per_epoch": 40,
+    "classes_per_batch": 5,
+    "shots": 4,
+    "support": 2,
+    "views": 1,
+    "lr": 0.01,
+    "backbone_lr": 0.001,
+    "warmup_batches": 20,
+    "losses": {
+      "classify": 1.0,
+      "contrastive": 0.5,
+      "episode": 0.5
+    },
+    "amp": false,
+    "workers": 0,
+    "max_hours": 2.0
+  },
+  "augment": {
+    "crop": [
+      0.6,
+      1.0
+    ],
+    "speed": [
+      0.7,
+      1.4
+    ],
+    "low_fps": 0.5,
+    "low_fps_range": [
+      3.0,
+      5.0
+    ],
+    "mirror": 0.5,
+    "rotate": 10,
+    "height": [
+      0.88,
+      1.12
+    ],
+    "box": [
+      1.12,
+      1.6
+    ],
+    "shift": 0.03,
+    "joint_noise": 0.008,
+    "mask": 0.3,
+    "confidence": 0.2,
+    "random_frames": true
+  },
+  "eval": {
+    "way": 4,
+    "shots": 2,
+    "episodes": 100,
+    "low_fps": [
+      4.0
+    ]
+  },
+  "note": "Round 3, first real-data run, small and on CPU: partial fine-tuning (last 3 blocks) on GMDCSA24 people 1-3, validation person 4. Tested by round3.py on CAUCAFall, a home and people it never saw.",
+  "output": "runs/gmdcsa24_partial"
+}

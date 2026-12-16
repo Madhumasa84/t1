@@ -51,6 +51,9 @@ class PresenceHistory:
 
     def __init__(self, path):
         self.db = sqlite3.connect(path)
+        # Deleted rows (poses, face codes) are overwritten with zeros, not left in free pages of the file, whatever
+        # SQLite build is in use (some default this off).
+        self.db.execute("PRAGMA secure_delete = ON")
         self.db.execute("""CREATE TABLE IF NOT EXISTS presence_events (
             id INTEGER PRIMARY KEY, observed_at_utc TEXT NOT NULL, state TEXT NOT NULL, last_seen_utc TEXT
         )""")

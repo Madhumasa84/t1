@@ -6,10 +6,12 @@ checkpoint loads directly, and only if every name and shape matches. That checkp
 17 COCO keypoints, which is YOLO11n-pose's layout and order, so joints map one to one and none are discarded. The 3D NTU
 checkpoints use the 25-joint Kinect layout and are refused.
 
-Preprocessing follows the checkpoint's test pipeline: PreNormalize2D (x and y to [-1, 1] by the frame size), joint
-confidence as the third channel, UniformSampleFrames(clip_len=100) (a short sequence is looped, a long one sampled),
-and FormatGCNInput(num_person=2) (a zero second person). NTU60 was filmed at 30 frames a second, so a window is first
-resampled onto a 30 Hz grid, never across a gap longer than motion.MAX_FILL_GAP.
+Preprocessing follows the checkpoint's test pipeline: PreNormalize2D (x and y in half-frames of NTU60's 1920 x 1080
+picture), joint confidence as the third channel, UniformSampleFrames(clip_len=100) (a short sequence is looped, a long
+one sampled), and FormatGCNInput(num_person=2) (a zero second person). Unlike that pipeline, the person is first moved
+to the middle of the picture and scaled to PERSON_HEIGHT, so where they stand in the room and how far from the camera
+never enter the embedding. NTU60 was filmed at 30 frames a second, so a window is first resampled onto a 30 Hz grid,
+never across a gap longer than motion.fill_gap allows (the same as motion.read_steps).
 """
 
 import hashlib
@@ -35,6 +37,13 @@ DEFAULT_WEIGHTS = Path(__file__).resolve().parents[3] / "weights" / "stgcnpp" / 
 # SHA-256 of checkpoints whose layout and preprocessing this module reproduces.
 KNOWN_CHECKPOINTS = {"86e1e77a7b27dd53c6ccc1600a4cc3c321ec8e04d17f25a41fbbb7896026945a": "ntu60-xsub-2d-joint"}
 NUM_JOINTS, IN_CHANNELS, CLIP_LEN, SOURCE_HZ, EMBEDDING = 17, 3, 100, 30.0, 256
+SOURCE_SIZE = (1920, 1080)  # NTU60's picture: one pixel is 1/960 across and 1/540 down in the network's units
+# The height the person's box is given, in half-pictures. Chosen on development subjects 1-3 with the encoder's other
+# settings (checks/stage13_actions/README.md): .7 to .9 did equally well, as shown or larger did worse.
+PERSON_HEIGHT = .8
+# Windows put through the network at once. On a CPU more is no faster (about 40 ms a window from 8 on) and every
+# window more takes about 11 MB while the pass runs; a stream never gives this many at once.
+MAX_BATCH = 16
 NTU60 = ("drink water", "eat meal", "brush teeth", "brush hair", "drop", "pick up", "throw", "sit down", "stand up",
          "clapping", "reading", "writing", "tear up paper", "put on jacket", "take off jacket", "put on a shoe",
          "take off a shoe", "put on glasses", "take off glasses", "put on a hat", "take off a hat", "cheer up",
@@ -220,18 +229,26 @@ def load_model(path=DEFAULT_WEIGHTS, allow_unknown=False):
 
 
 def prepare(window, start=None, end=None):
-    """(CLIP_LEN, 17, 3) network input for one person from a window, or None without any pose in it."""
+    """(CLIP_LEN, 17, 3) network input for one person from a window, or None without any pose in it. The person's
+    median mid-hip point is put at the picture's centre and their median box height scaled to PERSON_HEIGHT, both
+    over the whole window, so movement within the window is kept and the camera's framing is not."""
     if len(window.times) < 2:
         return None
     grid = motion.grid_for(window, SOURCE_HZ, start, end)
-    joints = motion.resample(window.times, window.joints, grid)
+    gap = motion.fill_gap(window.times)
+    joints = motion.resample(window.times, window.joints, grid, gap)
     posed = np.isfinite(joints).all(axis=(1, 2))
     if posed.sum() < 2:
         return None
-    width, height = window.frame_size
+    boxes = motion.resample(window.times, window.boxes, grid, gap)[posed]
+    centre = np.median(joints[posed][:, [motion.L_HIP, motion.R_HIP], :2].mean(axis=1), axis=0)
+    tall = float(np.median(boxes[:, 3] - boxes[:, 1]))
+    if not tall > 0:
+        return None
+    scale = PERSON_HEIGHT * (SOURCE_SIZE[1] / 2) / tall  # pixels of NTU60's picture for one of this frame's
     out = np.zeros((len(grid), NUM_JOINTS, IN_CHANNELS), dtype=np.float32)
-    out[posed, :, 0] = (joints[posed, :, 0] - width / 2) / (width / 2)
-    out[posed, :, 1] = (joints[posed, :, 1] - height / 2) / (height / 2)
+    out[posed, :, 0] = (joints[posed, :, 0] - centre[0]) * scale / (SOURCE_SIZE[0] / 2)
+    out[posed, :, 1] = (joints[posed, :, 1] - centre[1]) * scale / (SOURCE_SIZE[1] / 2)
     out[posed, :, 2] = joints[posed, :, 2]
     steps = len(out)
     # UniformSampleFrames in test mode, without its random offsets: loop a short sequence, spread over a long one.
@@ -250,12 +267,14 @@ def batch(inputs, people=1):
 class NeuralEncoder:
     """Approach C: ST-GCN++ embeddings, compared by cosine distance. Readability and stillness still come from
     motion.py, so every encoder separates insufficient evidence the same way."""
-    name, threshold, gate, spread, rounding = NEURAL, .087, .7, False, 1.0  # chosen as for actions.FeatureEncoder
+    name, threshold, gate, spread, rounding = NEURAL, .138, .7, False, 1.0  # chosen as for actions.FeatureEncoder
+    nearest = 3
 
     def __init__(self, model, digest):
         self.model = model
         self.digest = digest
-        self.version = f"1+{digest[:8]}"
+        # 2: the person centred and scaled before the network; 3: gaps bridged by the camera's own frame rate
+        self.version = f"3+{digest[:8]}"
 
     @property
     def key(self):
@@ -280,7 +299,8 @@ class NeuralEncoder:
                 slots.append(len(results) - 1)
         if inputs:
             with torch.inference_mode():
-                embeddings = self.model(batch(inputs)).numpy().astype(np.float64)
+                embeddings = np.concatenate([self.model(batch(inputs[first:first + MAX_BATCH])).numpy()
+                                             for first in range(0, len(inputs), MAX_BATCH)]).astype(np.float64)
             for slot, embedding in zip(slots, embeddings):
                 results[slot].embedding = embedding
         return results
@@ -289,7 +309,8 @@ class NeuralEncoder:
 
     def details(self):
         return {"checkpoint": CHECKPOINT, "sha256": self.digest, "layout": "coco-17", "clip_len": CLIP_LEN,
-                "source_hz": SOURCE_HZ, "embedding": EMBEDDING}
+                "source_hz": SOURCE_HZ, "embedding": EMBEDDING, "person_height": PERSON_HEIGHT,
+                "nearest": self.nearest}
 
     def classify(self, window, start=None, end=None, top=5):
         """NTU60's own top classes for a window, with probabilities: a check that joints and preprocessing match."""

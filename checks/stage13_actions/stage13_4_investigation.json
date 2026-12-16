@@ -1,0 +1,139 @@
+{
+ "what": "Stage 13.4 task 3: the known regressions traced on the development data (public clips; not household results)",
+ "date": "2026-12-16",
+ "unknown_at_4fps": {
+  "how": "action_eval.py's own seeded run; ST-GCN++ live_4hz windows of the held-out person's 14 'other' segments, encoded with the fixed 0.6 s gap and with the bridge; distance relative to the threshold (1 = threshold, inf = not readable)",
+  "unchanged": "13 of 14: identical distance and reading",
+  "changed": {
+   "segment": "Subject_4/ADL/07 (other)",
+   "fixed_gap": "not readable (insufficient)",
+   "bridge": "0.507 of the threshold, recognized as sit_down",
+   "median_sampled_interval_s": 0.304
+  },
+  "accepted_by_both": {
+   "segment": "Subject_4/Fall/07 (other)",
+   "relative_distance": 0.428,
+   "read_as": "lie_down"
+  },
+  "reading": "AUROC falls because an unreadable movement (scored as maximally unfamiliar) became readable and resembles a sit-down; no unfamiliar movement moved closer to the threshold"
+ },
+ "enrollment_refusals_by_label": {
+  "how": "every labelled action of both development homes recorded from 0.3 s before to 0.3 s after its label, judged at full rate and at 2-5 fps with 10% stalls; refused/total",
+  "results": {
+   "G full fps round-3 check": {
+    "fall": "4/77",
+    "lie_down": "1/13",
+    "sit_down": "0/21",
+    "stand_up": "0/16",
+    "walk": "0/62"
+   },
+   "G full fps product": {
+    "fall": "5/77",
+    "lie_down": "2/13",
+    "sit_down": "0/21",
+    "stand_up": "0/16",
+    "walk": "0/62",
+    "fall+lie: unseen before Stop >0.6 s": "3/90"
+   },
+   "G 4 fps round-3 check": {
+    "fall": "24/77",
+    "lie_down": "4/13",
+    "sit_down": "13/21",
+    "stand_up": "6/16",
+    "walk": "11/62"
+   },
+   "G 4 fps product": {
+    "fall": "27/77",
+    "lie_down": "5/13",
+    "sit_down": "9/21",
+    "stand_up": "6/16",
+    "walk": "17/62"
+   },
+   "G 3 fps round-3 check": {
+    "fall": "31/77",
+    "lie_down": "6/13",
+    "sit_down": "10/21",
+    "stand_up": "5/16",
+    "walk": "20/62"
+   },
+   "G 3 fps product": {
+    "fall": "27/77",
+    "lie_down": "3/13",
+    "sit_down": "5/21",
+    "stand_up": "4/16",
+    "walk": "22/62"
+   },
+   "G 2 fps round-3 check": {
+    "fall": "35/77",
+    "lie_down": "8/13",
+    "sit_down": "13/21",
+    "stand_up": "7/16",
+    "walk": "32/62"
+   },
+   "G 2 fps product": {
+    "fall": "31/77",
+    "lie_down": "3/13",
+    "sit_down": "11/21",
+    "stand_up": "7/16",
+    "walk": "39/62"
+   },
+   "C full fps round-3 check": {
+    "fall": "14/47",
+    "sit_down": "1/10",
+    "stand_up": "3/15",
+    "walk": "0/43"
+   },
+   "C full fps product": {
+    "fall": "19/47",
+    "sit_down": "1/10",
+    "stand_up": "3/15",
+    "walk": "0/43",
+    "fall+lie: unseen before Stop >0.6 s": "5/47"
+   },
+   "C 4 fps round-3 check": {
+    "fall": "27/47",
+    "sit_down": "6/10",
+    "stand_up": "4/15",
+    "walk": "16/43"
+   },
+   "C 4 fps product": {
+    "fall": "31/47",
+    "sit_down": "6/10",
+    "stand_up": "5/15",
+    "walk": "17/43"
+   },
+   "C 3 fps round-3 check": {
+    "fall": "30/47",
+    "sit_down": "6/10",
+    "stand_up": "11/15",
+    "walk": "14/43"
+   },
+   "C 3 fps product": {
+    "fall": "21/47",
+    "sit_down": "6/10",
+    "stand_up": "9/15",
+    "walk": "17/43"
+   },
+   "C 2 fps round-3 check": {
+    "fall": "31/47",
+    "sit_down": "8/10",
+    "stand_up": "7/15",
+    "walk": "17/43"
+   },
+   "C 2 fps product": {
+    "fall": "23/47",
+    "sit_down": "5/10",
+    "stand_up": "11/15",
+    "walk": "23/43"
+   }
+  },
+  "reasons": {
+   "CAUCAFall falls at full rate, both checks": "body clearly visible under 70% of the time (7), body unseen 0.7-1.5 s (13); the product adds the edge gap before Stop",
+   "GMDCSA24 walks at 4 fps with stalls, product": "17 refused against 11 by the round-3 check; 5 of the product's refusals say the body was seen in only 3 frames (MIN_POSES 4), the rest gaps of 0.7-0.8 s and visibility, as in the round-3 check"
+  }
+ },
+ "scripts": [
+  "stage13_4/enrollment_by_label.py",
+  "stage13_4/unknown_at_4fps.py"
+ ]
+}

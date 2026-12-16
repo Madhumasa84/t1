@@ -1,0 +1,126 @@
+{
+  "note": "The style head on a frozen backbone: for each action, tell one person's way of doing it from other people's. Clips are neither mirrored nor sped up, since handedness and speed are style. NTU has 106 people who repeat each action in several setups, which is what makes this trainable.",
+  "task": "style",
+  "data": {
+    "sets": [
+      "data/ntu120.npz"
+    ],
+    "train_subjects": [
+      "ntu:001",
+      "ntu:002",
+      "ntu:004",
+      "ntu:005",
+      "ntu:008",
+      "ntu:009",
+      "ntu:013",
+      "ntu:014",
+      "ntu:015",
+      "ntu:016",
+      "ntu:017",
+      "ntu:018",
+      "ntu:019",
+      "ntu:025",
+      "ntu:027",
+      "ntu:028",
+      "ntu:031",
+      "ntu:034",
+      "ntu:035",
+      "ntu:038",
+      "ntu:045",
+      "ntu:046",
+      "ntu:047",
+      "ntu:049",
+      "ntu:050",
+      "ntu:052",
+      "ntu:053",
+      "ntu:054",
+      "ntu:055",
+      "ntu:056",
+      "ntu:057",
+      "ntu:058",
+      "ntu:059",
+      "ntu:070",
+      "ntu:074",
+      "ntu:078",
+      "ntu:080",
+      "ntu:081",
+      "ntu:082",
+      "ntu:083",
+      "ntu:084",
+      "ntu:085",
+      "ntu:086",
+      "ntu:089"
+    ],
+    "validation_subjects": [
+      "ntu:091",
+      "ntu:092",
+      "ntu:093",
+      "ntu:094",
+      "ntu:095",
+      "ntu:097",
+      "ntu:098",
+      "ntu:100",
+      "ntu:103"
+    ],
+    "novel_classes": [],
+    "validation_novel_classes": []
+  },
+  "model": {
+    "checkpoint": "runs/ntu120_partial/best.pt"
+  },
+  "train": {
+    "epochs": 10,
+    "batches_per_epoch": 1000,
+    "classes_per_batch": 4,
+    "people": 8,
+    "shots": 2,
+    "lr": 0.05,
+    "warmup_batches": 200,
+    "temperature": 0.1,
+    "amp": true,
+    "workers": 4,
+    "max_hours": 3.0
+  },
+  "style": {
+    "head": {
+      "levels": [
+        4,
+        7,
+        10
+      ],
+      "width": 32,
+      "action_width": 32
+    }
+  },
+  "augment": {
+    "crop": [
+      0.85,
+      1.0
+    ],
+    "speed": [
+      1.0,
+      1.0
+    ],
+    "low_fps": 0.5,
+    "low_fps_range": [
+      3.0,
+      5.0
+    ],
+    "mirror": 0.0,
+    "rotate": 10,
+    "height": [
+      0.88,
+      1.12
+    ],
+    "box": [
+      1.12,
+      1.6
+    ],
+    "shift": 0.03,
+    "joint_noise": 0.008,
+    "mask": 0.3,
+    "confidence": 0.2,
+    "random_frames": true
+  },
+  "output": "runs/style_ntu120"
+}

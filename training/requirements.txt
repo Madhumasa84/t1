@@ -1,0 +1,6 @@
+# 2.5 or newer: train.py uses torch.amp.GradScaler (2.3) and export.py the dynamo argument of torch.onnx.export (2.5)
+torch>=2.5
+numpy>=1.24
+# only for export.py --onnx:
+# onnx
+# onnxruntime

@@ -116,6 +116,7 @@ src/home_tower/   application code (see Modules above)
 tests/            pytest regression tests; no models, camera or videos needed
 checks/           one folder per stage: labels, saved per-frame readings, scoring script, results and findings
 docs/             sitting-time guide and the full evaluation history
+training/         standalone ST-GCN++ fine-tuning pipeline for Kaggle; nothing in src/ imports it, nothing has been trained with it
 tools/            early detector evaluations on photos and COCO
 PLAN.md           stage plan, acceptance criteria and status
 requirements.txt  pinned Python dependencies
@@ -180,7 +181,7 @@ Assignments from the last 24 hours can be corrected. Place the camera so it is f
 
 Run `python src/home_tower/camera_server.py --help` for the port, detector, history file, area and action encoder flags.
 
-**Action learning** is off until turned on in the page's **Action learning** card. Press **Record action** beside a person in view, perform the movement, press **Stop**, name it and press **Teach**; five to ten demonstrations, by different people if possible, work best. Recognized actions appear on the overlay and in the card, where they can be confirmed, corrected or deleted, together with unfamiliar movement to teach from or dismiss. A member's movement characteristics (how fast, how upright, compared with everyone else) appear only once turned on for that member. [How action learning works](docs/action-learning.md)
+**Action learning** is off until turned on in the page's **Action learning** card. Press **Record action** beside a person in view, perform the movement, press **Stop**, name it and press **Teach**; five to ten demonstrations work best. The card shows each recording's quality (frames seen, the camera's rate, how much of the body was visible, where the movement was found) before it teaches anything, and what is taught is cut to that movement. Recognized actions appear on the overlay and in the card, where they can be confirmed, corrected or deleted, together with unfamiliar movement to teach from or dismiss. A member's movement characteristics (how fast, how upright, compared with everyone else) appear only once turned on for that member. [How action learning works](docs/action-learning.md)
 
 ### Replay a recording
 
@@ -222,7 +223,7 @@ python checks/stage13_actions/action_eval.py --check       # needs the cached po
 - **A pet lying awake without moving reads the same as one asleep.**
 - **Lights that keep flashing raise a review item.**
 - **The live preview runs at about 3 to 5 frames a second on CPU**, so boxes trail fast movement slightly.
-- **Action learning has only been measured on public clips of four people**, and recognizes actions from the skeleton alone: it can't tell drinking from eating, or which object is picked up.
+- **Action learning has only been measured on public clips of fourteen people filmed for fall detection**, and recognizes actions from the skeleton alone: it can't tell drinking from eating, or which object is picked up. In a stream it finds about half of the actions of people it has not seen, and it accepts a third of their unfamiliar movement as a taught action ([results](checks/stage13_actions/README.md)): a recognized action is a suggestion to confirm.
 
 Each check's README has the measured numbers behind these.
 

@@ -98,6 +98,27 @@ def test_encoder_reads_and_rejects_like_the_others(model):
     assert encoder.details()["layout"] == "coco-17" and encoder.key.startswith(actions.NEURAL)
 
 
+def test_many_windows_go_through_the_network_a_few_at_a_time(model, monkeypatch):
+    """However many windows are asked for at once, the network's memory is that of MAX_BATCH of them."""
+    given = []
+
+    def counted(x):
+        given.append(len(x))
+        return model(x)
+
+    clips = [window(movement, 2.0, speed=speed) for movement in (wave, squat) for speed in (.8, 1.0, 1.3)][:5]
+    hidden = window(wave, 2.0)
+    hidden.joints[:, :, 2] = 0.0
+    one_by_one = [stgcn.NeuralEncoder(model, "0" * 64).encode(clip).embedding for clip in clips]
+    monkeypatch.setattr(stgcn, "MAX_BATCH", 2)
+    together = stgcn.NeuralEncoder(counted, "0" * 64).encode_many(
+        [(clip, None, None) for clip in clips[:2] + [hidden] + clips[2:]])
+    assert given == [2, 2, 1]
+    assert together[2].embedding is None and len(together) == 6
+    for alone, encoding in zip(one_by_one, together[:2] + together[3:]):
+        assert np.allclose(alone, encoding.embedding, atol=1e-5)
+
+
 def test_missing_weights_report_why(tmp_path):
     encoder, why = stgcn.load_encoder(tmp_path / "absent.pth")
     assert encoder is None and "not found" in why

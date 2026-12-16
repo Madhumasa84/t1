@@ -296,9 +296,12 @@
       <p id="actions-encoder" class="hint"></p>
       <div id="actions-body" hidden>
         <h3>Teach an action</h3>
-        <p class="hint">Press Record action beside a person under People in view, perform the action once, then
-          press Stop. Teach each action 5 to 10 times, by different people if you can. Movement with objects
-          (drinking, cooking) is judged by the body alone.</p>
+        <p class="hint">Press Record action beside a person under People in view, wait a moment, perform the action
+          once, then press Stop. Teach each action 5 to 10 times: more demonstrations helped most in testing. You review each
+          recording before it teaches anything, and can delete any of them later. Movement with objects (drinking,
+          cooking) is judged by the body alone.</p>
+        <p class="hint">Recognition is a convenience, not a safety system: it is often wrong with new people, and it
+          must not be relied on to notice a fall or any emergency.</p>
         <p id="recording" hidden><span id="recording-text"></span> <button type="button" id="record-stop">Stop</button></p>
         <form id="teach-form" hidden>
           <p id="teach-summary"></p>
@@ -530,7 +533,7 @@
   const retentionDays = document.querySelector('#retention-days');
   const actionsStatus = document.querySelector('#actions-status');
   let peopleActionsKey = '';
-  let learned = {enabled: false, actions: [], intervals: [], styles: {}, style_profiles: [], recording: null, pending: null};
+  let learned = {enabled: false, actions: [], intervals: [], styles: {}, style_profiles: [], recording: null, pending: null, frame_rate: null};
   let household = {profiles: [], segments: [], arrivals: [], doorway: null, tv: {box: null, state: 'auto', states: []}, roles: []};
   let drawingTarget = null;  // 'doorway' | 'tv' | 'bed' | 'table' | 'bowl' | null
   let dragStart = null;
@@ -770,11 +773,21 @@
     actionNames.replaceChildren(...learned.actions.map(action => new Option(action.name)));
     recording.hidden = !learned.recording;
     if (learned.recording) recordingText.textContent = `Recording ${personOf(household.segments.find(
-      segment => segment.id === learned.recording.segment)?.profile)}: ${learned.recording.seconds.toFixed(1)} s`;
+      segment => segment.id === learned.recording.segment)?.profile)}: ${learned.recording.seconds.toFixed(1)} s`
+      + (learned.frame_rate !== null && learned.frame_rate < 4 ? ` · the camera is processing only ${learned.frame_rate}`
+        + ' frames a second, so a quick movement may be missed: move a little slower, or close other programs' : '');
     const pending = learned.pending;
     teachForm.hidden = !pending;
     if (pending) {
       const parts = [`${pending.seconds.toFixed(1)} s of ${personOf(pending.profile)}`];
+      const quality = pending.quality;
+      if (quality) {
+        parts.push(`seen in ${quality.poses} frames` + (quality.frame_rate !== null ? ` at ${quality.frame_rate} a second` : ''));
+        parts.push(`body clearly visible ${Math.round(quality.visible * 100)}% of the time`);
+        parts.push(quality.movement ? `movement found from ${quality.movement.start.toFixed(1)} to `
+          + `${quality.movement.end.toFixed(1)} s, so ${quality.kept_seconds.toFixed(1)} s is kept` : 'no movement found');
+        if (quality.movements > 1) parts.push(`${quality.movements} separate movements: one at a time teaches best`);
+      }
       if (pending.looks_like) parts.push(`looks like ${pending.looks_like}`);
       teachSummary.textContent = parts.join(' · ') + (pending.problems.length ? '. ' + pending.problems.join(' ') : '');
       teachSummary.className = pending.problems.length ? 'error' : '';
@@ -783,12 +796,17 @@
     }
     const known = learned.actions.map(action => {
       const block = document.createElement('details');
-      const summary = text('summary', `${action.name} · ${action.demonstration_count} demonstration(s)`);
+      const people = new Set(action.demonstrations.filter(item => !item.unassigned).map(item => item.profile)).size;
+      const unlinked = action.demonstrations.filter(item => item.unassigned).length;
+      const summary = text('summary', `${action.name} · ${action.demonstration_count} demonstration(s)`
+        + ` · by ${people} ${people === 1 ? 'person' : 'people'}` + (unlinked ? ` and ${unlinked} linked to nobody` : '')
+        + (action.demonstration_count < 5 ? ' · teach a few more' : ''));
       block.append(summary);
       const list = document.createElement('ul');
       list.append(...action.demonstrations.map(demonstration => item(
         text('span', `${clock(demonstration.recorded_at_utc)} · ${demonstration.unassigned ? 'linked to nobody'
-          : personOf(demonstration.profile)} · ${demonstration.duration_seconds} s`),
+          : personOf(demonstration.profile)} · ${demonstration.duration_seconds} s · body visible `
+          + `${Math.round(demonstration.quality * 100)}%`),
         actionPicker(null, `Move this demonstration of ${action.name} to another action`, target =>
           send('/actions/demonstrations/relabel', {demonstration: demonstration.id, action: target}, actionsStatus)),
         button('Delete', () => send('/actions/demonstrations/delete', {demonstration: demonstration.id}, actionsStatus)))));

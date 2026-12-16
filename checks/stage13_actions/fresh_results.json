@@ -1,0 +1,900 @@
+{
+  "data": {
+    "clips": 100,
+    "subjects": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "segments_by_label": {
+      "fall": 47,
+      "fallen": 36,
+      "lying": 1,
+      "other": 33,
+      "sit_down": 10,
+      "sitting": 20,
+      "stand_up": 15,
+      "standing": 26,
+      "walk": 43
+    },
+    "skipped": {
+      "fall": 3,
+      "fallen": 12,
+      "lie_down": 1,
+      "stand_up": 1,
+      "standing": 6,
+      "walk": 4
+    }
+  },
+  "approaches": {
+    "A": {
+      "encoder": "motion-features/1",
+      "threshold": 0.152,
+      "cross_dataset": {
+        "demonstrations_by_action": {
+          "walk": 50,
+          "sit_down": 17,
+          "stand_up": 14,
+          "lie_down": 10,
+          "fall": 57
+        },
+        "segments": {
+          "known_segments": 115,
+          "other_segments": 33,
+          "static_segments": 83,
+          "closed_set_accuracy": 0.696,
+          "closed_set_macro_f1": 0.681,
+          "open_set_macro_f1": 0.136,
+          "known_recognized_correctly": 0.165,
+          "known_recognized_wrongly": 0.009,
+          "known_read_insufficient": 0.104,
+          "unknown_auroc_other": 0.472,
+          "unknown_auroc_static": 0.579,
+          "false_acceptance_other": 0.03,
+          "false_acceptance_static": 0.072,
+          "readings": {
+            "insufficient": 27,
+            "recognized": 27,
+            "still": 2,
+            "unknown": 175
+          },
+          "per_action_recall": {
+            "walk": 0.442,
+            "sit_down": 0.0,
+            "stand_up": 0.0,
+            "fall": 0.0
+          }
+        },
+        "streaming": {
+          "full_rate": {
+            "movements": {
+              "labelled_actions": 115,
+              "event_recall": 0.183,
+              "recognized_intervals": 41,
+              "interval_precision": 0.683,
+              "event_f1": 0.288,
+              "short_actions": 40,
+              "short_action_recall": 0.125,
+              "recall_by_action": {
+                "walk": "21/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "other": 7,
+                "sitting": 1,
+                "stand_up": 1,
+                "standing": 3
+              },
+              "wrong_intervals_per_minute": 0.932,
+              "seconds": 837.3,
+              "readings": 889,
+              "windows_encoded_per_minute": 63.7
+            },
+            "fixed_windows": {
+              "labelled_actions": 115,
+              "event_recall": 0.217,
+              "recognized_intervals": 44,
+              "interval_precision": 0.727,
+              "event_f1": 0.335,
+              "short_actions": 40,
+              "short_action_recall": 0.175,
+              "recall_by_action": {
+                "walk": "25/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "other": 8,
+                "sitting": 1,
+                "stand_up": 1,
+                "standing": 1
+              },
+              "wrong_intervals_per_minute": 0.86,
+              "seconds": 837.3,
+              "readings": 1474,
+              "windows_encoded_per_minute": 316.9
+            }
+          },
+          "live_4hz": {
+            "movements": {
+              "labelled_actions": 115,
+              "event_recall": 0.217,
+              "recognized_intervals": 57,
+              "interval_precision": 0.667,
+              "event_f1": 0.328,
+              "short_actions": 40,
+              "short_action_recall": 0.175,
+              "recall_by_action": {
+                "walk": "25/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 14,
+                "sit_down": 1,
+                "standing": 4
+              },
+              "wrong_intervals_per_minute": 1.383,
+              "seconds": 824.6,
+              "readings": 800,
+              "windows_encoded_per_minute": 58.2
+            },
+            "fixed_windows": {
+              "labelled_actions": 115,
+              "event_recall": 0.235,
+              "recognized_intervals": 51,
+              "interval_precision": 0.627,
+              "event_f1": 0.342,
+              "short_actions": 40,
+              "short_action_recall": 0.225,
+              "recall_by_action": {
+                "walk": "27/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "other": 16,
+                "sitting": 1,
+                "standing": 1
+              },
+              "wrong_intervals_per_minute": 1.383,
+              "seconds": 824.6,
+              "readings": 1259,
+              "windows_encoded_per_minute": 274.8
+            }
+          }
+        }
+      },
+      "within_dataset": {
+        "demonstrations_by_action": {
+          "walk": 17,
+          "sit_down": 5,
+          "stand_up": 4,
+          "fall": 20
+        },
+        "segments": {
+          "known_segments": 64,
+          "other_segments": 16,
+          "static_segments": 43,
+          "closed_set_accuracy": 0.672,
+          "closed_set_macro_f1": 0.632,
+          "open_set_macro_f1": 0.213,
+          "known_recognized_correctly": 0.234,
+          "known_recognized_wrongly": 0.0,
+          "known_read_insufficient": 0.109,
+          "unknown_auroc_other": 0.57,
+          "unknown_auroc_static": 0.722,
+          "false_acceptance_other": 0.125,
+          "false_acceptance_static": 0.023,
+          "readings": {
+            "insufficient": 18,
+            "recognized": 18,
+            "still": 1,
+            "unknown": 86
+          },
+          "per_action_recall": {
+            "walk": 0.538,
+            "sit_down": 0.0,
+            "stand_up": 0.111,
+            "fall": 0.0
+          }
+        },
+        "streaming": {
+          "full_rate": {
+            "movements": {
+              "labelled_actions": 64,
+              "event_recall": 0.172,
+              "recognized_intervals": 20,
+              "interval_precision": 0.7,
+              "event_f1": 0.276,
+              "short_actions": 23,
+              "short_action_recall": 0.087,
+              "recall_by_action": {
+                "walk": "11/26",
+                "sit_down": "0/5",
+                "stand_up": "0/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 6
+              },
+              "wrong_intervals_per_minute": 0.765,
+              "seconds": 470.5,
+              "readings": 490,
+              "windows_encoded_per_minute": 62.5
+            },
+            "fixed_windows": {
+              "labelled_actions": 64,
+              "event_recall": 0.125,
+              "recognized_intervals": 12,
+              "interval_precision": 0.75,
+              "event_f1": 0.214,
+              "short_actions": 23,
+              "short_action_recall": 0.0,
+              "recall_by_action": {
+                "walk": "7/26",
+                "sit_down": "0/5",
+                "stand_up": "1/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 3
+              },
+              "wrong_intervals_per_minute": 0.383,
+              "seconds": 470.5,
+              "readings": 810,
+              "windows_encoded_per_minute": 309.9
+            }
+          },
+          "live_4hz": {
+            "movements": {
+              "labelled_actions": 64,
+              "event_recall": 0.188,
+              "recognized_intervals": 21,
+              "interval_precision": 0.762,
+              "event_f1": 0.301,
+              "short_actions": 23,
+              "short_action_recall": 0.13,
+              "recall_by_action": {
+                "walk": "11/26",
+                "sit_down": "0/5",
+                "stand_up": "1/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 5
+              },
+              "wrong_intervals_per_minute": 0.646,
+              "seconds": 464.2,
+              "readings": 431,
+              "windows_encoded_per_minute": 55.7
+            },
+            "fixed_windows": {
+              "labelled_actions": 64,
+              "event_recall": 0.125,
+              "recognized_intervals": 11,
+              "interval_precision": 0.727,
+              "event_f1": 0.213,
+              "short_actions": 23,
+              "short_action_recall": 0.0,
+              "recall_by_action": {
+                "walk": "8/26",
+                "sit_down": "0/5",
+                "stand_up": "0/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 3
+              },
+              "wrong_intervals_per_minute": 0.388,
+              "seconds": 464.2,
+              "readings": 697,
+              "windows_encoded_per_minute": 270.3
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "encoder": "motion-dtw/1",
+      "threshold": 0.086,
+      "cross_dataset": {
+        "demonstrations_by_action": {
+          "walk": 50,
+          "sit_down": 17,
+          "stand_up": 14,
+          "lie_down": 10,
+          "fall": 57
+        },
+        "segments": {
+          "known_segments": 115,
+          "other_segments": 33,
+          "static_segments": 83,
+          "closed_set_accuracy": 0.548,
+          "closed_set_macro_f1": 0.443,
+          "open_set_macro_f1": 0.133,
+          "known_recognized_correctly": 0.148,
+          "known_recognized_wrongly": 0.009,
+          "known_read_insufficient": 0.104,
+          "unknown_auroc_other": 0.509,
+          "unknown_auroc_static": 0.573,
+          "false_acceptance_other": 0.0,
+          "false_acceptance_static": 0.036,
+          "readings": {
+            "insufficient": 27,
+            "recognized": 21,
+            "still": 2,
+            "unknown": 181
+          },
+          "per_action_recall": {
+            "walk": 0.395,
+            "sit_down": 0.0,
+            "stand_up": 0.0,
+            "fall": 0.0
+          }
+        },
+        "streaming": {
+          "full_rate": {
+            "movements": {
+              "labelled_actions": 115,
+              "event_recall": 0.13,
+              "recognized_intervals": 23,
+              "interval_precision": 0.696,
+              "event_f1": 0.22,
+              "short_actions": 40,
+              "short_action_recall": 0.1,
+              "recall_by_action": {
+                "walk": "15/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "other": 3,
+                "sitting": 1,
+                "stand_up": 1,
+                "standing": 1
+              },
+              "wrong_intervals_per_minute": 0.502,
+              "seconds": 837.3,
+              "readings": 889,
+              "windows_encoded_per_minute": 63.7
+            },
+            "fixed_windows": {
+              "labelled_actions": 115,
+              "event_recall": 0.183,
+              "recognized_intervals": 31,
+              "interval_precision": 0.742,
+              "event_f1": 0.293,
+              "short_actions": 40,
+              "short_action_recall": 0.125,
+              "recall_by_action": {
+                "walk": "21/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "other": 4,
+                "sitting": 1,
+                "stand_up": 1,
+                "standing": 1
+              },
+              "wrong_intervals_per_minute": 0.573,
+              "seconds": 837.3,
+              "readings": 1474,
+              "windows_encoded_per_minute": 316.9
+            }
+          },
+          "live_4hz": {
+            "movements": {
+              "labelled_actions": 115,
+              "event_recall": 0.139,
+              "recognized_intervals": 34,
+              "interval_precision": 0.676,
+              "event_f1": 0.231,
+              "short_actions": 40,
+              "short_action_recall": 0.125,
+              "recall_by_action": {
+                "walk": "16/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 9,
+                "sit_down": 1,
+                "standing": 1
+              },
+              "wrong_intervals_per_minute": 0.8,
+              "seconds": 824.6,
+              "readings": 800,
+              "windows_encoded_per_minute": 58.2
+            },
+            "fixed_windows": {
+              "labelled_actions": 115,
+              "event_recall": 0.183,
+              "recognized_intervals": 33,
+              "interval_precision": 0.727,
+              "event_f1": 0.292,
+              "short_actions": 40,
+              "short_action_recall": 0.125,
+              "recall_by_action": {
+                "walk": "21/43",
+                "sit_down": "0/10",
+                "stand_up": "0/15",
+                "fall": "0/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "other": 6,
+                "sitting": 1,
+                "standing": 1
+              },
+              "wrong_intervals_per_minute": 0.655,
+              "seconds": 824.6,
+              "readings": 1259,
+              "windows_encoded_per_minute": 274.8
+            }
+          }
+        }
+      },
+      "within_dataset": {
+        "demonstrations_by_action": {
+          "walk": 17,
+          "sit_down": 5,
+          "stand_up": 4,
+          "fall": 20
+        },
+        "segments": {
+          "known_segments": 64,
+          "other_segments": 16,
+          "static_segments": 43,
+          "closed_set_accuracy": 0.672,
+          "closed_set_macro_f1": 0.639,
+          "open_set_macro_f1": 0.189,
+          "known_recognized_correctly": 0.172,
+          "known_recognized_wrongly": 0.0,
+          "known_read_insufficient": 0.109,
+          "unknown_auroc_other": 0.615,
+          "unknown_auroc_static": 0.738,
+          "false_acceptance_other": 0.0,
+          "false_acceptance_static": 0.0,
+          "readings": {
+            "insufficient": 18,
+            "recognized": 11,
+            "still": 1,
+            "unknown": 93
+          },
+          "per_action_recall": {
+            "walk": 0.385,
+            "sit_down": 0.0,
+            "stand_up": 0.111,
+            "fall": 0.0
+          }
+        },
+        "streaming": {
+          "full_rate": {
+            "movements": {
+              "labelled_actions": 64,
+              "event_recall": 0.141,
+              "recognized_intervals": 12,
+              "interval_precision": 0.917,
+              "event_f1": 0.244,
+              "short_actions": 23,
+              "short_action_recall": 0.087,
+              "recall_by_action": {
+                "walk": "9/26",
+                "sit_down": "0/5",
+                "stand_up": "0/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 1
+              },
+              "wrong_intervals_per_minute": 0.128,
+              "seconds": 470.5,
+              "readings": 490,
+              "windows_encoded_per_minute": 62.5
+            },
+            "fixed_windows": {
+              "labelled_actions": 64,
+              "event_recall": 0.109,
+              "recognized_intervals": 8,
+              "interval_precision": 0.875,
+              "event_f1": 0.194,
+              "short_actions": 23,
+              "short_action_recall": 0.0,
+              "recall_by_action": {
+                "walk": "6/26",
+                "sit_down": "0/5",
+                "stand_up": "1/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 1
+              },
+              "wrong_intervals_per_minute": 0.128,
+              "seconds": 470.5,
+              "readings": 810,
+              "windows_encoded_per_minute": 309.9
+            }
+          },
+          "live_4hz": {
+            "movements": {
+              "labelled_actions": 64,
+              "event_recall": 0.109,
+              "recognized_intervals": 13,
+              "interval_precision": 0.692,
+              "event_f1": 0.189,
+              "short_actions": 23,
+              "short_action_recall": 0.043,
+              "recall_by_action": {
+                "walk": "7/26",
+                "sit_down": "0/5",
+                "stand_up": "0/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 4
+              },
+              "wrong_intervals_per_minute": 0.517,
+              "seconds": 464.2,
+              "readings": 431,
+              "windows_encoded_per_minute": 55.7
+            },
+            "fixed_windows": {
+              "labelled_actions": 64,
+              "event_recall": 0.109,
+              "recognized_intervals": 9,
+              "interval_precision": 0.778,
+              "event_f1": 0.192,
+              "short_actions": 23,
+              "short_action_recall": 0.0,
+              "recall_by_action": {
+                "walk": "7/26",
+                "sit_down": "0/5",
+                "stand_up": "0/9",
+                "fall": "0/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "other": 2
+              },
+              "wrong_intervals_per_minute": 0.259,
+              "seconds": 464.2,
+              "readings": 697,
+              "windows_encoded_per_minute": 270.3
+            }
+          }
+        }
+      }
+    },
+    "C": {
+      "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
+      "threshold": 0.138,
+      "cross_dataset": {
+        "demonstrations_by_action": {
+          "walk": 50,
+          "sit_down": 17,
+          "stand_up": 14,
+          "lie_down": 10,
+          "fall": 57
+        },
+        "segments": {
+          "known_segments": 115,
+          "other_segments": 33,
+          "static_segments": 83,
+          "closed_set_accuracy": 0.591,
+          "closed_set_macro_f1": 0.538,
+          "open_set_macro_f1": 0.415,
+          "known_recognized_correctly": 0.478,
+          "known_recognized_wrongly": 0.139,
+          "known_read_insufficient": 0.104,
+          "unknown_auroc_other": 0.722,
+          "unknown_auroc_static": 0.686,
+          "false_acceptance_other": 0.333,
+          "false_acceptance_static": 0.361,
+          "readings": {
+            "insufficient": 27,
+            "recognized": 112,
+            "still": 2,
+            "unknown": 90
+          },
+          "per_action_recall": {
+            "walk": 0.767,
+            "sit_down": 0.3,
+            "stand_up": 0.133,
+            "fall": 0.362
+          }
+        },
+        "streaming": {
+          "full_rate": {
+            "movements": {
+              "labelled_actions": 115,
+              "event_recall": 0.487,
+              "recognized_intervals": 145,
+              "interval_precision": 0.503,
+              "event_f1": 0.495,
+              "short_actions": 40,
+              "short_action_recall": 0.45,
+              "recall_by_action": {
+                "walk": "33/43",
+                "sit_down": "3/10",
+                "stand_up": "2/15",
+                "fall": "18/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 6,
+                "fallen": 18,
+                "other": 29,
+                "sit_down": 2,
+                "sitting": 7,
+                "stand_up": 2,
+                "standing": 7,
+                "walk": 1
+              },
+              "wrong_intervals_per_minute": 5.159,
+              "seconds": 837.3,
+              "readings": 889,
+              "windows_encoded_per_minute": 63.7
+            },
+            "fixed_windows": {
+              "labelled_actions": 115,
+              "event_recall": 0.417,
+              "recognized_intervals": 114,
+              "interval_precision": 0.526,
+              "event_f1": 0.466,
+              "short_actions": 40,
+              "short_action_recall": 0.275,
+              "recall_by_action": {
+                "walk": "27/43",
+                "sit_down": "2/10",
+                "stand_up": "1/15",
+                "fall": "18/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 3,
+                "fallen": 14,
+                "lying": 1,
+                "other": 20,
+                "sit_down": 2,
+                "sitting": 5,
+                "stand_up": 1,
+                "standing": 7,
+                "walk": 1
+              },
+              "wrong_intervals_per_minute": 3.869,
+              "seconds": 837.3,
+              "readings": 1474,
+              "windows_encoded_per_minute": 105.6
+            }
+          },
+          "live_4hz": {
+            "movements": {
+              "labelled_actions": 115,
+              "event_recall": 0.47,
+              "recognized_intervals": 150,
+              "interval_precision": 0.487,
+              "event_f1": 0.478,
+              "short_actions": 40,
+              "short_action_recall": 0.35,
+              "recall_by_action": {
+                "walk": "29/43",
+                "sit_down": "6/10",
+                "stand_up": "3/15",
+                "fall": "16/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 9,
+                "fallen": 15,
+                "other": 32,
+                "sit_down": 3,
+                "sitting": 3,
+                "stand_up": 5,
+                "standing": 8,
+                "walk": 2
+              },
+              "wrong_intervals_per_minute": 5.603,
+              "seconds": 824.6,
+              "readings": 800,
+              "windows_encoded_per_minute": 58.2
+            },
+            "fixed_windows": {
+              "labelled_actions": 115,
+              "event_recall": 0.374,
+              "recognized_intervals": 93,
+              "interval_precision": 0.527,
+              "event_f1": 0.437,
+              "short_actions": 40,
+              "short_action_recall": 0.275,
+              "recall_by_action": {
+                "walk": "25/43",
+                "sit_down": "4/10",
+                "stand_up": "1/15",
+                "fall": "13/47"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 5,
+                "fallen": 8,
+                "other": 14,
+                "sit_down": 1,
+                "sitting": 4,
+                "stand_up": 2,
+                "standing": 8,
+                "walk": 2
+              },
+              "wrong_intervals_per_minute": 3.202,
+              "seconds": 824.6,
+              "readings": 1259,
+              "windows_encoded_per_minute": 91.6
+            }
+          }
+        }
+      },
+      "within_dataset": {
+        "demonstrations_by_action": {
+          "walk": 17,
+          "sit_down": 5,
+          "stand_up": 4,
+          "fall": 20
+        },
+        "segments": {
+          "known_segments": 64,
+          "other_segments": 16,
+          "static_segments": 43,
+          "closed_set_accuracy": 0.625,
+          "closed_set_macro_f1": 0.46,
+          "open_set_macro_f1": 0.485,
+          "known_recognized_correctly": 0.641,
+          "known_recognized_wrongly": 0.078,
+          "known_read_insufficient": 0.109,
+          "unknown_auroc_other": 0.668,
+          "unknown_auroc_static": 0.75,
+          "false_acceptance_other": 0.375,
+          "false_acceptance_static": 0.279,
+          "readings": {
+            "insufficient": 18,
+            "recognized": 64,
+            "still": 1,
+            "unknown": 40
+          },
+          "per_action_recall": {
+            "walk": 0.885,
+            "sit_down": 0.6,
+            "stand_up": 0.0,
+            "fall": 0.625
+          }
+        },
+        "streaming": {
+          "full_rate": {
+            "movements": {
+              "labelled_actions": 64,
+              "event_recall": 0.594,
+              "recognized_intervals": 82,
+              "interval_precision": 0.598,
+              "event_f1": 0.596,
+              "short_actions": 23,
+              "short_action_recall": 0.391,
+              "recall_by_action": {
+                "walk": "16/26",
+                "sit_down": "3/5",
+                "stand_up": "0/9",
+                "fall": "19/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "fallen": 15,
+                "other": 11,
+                "sit_down": 1,
+                "stand_up": 3,
+                "standing": 2
+              },
+              "wrong_intervals_per_minute": 4.208,
+              "seconds": 470.5,
+              "readings": 490,
+              "windows_encoded_per_minute": 62.5
+            },
+            "fixed_windows": {
+              "labelled_actions": 64,
+              "event_recall": 0.469,
+              "recognized_intervals": 64,
+              "interval_precision": 0.578,
+              "event_f1": 0.518,
+              "short_actions": 23,
+              "short_action_recall": 0.13,
+              "recall_by_action": {
+                "walk": "12/26",
+                "sit_down": "3/5",
+                "stand_up": "0/9",
+                "fall": "15/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 2,
+                "fallen": 9,
+                "other": 9,
+                "sit_down": 1,
+                "stand_up": 2,
+                "standing": 3,
+                "walk": 1
+              },
+              "wrong_intervals_per_minute": 3.443,
+              "seconds": 470.5,
+              "readings": 810,
+              "windows_encoded_per_minute": 206.6
+            }
+          },
+          "live_4hz": {
+            "movements": {
+              "labelled_actions": 64,
+              "event_recall": 0.406,
+              "recognized_intervals": 56,
+              "interval_precision": 0.643,
+              "event_f1": 0.498,
+              "short_actions": 23,
+              "short_action_recall": 0.304,
+              "recall_by_action": {
+                "walk": "12/26",
+                "sit_down": "0/5",
+                "stand_up": "0/9",
+                "fall": "14/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "fallen": 9,
+                "other": 8,
+                "standing": 2,
+                "walk": 1
+              },
+              "wrong_intervals_per_minute": 2.585,
+              "seconds": 464.2,
+              "readings": 431,
+              "windows_encoded_per_minute": 55.7
+            },
+            "fixed_windows": {
+              "labelled_actions": 64,
+              "event_recall": 0.375,
+              "recognized_intervals": 44,
+              "interval_precision": 0.659,
+              "event_f1": 0.478,
+              "short_actions": 23,
+              "short_action_recall": 0.217,
+              "recall_by_action": {
+                "walk": "10/26",
+                "sit_down": "2/5",
+                "stand_up": "0/9",
+                "fall": "12/24"
+              },
+              "wrong_intervals_by_true_label": {
+                "fall": 1,
+                "fallen": 7,
+                "other": 5,
+                "sit_down": 1,
+                "stand_up": 1
+              },
+              "wrong_intervals_per_minute": 1.939,
+              "seconds": 464.2,
+              "readings": 697,
+              "windows_encoded_per_minute": 180.2
+            }
+          }
+        }
+      }
+    }
+  }
+}

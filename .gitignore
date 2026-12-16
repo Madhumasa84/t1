@@ -28,3 +28,8 @@ room-presence.sqlite3*
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+
+# Training runs and data (training/ writes them where it is run)
+/training/runs/
+/training/data/
+/training/weights/

@@ -96,7 +96,7 @@ def test_library_reencodes_for_a_new_encoder_version_and_keeps_both(store):
     assert sorted(first.names.values()) == ["squat", "wave"]
 
     class Changed(actions.FeatureEncoder):
-        version = "2"
+        version = "3"
 
     second = store.library(Changed())
     assert len(store.models()) == 2
@@ -282,3 +282,46 @@ def test_stored_sequences_hold_no_pixels(store):
     back = motion.unpack_window(blob, (1, 1))  # in fractions of the frame: below 1 everywhere it was in view
     assert (back.joints[..., :2] <= 1.01).all()
     assert set(json.loads(style)) == set(motion.STYLE_FIELDS)
+
+
+def test_deleted_poses_are_not_left_in_the_history_file(tmp_path):
+    path = tmp_path / "history.sqlite3"
+    history = PresenceHistory(path)
+    store = action_store.ActionStore(Household(history))
+    assert history.db.execute("PRAGMA secure_delete").fetchone()[0] == 1
+    action = store.create_action("wave")
+    kept = store.add_demonstration(action, window(wave, 4.0), None, None, "evaluation", approved=True)
+    recorded = window(wave, 6.0, speed=1.3)
+    blob = motion.pack_window(recorded)
+    probes = [blob[i:i + 24] for i in range(16, len(blob) - 24, len(blob) // 5)]
+    gone = store.add_demonstration(action, recorded, None, None, "evaluation", approved=True)
+    assert all(probe in path.read_bytes() for probe in probes)
+    store.delete_demonstration(gone)
+    assert not any(probe in path.read_bytes() for probe in probes)
+    assert [d for d, _, _ in action_store.stored_demonstrations(history.db)[1]] == [kept]
+    history.db.close()
+
+
+def test_restart_with_a_new_encoder_version_leaves_stored_intervals_as_they_were(tmp_path):
+    """Stage 13.3 bumped every encoder version: prototypes are recomputed after a restart, intervals never."""
+    path = tmp_path / "history.sqlite3"
+    history = PresenceHistory(path)
+    store = action_store.ActionStore(Household(history))
+    action = store.create_action("wave")
+    store.add_demonstration(action, window(wave, 2.0), None, None, "evaluation", approved=True)
+    row = segment(store, profile=store.household.create_profile("Asha", "parent"))
+    store.library(actions.FeatureEncoder())
+    store.record_intervals("run", None, [(7, row, interval("recognized", action, 0),
+                                          "2026-12-11T10:00:01.000Z", "2026-12-11T10:00:03.000Z")])
+    before = store.intervals("2026-12-11T00:00:00.000Z")
+    history.db.close()
+
+    class Changed(actions.FeatureEncoder):
+        version = "9"
+
+    history = PresenceHistory(path)
+    store = action_store.ActionStore(Household(history))
+    store.library(Changed())
+    assert store.intervals("2026-12-11T00:00:00.000Z") == before
+    assert before[0]["profile"] is not None and before[0]["state"] == "recognized"
+    history.db.close()

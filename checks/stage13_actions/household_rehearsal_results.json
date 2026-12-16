@@ -1,0 +1,175 @@
+{
+ "what": "household_eval.py rehearsed against the real camera server on a public clip; NOT household results",
+ "date": "2026-12-16",
+ "clip": "Subject 1/ADL/01.mp4",
+ "failure": null,
+ "minutes": 3.4,
+ "steps": {
+  "planned": 29,
+  "completed": 29,
+  "by_type": {
+   "check": 1,
+   "teach": 6,
+   "trial": 14,
+   "judge only": 1,
+   "wrong label": 1,
+   "unassigned teach": 1,
+   "restart": 1,
+   "deletion": 1,
+   "low fps": 1,
+   "end": 1,
+   "forget all": 1
+  }
+ },
+ "server_starts": [
+  {
+   "at": "2026-12-16T11:30:34.635Z",
+   "started": true,
+   "cores": null
+  },
+  {
+   "at": "2026-12-16T11:32:28.092Z",
+   "started": true,
+   "cores": null
+  },
+  {
+   "at": "2026-12-16T11:33:08.260Z",
+   "started": true,
+   "cores": "0"
+  },
+  {
+   "at": "2026-12-16T11:33:52.856Z",
+   "started": true,
+   "cores": null
+  }
+ ],
+ "files_beside_the_history": {
+  "history.sqlite3": 221184
+ },
+ "picture_signatures_in_them": {
+  "jpeg": 0,
+  "png": 0
+ },
+ "samples": {
+  "count": 42,
+  "with_rate": 39,
+  "with_memory": 42,
+  "with_cpu": 38
+ },
+ "low_fps_recordings": [
+  {
+   "frame_rate": null,
+   "problems": [
+    "The person left view or came too close to someone during the recording; record again"
+   ]
+  },
+  {
+   "frame_rate": null,
+   "problems": [
+    "The person left view or came too close to someone during the recording; record again"
+   ]
+  },
+  {
+   "frame_rate": null,
+   "problems": [
+    "The person left view or came too close to someone during the recording; record again"
+   ]
+  },
+  {
+   "frame_rate": 2.3,
+   "problems": []
+  },
+  {
+   "frame_rate": null,
+   "problems": [
+    "The person left view or came too close to someone during the recording; record again"
+   ]
+  }
+ ],
+ "tool_checks": {
+  "wrong label": {
+   "member": "Rehearsal A",
+   "action": "sit down",
+   "label": "stand up",
+   "at": "2026-12-16T11:32:17.274Z",
+   "recorded": true,
+   "warned": false,
+   "relabelled": true,
+   "library_restored": true
+  },
+  "unassigned teach": {
+   "at": "2026-12-16T11:32:22.124Z",
+   "recorded": true,
+   "refused_without_approval": true,
+   "refusals": []
+  },
+  "restart": {
+   "at": "2026-12-16T11:32:33.257Z",
+   "encoder_before": "stgcnpp-ntu60-2d/3+86e1e77a",
+   "encoder_after": "stgcnpp-ntu60-2d/3+86e1e77a",
+   "intervals_before": 7,
+   "intervals_unchanged": true,
+   "same": true
+  },
+  "deletion": {
+   "at": "2026-12-16T11:33:02.269Z",
+   "completed": false,
+   "refusals": [
+    [
+     "The person left view or came too close to someone during the recording; record again"
+    ],
+    [
+     "That person is not in view now"
+    ],
+    [
+     "The person left view or came too close to someone during the recording; record again"
+    ],
+    [
+     "That person is not in view now"
+    ]
+   ]
+  },
+  "forget all": {
+   "at": "2026-12-16T11:33:58.497Z",
+   "completed": true,
+   "rows_before": {
+    "actions": 3,
+    "action_demonstrations": 4,
+    "action_prototypes": 4,
+    "action_intervals": 17,
+    "action_review": 5,
+    "action_style_profiles": 0
+   },
+   "rows_after": {
+    "actions": 0,
+    "action_demonstrations": 0,
+    "action_prototypes": 0,
+    "action_intervals": 0,
+    "action_review": 0,
+    "action_style_profiles": 0
+   },
+   "page_empty": true,
+   "tables_empty": true
+  }
+ },
+ "judged_only_refused": "2/3",
+ "passes": {
+  "crossing": "not testable: one person on the clip",
+  "unassigned person": true,
+  "wrong label": "tool ran (False); whether a warning is due is unknown here, the key presses ignore what the person was doing",
+  "restart": true,
+  "deletion": false,
+  "low fps": true,
+  "delete all": true
+ },
+ "prompts_answered": [
+  "Can't find exactly one an unassigned person in view (0 found). Fix it on the page, then pr",
+  "Can't find exactly one profile 1 in view (0 found). Fix it on the page, then press Enter.",
+  "Can't find exactly one profile 2 in view (0 found). Fix it on the page, then press Enter.",
+  "Last step: delete ALL learned actions, demonstrations and action intervals from this histo",
+  "Low frame-rate test: restart the server on one CPU core, with its usual options:",
+  "Restart test: stop the camera server (Ctrl+C in its terminal), start it again the same way",
+  "Restart the server normally again, then press Enter.",
+  "Teach this recording? It is stored only if you answer y. [y/n]"
+ ]
+}

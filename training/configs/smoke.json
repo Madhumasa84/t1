@@ -1,0 +1,74 @@
+{
+  "note": "A check that every part of the pipeline runs, on made-up clips, in seconds on a CPU. It measures nothing.",
+  "task": "actions",
+  "data": {
+    "synthetic": {
+      "classes": 8,
+      "subjects": 8,
+      "repeats": 4
+    },
+    "validation_subjects": [
+      "synthetic:05"
+    ],
+    "novel_classes": [
+      "synthetic:6",
+      "synthetic:7"
+    ],
+    "train_subjects": [
+      "synthetic:00",
+      "synthetic:01",
+      "synthetic:02",
+      "synthetic:03",
+      "synthetic:04"
+    ]
+  },
+  "model": {
+    "checkpoint": null,
+    "mode": "partial",
+    "blocks": 2
+  },
+  "train": {
+    "epochs": 1,
+    "batches_per_epoch": 2,
+    "classes_per_batch": 4,
+    "shots": 3,
+    "support": 1,
+    "views": 2,
+    "warmup_batches": 1,
+    "workers": 0,
+    "amp": false,
+    "people": 2
+  },
+  "augment": {
+    "crop": [
+      0.6,
+      1.0
+    ],
+    "speed": [
+      0.7,
+      1.4
+    ],
+    "low_fps": 0.5,
+    "mirror": 0.5,
+    "rotate": 10,
+    "height": [
+      0.88,
+      1.12
+    ],
+    "box": [
+      1.12,
+      1.6
+    ],
+    "shift": 0.03,
+    "joint_noise": 0.01,
+    "mask": 0.3,
+    "confidence": 0.2,
+    "random_frames": true
+  },
+  "eval": {
+    "way": 3,
+    "shots": 2,
+    "episodes": 5
+  },
+  "output": "runs/smoke"
+}

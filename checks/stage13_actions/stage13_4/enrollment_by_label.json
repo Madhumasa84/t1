@@ -1,0 +1,204 @@
+{
+ "G full fps round-3 check": {
+  "fall": "4/77",
+  "lie_down": "1/13",
+  "sit_down": "0/21",
+  "stand_up": "0/16",
+  "walk": "0/62",
+  "fall+lie reasons": {
+   "The body was not seen for 0.9 s": 3,
+   "The body was not seen for 0.6 s": 2,
+   "The body was clearly visible only 61% of": 1,
+   "The body was clearly visible only 62% of": 1
+  }
+ },
+ "G full fps product": {
+  "fall": "5/77",
+  "lie_down": "2/13",
+  "sit_down": "0/21",
+  "stand_up": "0/16",
+  "walk": "0/62",
+  "fall+lie reasons": {
+   "The body was not seen for 0.9 s": 3,
+   "The body was not seen for 0.6 s": 2,
+   "The body was clearly visible only 61% of": 1,
+   "The body was clearly visible only 62% of": 1
+  },
+  "fall+lie: unseen before Stop >0.6 s": "3/90"
+ },
+ "G 4 fps round-3 check": {
+  "fall": "24/77",
+  "lie_down": "4/13",
+  "sit_down": "13/21",
+  "stand_up": "6/16",
+  "walk": "11/62",
+  "fall+lie reasons": {
+   "The body was not seen for 0.7 s": 13,
+   "The body was not seen for 0.8 s": 8,
+   "The body was clearly visible only 67% of": 3,
+   "The body was clearly visible only 65% of": 3
+  }
+ },
+ "G 4 fps product": {
+  "fall": "27/77",
+  "lie_down": "5/13",
+  "sit_down": "9/21",
+  "stand_up": "6/16",
+  "walk": "17/62",
+  "fall+lie reasons": {
+   "The body was not seen for 0.7 s": 15,
+   "The body was not seen for 0.8 s": 9,
+   "The body was clearly visible only 67% of": 3,
+   "The body was clearly visible only 65% of": 3
+  }
+ },
+ "G 3 fps round-3 check": {
+  "fall": "31/77",
+  "lie_down": "6/13",
+  "sit_down": "10/21",
+  "stand_up": "5/16",
+  "walk": "20/62",
+  "fall+lie reasons": {
+   "The body was not seen for 1.0 s": 10,
+   "The body was not seen for 0.7 s": 9,
+   "The body was not seen for 0.9 s": 7,
+   "The person did not move.": 5
+  }
+ },
+ "G 3 fps product": {
+  "fall": "27/77",
+  "lie_down": "3/13",
+  "sit_down": "5/21",
+  "stand_up": "4/16",
+  "walk": "22/62",
+  "fall+lie reasons": {
+   "The body was seen in only 3 frames": 9,
+   "The body was not seen for 1.0 s": 8,
+   "The body was not seen for 0.9 s": 5,
+   "The body was clearly visible only 39% of": 3
+  }
+ },
+ "G 2 fps round-3 check": {
+  "fall": "35/77",
+  "lie_down": "8/13",
+  "sit_down": "13/21",
+  "stand_up": "7/16",
+  "walk": "32/62",
+  "fall+lie reasons": {
+   "The body was not seen for 0.6 s": 18,
+   "The body was not seen for 1.0 s": 9,
+   "The person did not move.": 7,
+   "The body was not seen for 0.9 s": 5
+  }
+ },
+ "G 2 fps product": {
+  "fall": "31/77",
+  "lie_down": "3/13",
+  "sit_down": "11/21",
+  "stand_up": "7/16",
+  "walk": "39/62",
+  "fall+lie reasons": {
+   "The body was seen in only 2 frames": 17,
+   "The body was seen in only 3 frames": 11,
+   "The body was seen in only 1 frames": 3,
+   "The body was not seen for 1.4 s": 1
+  }
+ },
+ "C full fps round-3 check": {
+  "fall": "14/47",
+  "sit_down": "1/10",
+  "stand_up": "3/15",
+  "walk": "0/43",
+  "fall+lie reasons": {
+   "The body was not seen for 0.8 s": 5,
+   "The body was not seen for 0.7 s": 3,
+   "The body was not seen for 1.4 s": 2,
+   "The body was clearly visible only 69% of": 1
+  }
+ },
+ "C full fps product": {
+  "fall": "19/47",
+  "sit_down": "1/10",
+  "stand_up": "3/15",
+  "walk": "0/43",
+  "fall+lie reasons": {
+   "The body was not seen for 0.8 s": 5,
+   "The body was not seen for 0.7 s": 3,
+   "The body was not seen for 1.4 s": 2,
+   "The body was not seen for 1.5 s": 2
+  },
+  "fall+lie: unseen before Stop >0.6 s": "5/47"
+ },
+ "C 4 fps round-3 check": {
+  "fall": "27/47",
+  "sit_down": "6/10",
+  "stand_up": "4/15",
+  "walk": "16/43",
+  "fall+lie reasons": {
+   "The body was not seen for 0.8 s": 7,
+   "The body was not seen for 0.7 s": 7,
+   "The body was not seen for 1.0 s": 3,
+   "The body was clearly visible only 61% of": 2
+  }
+ },
+ "C 4 fps product": {
+  "fall": "31/47",
+  "sit_down": "6/10",
+  "stand_up": "5/15",
+  "walk": "17/43",
+  "fall+lie reasons": {
+   "The body was not seen for 0.8 s": 9,
+   "The body was not seen for 0.7 s": 7,
+   "The body was not seen for 1.0 s": 3,
+   "The body was not seen for 1.6 s": 3
+  }
+ },
+ "C 3 fps round-3 check": {
+  "fall": "30/47",
+  "sit_down": "6/10",
+  "stand_up": "11/15",
+  "walk": "14/43",
+  "fall+lie reasons": {
+   "The body was not seen for 0.7 s": 9,
+   "The body was not seen for 0.6 s": 4,
+   "The body was clearly visible only 52% of": 3,
+   "The body was clearly visible only 48% of": 3
+  }
+ },
+ "C 3 fps product": {
+  "fall": "21/47",
+  "sit_down": "6/10",
+  "stand_up": "9/15",
+  "walk": "17/43",
+  "fall+lie reasons": {
+   "The body was seen in only 2 frames": 4,
+   "The body was clearly visible only 52% of": 3,
+   "The body was seen in only 3 frames": 3,
+   "The body was not seen for 1.0 s": 3
+  }
+ },
+ "C 2 fps round-3 check": {
+  "fall": "31/47",
+  "sit_down": "8/10",
+  "stand_up": "7/15",
+  "walk": "17/43",
+  "fall+lie reasons": {
+   "The body was not seen for 0.6 s": 10,
+   "The person did not move.": 8,
+   "The body was not seen for 1.1 s": 5,
+   "The body was not seen for 1.0 s": 3
+  }
+ },
+ "C 2 fps product": {
+  "fall": "23/47",
+  "sit_down": "5/10",
+  "stand_up": "11/15",
+  "walk": "23/43",
+  "fall+lie reasons": {
+   "The body was seen in only 3 frames": 7,
+   "The body was seen in only 2 frames": 6,
+   "The body was seen in only 1 frames": 3,
+   "The body was not seen for 1.6 s": 3
+  }
+ }
+}

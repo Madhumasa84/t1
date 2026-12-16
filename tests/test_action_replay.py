@@ -86,7 +86,7 @@ def test_replay_reads_taught_actions_deterministically(tmp_path, monkeypatch):
     second = replay(tmp_path, monkeypatch, library, "second")
     assert first["actions"] == second["actions"]
     report = first["actions"]
-    assert report["encoder"] == "motion-features/1" and report["known_actions"] == ["squat", "wave"]
+    assert report["encoder"] == "motion-features/2" and report["known_actions"] == ["squat", "wave"]
     recognized = [item for item in report["intervals"] if item["state"] == "recognized"]
     assert [item["action"] for item in recognized] == ["wave", "squat"]
     assert recognized[0]["end_seconds"] <= recognized[1]["start_seconds"]

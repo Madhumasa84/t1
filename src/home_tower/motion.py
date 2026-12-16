@@ -2,8 +2,9 @@
 
 A buffer holds one segment's observations: (time, person box, 17 COCO joints or None). Times are the pipeline's own
 timestamps, so the frame rate may vary. A window of observations is resampled onto a regular grid by linear
-interpolation, per joint, only between two observations at most MAX_FILL_GAP apart in which the joint was visible:
-nothing is interpolated across a longer gap. Features are body-relative (mid-hip origin, torso-length units), so a
+interpolation, per joint, only between two observations in which the joint was visible and that are at most
+fill_gap(times) apart: MAX_FILL_GAP at the usual live rate, more when the camera itself delivers frames further apart,
+never more than MAX_BRIDGE_GAP. Nothing is interpolated across a longer gap. Features are body-relative (mid-hip origin, torso-length units), so a
 person's place in the room never enters them.
 """
 
@@ -29,6 +30,15 @@ ANGLES = ((L_SHOULDER, L_ELBOW, L_WRIST), (R_SHOULDER, R_ELBOW, R_WRIST), (L_HIP
           (R_HIP, R_KNEE, R_ANKLE), (L_SHOULDER, L_HIP, L_KNEE), (R_SHOULDER, R_HIP, R_KNEE))
 GRID_HZ = 10.0
 MAX_FILL_GAP = .6  # seconds: a pose missing for one or two live frames is bridged, a longer gap never is
+# A slower camera leaves its frames further apart, and a fixed gap then refused valid recordings (stage 13.3: at 2 fps
+# 37-48% of them). There a gap of BRIDGE_INTERVALS of the window's own typical interval between observations is bridged
+# too (one frame missed, with jitter), never longer than MAX_BRIDGE_GAP. At 4.2 fps and above nothing changes. Chosen
+# in checks/stage13_actions/low_fps.py; its recognition guard found 15 and 19 of 37 sit-downs and stand-ups at 2 and
+# 3 fps against 6 and 12 with the fixed gap, with no more than 0.2 more wrong intervals a minute at any rate.
+BRIDGE_INTERVALS = 2.5
+MAX_BRIDGE_GAP = 1.25  # seconds: a longer gap is the body not seen, at any frame rate
+MIN_POSES = 4  # observations with a pose that a demonstration needs, at any frame rate
+SLOW_CAMERA_HZ = 4.0  # below this many frames a second, a refusal says that the camera was slow
 BUFFER_SECONDS = 15.0
 MIN_BODY_JOINTS = 6  # of the 12 body joints, for a grid step to be readable
 MIN_READABLE_SHARE = .7
@@ -41,8 +51,20 @@ FEATURE_WEIGHTS = (("positions", 2 * len(BODY), 1.0), ("displacement", 2, .5), (
                    ("orientation", 2, 1.0), ("velocity", 2, .5), ("limb_speed", len(LIMB_ENDS), .25),
                    ("acceleration", 1, .1))
 STEP_FEATURES = sum(size for _, size, _ in FEATURE_WEIGHTS)
+# Movement segmentation: where one movement begins and ends in a segment's stream. Chosen on development subjects 1-3
+# of GMDCSA24 (checks/stage13_actions/action_eval.py --ablate).
+TRANSITION, MOVING = "transition", "moving"
+TRANSITION_ON, TRANSITION_OFF = .3, .15  # posture change a second that starts a transition, and that continues it
+MOVING_ON, MOVING_OFF = .9, .6  # torso lengths a second that start other movement, and that continue it
+MIN_MOVEMENT, MAX_MOVEMENT = .75, 5.0  # seconds: the shortest and the longest window read as one movement
+MOVEMENT_PAD = .2  # seconds kept on either side of a posture transition
+MOVEMENT_JOIN = .3  # seconds: a pause no longer than this does not end a movement
+SIGNAL_SMOOTHING = 3  # grid steps the movement signals are averaged over
+TRANSITION_LAG = 3  # grid steps either side over which a posture change is measured
 STYLE_FIELDS = ("duration_seconds", "mean_speed", "peak_speed", "peak_limb_speed", "smoothness", "vertical_amplitude",
-                "forward_lean_degrees", "lean_range_degrees", "knee_range_degrees", "time_to_peak")
+                "forward_lean_degrees", "lean_range_degrees", "knee_range_degrees", "time_to_peak", "limb_amplitude",
+                "arm_coordination", "arm_leg_coordination", "hand_preference")
+MIN_HAND_TRAVEL = .5  # torso lengths both wrists must travel together before one hand is said to be preferred
 
 
 @dataclass
@@ -124,6 +146,16 @@ class MotionBuffer:
         return tuple(sorted(label for label, count in counts.items() if count >= share * len(seen)))
 
 
+def fill_gap(times):
+    """The longest gap between observations at times (N,) that is bridged: MAX_FILL_GAP, or BRIDGE_INTERVALS of their
+    median interval when the frames themselves came further apart, but never more than MAX_BRIDGE_GAP. A pose missing
+    from frames that did arrive leaves the median as it is, so it is never bridged for longer."""
+    if len(times) < 2:
+        return MAX_FILL_GAP
+    interval = float(np.median(np.diff(times)))
+    return min(MAX_BRIDGE_GAP, max(MAX_FILL_GAP, BRIDGE_INTERVALS * interval))
+
+
 def resample(times, values, grid, max_gap=MAX_FILL_GAP):
     """values (N, ...) at times (N,), read at grid (G,): an exact observation, else the linear interpolation of the
     two around it when they are at most max_gap apart. NaN anywhere it can't be read, and NaN in either neighbour
@@ -184,6 +216,7 @@ class Steps:
     trunk: np.ndarray  # (G,) trunk inclination from upright, in units of pi
     knees: np.ndarray  # (G, 2) knee angles in units of pi
     limb_speed: np.ndarray  # (G, 4) wrist and ankle speeds in torso lengths a second
+    legs: np.ndarray = None  # (G,) how far the ankles are below the hips, in torso lengths
 
     @property
     def readable_share(self):
@@ -197,8 +230,9 @@ def read_steps(window, hz=GRID_HZ, start=None, end=None):
     grid = grid_for(window, hz, start, end)
     if len(grid) < 2:
         return None
-    joints = resample(window.times, visible_joints(window.joints), grid)
-    boxes = resample(window.times, window.boxes, grid)
+    gap = fill_gap(window.times)
+    joints = resample(window.times, visible_joints(window.joints), grid, gap)
+    boxes = resample(window.times, window.boxes, grid, gap)
     with _quiet():
         hips, shoulders = _midpoint(joints, L_HIP, R_HIP), _midpoint(joints, L_SHOULDER, R_SHOULDER)
         torso = np.linalg.norm(shoulders - hips, axis=1)
@@ -231,8 +265,9 @@ def read_steps(window, hz=GRID_HZ, start=None, end=None):
             positions.reshape(len(grid), -1), path, np.column_stack([angles, trunk]),
             np.column_stack([shoulder_width, aspect]), velocity, limb_speed, acceleration[:, None]], axis=1)
         readable = np.isfinite(joints[:, BODY, 0]).sum(axis=1) >= MIN_BODY_JOINTS
+        legs = np.nanmean(positions[:, [BODY.index(L_ANKLE), BODY.index(R_ANKLE)], 1], axis=1)
     features[~readable] = np.nan
-    return Steps(grid, features, readable, scale, path, trunk, angles[:, 2:4], limb_speed)
+    return Steps(grid, features, readable, scale, path, trunk, angles[:, 2:4], limb_speed, legs)
 
 
 def weights():
@@ -259,6 +294,154 @@ def is_still(steps):
     return bool(steps.readable.any()) and energy(steps) < STILL_SPEED
 
 
+@dataclass
+class Movement:
+    """One stretch of a segment in which the person moved. kind is TRANSITION when the posture changed (sitting down,
+    standing up, lying down, falling) and MOVING when the body or limbs moved without that (walking, waving)."""
+    kind: str
+    start: float
+    end: float
+
+    @property
+    def seconds(self):
+        return self.end - self.start
+
+
+def _smoothed(values, steps):
+    """The moving average over steps grid steps of the values that could be read; NaN where none could."""
+    known = np.isfinite(values)
+    kernel = np.ones(steps)
+    total = np.convolve(np.where(known, values, 0.0), kernel, "same")
+    count = np.convolve(known.astype(float), kernel, "same")
+    return np.where(count > 0, total / np.maximum(count, 1), np.nan)
+
+
+def movement_signals(steps):
+    """Two signals per grid step, 0 where they can't be read. energy: the faster of the body and its fastest wrist or
+    ankle, in torso lengths a second (joint velocities). transition: how fast the posture changes, a second, where
+    the posture is the trunk's inclination, the height of the hips above the ankles and the bend of the knees; a
+    walker's posture hardly changes, while someone sitting down changes all three."""
+    hz = 1 / (steps.grid[1] - steps.grid[0])
+    with _quiet():
+        body = np.linalg.norm(steps.features[:, -7:-5], axis=1)
+        limbs = np.nanmax(steps.limb_speed, axis=1)
+        energy = _smoothed(np.fmax(body, limbs), SIGNAL_SMOOTHING)
+        legs = steps.legs if steps.legs is not None else np.full(len(steps.grid), np.nan)
+        posture = np.stack([_smoothed(steps.trunk * 2, SIGNAL_SMOOTHING), _smoothed(legs / 2, SIGNAL_SMOOTHING),
+                            _smoothed(np.nanmean(steps.knees, axis=1), SIGNAL_SMOOTHING)], axis=1)
+    transition = np.zeros(len(steps.grid))
+    lag = TRANSITION_LAG
+    if len(posture) > 2 * lag:
+        change = (posture[2 * lag:] - posture[:-2 * lag]) * hz / (2 * lag)
+        transition[lag:-lag] = np.sqrt(np.nansum(change ** 2, axis=1))
+    return np.nan_to_num(energy), transition
+
+
+def _runs(mask):
+    """[first, last] index pairs of each run of True values."""
+    edges = np.flatnonzero(np.diff(np.r_[False, mask, False].astype(np.int8)))
+    return [[int(first), int(last) - 1] for first, last in zip(edges[::2], edges[1::2])]
+
+
+def _episodes(signal, on, off, join):
+    """Runs where the signal stays above off and somewhere exceeds on, joined across pauses of at most join steps."""
+    found = []
+    for first, last in _runs(signal > off):
+        if signal[first:last + 1].max() <= on:
+            continue
+        if found and first - found[-1][1] - 1 <= join:
+            found[-1][1] = last
+        else:
+            found.append([first, last])
+    return found
+
+
+def movements(steps):
+    """The movements in a window, in order and never overlapping. Posture transitions come first, each kept with
+    MOVEMENT_PAD around it and widened to MIN_MOVEMENT (less only where the window itself ends); what moves between
+    them is MOVING. Anything shorter than MIN_MOVEMENT is left out. A movement may be longer than MAX_MOVEMENT: the
+    reader takes its last MAX_MOVEMENT."""
+    if steps is None or len(steps.grid) < 2:
+        return []
+    grid = steps.grid
+    # The grid's rate without the rounding noise of its times: MIN_MOVEMENT is 7.5 steps at 10 Hz, and that noise
+    # alone decided whether the shortest movement was 7 steps (which no reader takes) or 8.
+    hz = round(1 / (grid[1] - grid[0]), 6)
+    energy, transition = movement_signals(steps)
+    last, join, pad = len(grid) - 1, int(round(MOVEMENT_JOIN * hz)), int(round(MOVEMENT_PAD * hz))
+    shortest = int(math.ceil(MIN_MOVEMENT * hz - 1e-9))
+    found, taken = [], np.zeros(len(grid), bool)
+
+    def add(spans, first, end, apart):
+        """Add [first, end] to spans in order, as part of the last one when it starts within apart steps of it."""
+        if spans and first <= spans[-1][1] + apart:
+            spans[-1][1] = max(spans[-1][1], end)
+        else:
+            spans.append([first, end])
+
+    padded, widened = [], []
+    for first, end in _episodes(transition, TRANSITION_ON, TRANSITION_OFF, join):
+        add(padded, max(0, first - pad), min(last, end + pad), 1)  # padded transitions that touch are one
+    for first, end in padded:
+        missing = shortest - (end - first)
+        if missing > 0:
+            first, end = max(0, first - missing // 2), min(last, end + missing - missing // 2)
+        add(widened, first, end, 0)  # and so are two short ones widened into each other
+    for first, end in widened:
+        found.append(Movement(TRANSITION, float(grid[first]), float(grid[end])))
+        taken[first:end + 1] = True
+    moving = np.zeros(len(grid), bool)
+    for first, end in _episodes(energy, MOVING_ON, MOVING_OFF, 0):
+        moving[first:end + 1] = True
+    moving &= ~taken
+    spans = []
+    for first, end in _runs(moving):
+        if spans and first - spans[-1][1] - 1 <= join and not taken[spans[-1][1]:first].any():
+            spans[-1][1] = end
+        else:
+            spans.append([first, end])
+    found += [Movement(MOVING, float(grid[first]), float(grid[end])) for first, end in spans if end - first >= shortest]
+    return sorted(found, key=lambda movement: movement.start)
+
+
+ONSET_CONTEXT = 2.0  # seconds before Record searched for where the recorded movement began
+
+
+@dataclass
+class Recorded:
+    """The movement a demonstration recording holds, found as the live reader finds movements: the one that overlaps
+    the recording longest, or None when nothing moved; count is how many movements the recording overlaps. Whether
+    a movement was cut short by Record or Stop is not judged: on the development clips people kept moving around the
+    labelled action, and whole and cut recordings looked alike (checks/stage13_actions/enrollment.py)."""
+    movement: Movement = None
+    count: int = 0
+
+
+def recorded_movement(window, start, stop):
+    """Find the movement in a recording from start to stop. window holds the person's observations from up to
+    ONSET_CONTEXT seconds before start until stop, so a movement's onset is found where it really was, not cut at
+    Record (round 3 found movements in the recording alone, and its trimmed recordings recognized worse)."""
+    steps = read_steps(window, end=stop)
+    if steps is None:
+        return Recorded()
+    found = [movement for movement in movements(steps) if movement.end > start and movement.start < stop]
+    if not found:
+        return Recorded()
+    return Recorded(max(found, key=lambda m: min(m.end, stop) - max(m.start, start)), len(found))
+
+
+def trimmed(window, found, start, stop):
+    """The recording from start to stop cut to its movement (within Record and Stop), which leaves out the time
+    taken to press the buttons; the whole recording when no movement was found or the cut holds one observation.
+    Stage 13.3: at the live rate this found as many sit-downs and stand-ups as untrimmed recordings with 1 s of
+    reaction time and twice as many with 2 s, with fewer wrong intervals (enrollment.py --part trim)."""
+    recorded = window.between(start, stop)
+    if found.movement is None:
+        return recorded
+    kept = recorded.between(max(start, found.movement.start), min(stop, found.movement.end))
+    return kept if len(kept.times) > 1 else recorded
+
+
 def window_vector(steps, parts=4):
     """The per-step features averaged over each of parts equal stretches of the window, then their spread: a fixed
     length vector that keeps the movement's shape over time. NaN where a feature was never readable."""
@@ -269,6 +452,15 @@ def window_vector(steps, parts=4):
                  for piece in pieces]
         spread = np.nanstd(features, axis=0)
     return np.concatenate(means + [spread])
+
+
+def _correlation(first, second, least=8):
+    """Pearson correlation of two speed profiles over the steps where both were seen; NaN with fewer than least
+    such steps or when either never changes."""
+    both = np.isfinite(first) & np.isfinite(second)
+    if both.sum() < least or np.std(first[both]) < 1e-6 or np.std(second[both]) < 1e-6:
+        return math.nan
+    return float(np.corrcoef(first[both], second[both])[0, 1])
 
 
 def style_statistics(steps, duration):
@@ -287,6 +479,13 @@ def style_statistics(steps, duration):
         vertical = steps.center[readable, 1]
         trunk = steps.trunk[readable] * 180
         knees = steps.knees[readable] * 180
+        # Wrists and ankles relative to the body: how far they reach, whether they move together, and which hand.
+        ends = steps.features[:, :2 * len(BODY)].reshape(len(steps.grid), len(BODY), 2)[
+            :, [BODY.index(joint) for joint in LIMB_ENDS]]
+        reach = np.linalg.norm(np.nanpercentile(ends[readable], 95, axis=0)
+                               - np.nanpercentile(ends[readable], 5, axis=0), axis=1) if readable.any() else None
+        relative = np.linalg.norm(np.gradient(ends, 1 / GRID_HZ, axis=0), axis=2)[readable]
+        travel = np.nansum(relative[:, :2], axis=0) / GRID_HZ  # left and right wrist, torso lengths
         values = {
             "duration_seconds": duration,
             "mean_speed": np.nanmean(speed),
@@ -301,8 +500,15 @@ def style_statistics(steps, duration):
             if np.isfinite(knees).any() else math.nan,
             "time_to_peak": float(np.nanargmax(speed)) / max(1, len(speed) - 1)
             if np.isfinite(speed).any() else math.nan,
+            "limb_amplitude": np.nanmax(reach) if reach is not None and np.isfinite(reach).any() else math.nan,
+            "arm_coordination": _correlation(relative[:, 0], relative[:, 1]),
+            "arm_leg_coordination": _correlation(np.nanmean(relative[:, :2], axis=1),
+                                                 np.nanmean(relative[:, 2:], axis=1)),
+            # -1 the left hand did all the moving, +1 the right. The pose model names the person's own sides.
+            "hand_preference": (travel[1] - travel[0]) / travel.sum() if travel.sum() >= MIN_HAND_TRAVEL
+            else math.nan,
         }
-    return {key: (round(float(value), 4) if value is not None and math.isfinite(value) else None)
+    return {key: (round(float(value), 4) + 0.0 if value is not None and math.isfinite(value) else None)
             for key, value in values.items()}
 
 
@@ -312,34 +518,50 @@ class Quality:
     longest_gap: float
     moving: bool
     duration: float
+    allowed_gap: float = MAX_FILL_GAP
+    poses: int = MIN_POSES
+    frame_rate: float = None  # the camera's frames a second while the person was seen (median interval), or None
 
     def problems(self, min_seconds=.4, max_seconds=15.0):
         """Why a window can't serve as a demonstration, as plain sentences (empty when it can)."""
         found = []
+        slow = self.frame_rate is not None and self.frame_rate < SLOW_CAMERA_HZ
+        camera = f" The camera was processing about {self.frame_rate:.1f} frames a second." if slow else ""
         if self.duration < min_seconds:
             found.append(f"It lasted {self.duration:.1f} s; record at least {min_seconds:g} s.")
         if self.duration > max_seconds:
             found.append(f"It lasted {self.duration:.1f} s; keep it under {max_seconds:g} s.")
-        if self.longest_gap > MAX_FILL_GAP:
-            found.append(f"The body was not seen for {self.longest_gap:.1f} s in the middle.")
-        if self.readable_share < MIN_READABLE_SHARE:
+        if self.poses < MIN_POSES:
+            found.append(f"The body was seen in only {self.poses} frames; at least {MIN_POSES} are needed.{camera}")
+        elif self.longest_gap > self.allowed_gap:
+            found.append(f"The body was not seen for {self.longest_gap:.1f} s during the recording.{camera}")
+        if self.poses >= MIN_POSES and self.readable_share < MIN_READABLE_SHARE:
             found.append(f"The body was clearly visible only {self.readable_share:.0%} of the time.")
-        if not self.moving:
+        if self.poses >= MIN_POSES and not self.moving:
             found.append("The person did not move.")
         return found
 
 
-def quality(window):
-    """How well a window shows its person."""
-    posed = np.isfinite(window.joints[:, 0, 0]) if len(window.times) else np.zeros(0, bool)
+def quality(window, start=None, end=None):
+    """How well a window shows its person over the recording from start to end (default its first and last
+    observation): a gap counts from the recording's own start and to its end, so a person who left view before Stop,
+    or was first seen late, is not judged on the part they were seen in alone. Visibility and movement are read
+    between the first and last observations, so a slow camera's first frame arriving after Record costs nothing."""
+    start = window.times[0] if start is None or not len(window.times) else min(start, window.times[0])
+    end = window.times[-1] if end is None or not len(window.times) else max(end, window.times[-1])
+    if not len(window.times):
+        return Quality(0.0, 0.0, False, 0.0, MAX_FILL_GAP, 0, None)
+    posed = np.isfinite(window.joints[:, 0, 0])
     times = window.times[posed]
     gaps = np.diff(times) if len(times) > 1 else np.zeros(0)
-    edge_gaps = [times[0] - window.times[0], window.times[-1] - times[-1]] if len(times) else [window.duration]
+    edge_gaps = [times[0] - start, end - times[-1]] if len(times) else [end - start]
     steps = read_steps(window)
+    interval = float(np.median(np.diff(window.times))) if len(window.times) > 1 else 0.0
     return Quality(readable_share=steps.readable_share if steps is not None else 0.0,
                    longest_gap=float(max([*gaps, *edge_gaps, 0.0])),
                    moving=steps is not None and bool(steps.readable.any()) and not is_still(steps),
-                   duration=window.duration)
+                   duration=float(end - start), allowed_gap=fill_gap(window.times), poses=int(posed.sum()),
+                   frame_rate=1 / interval if interval > 0 else None)
 
 
 def pack_window(window):

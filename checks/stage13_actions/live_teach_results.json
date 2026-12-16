@@ -1,41 +1,45 @@
 {
  "clip_order": {
-  "encoder": "stgcnpp-ntu60-2d/1+86e1e77a",
+  "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
   "teaching_recordings": 10,
-  "taught": 9,
-  "refused_as_unusable": 0,
+  "taught": 7,
+  "refused_as_unusable": 2,
   "not_recorded": 0,
   "warned_looks_like_another_action": 0,
   "demonstrations_by_action": {
    "sit down": 5,
-   "stand up": 4
+   "stand up": 2
   },
   "taught_from_subjects": [
    "1",
    "2"
   ],
-  "teaching_frames_per_second": 5.58,
+  "teaching_frames_per_second": 4.56,
   "held_out_clips": 6,
   "held_out_clips_with_neither_action": 3,
-  "test_frames_per_second": 5.78,
+  "test_frames_per_second": 3.88,
   "labelled_actions_found": {
    "sit down": "0 of 4",
    "stand up": "0 of 2"
   },
   "recognized_intervals": 1,
   "recognized_intervals_wrong": 1,
-  "unfamiliar_movement_intervals": 10,
-  "problems_of_refused_recordings": []
+  "unfamiliar_movement_intervals": 6,
+  "problems_of_refused_recordings": [
+   "The body was clearly visible only 50% of the time.",
+   "The body was not seen for 0.7 s in the middle.",
+   "The body was not seen for 1.3 s in the middle."
+  ]
  },
  "each_subject_in_turn": {
-  "encoder": "stgcnpp-ntu60-2d/1+86e1e77a",
+  "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
   "teaching_recordings": 10,
-  "taught": 9,
-  "refused_as_unusable": 0,
+  "taught": 7,
+  "refused_as_unusable": 2,
   "not_recorded": 0,
   "warned_looks_like_another_action": 0,
   "demonstrations_by_action": {
-   "sit down": 5,
+   "sit down": 3,
    "stand up": 4
   },
   "taught_from_subjects": [
@@ -43,17 +47,23 @@
    "2",
    "3"
   ],
-  "teaching_frames_per_second": 5.87,
+  "teaching_frames_per_second": 3.0,
   "held_out_clips": 6,
   "held_out_clips_with_neither_action": 3,
-  "test_frames_per_second": 5.92,
+  "test_frames_per_second": 4.02,
   "labelled_actions_found": {
-   "sit down": "0 of 4",
+   "sit down": "1 of 4",
    "stand up": "0 of 2"
   },
-  "recognized_intervals": 1,
+  "recognized_intervals": 2,
   "recognized_intervals_wrong": 1,
-  "unfamiliar_movement_intervals": 11,
-  "problems_of_refused_recordings": []
+  "unfamiliar_movement_intervals": 6,
+  "problems_of_refused_recordings": [
+   "It lasted 0.0 s; record at least 0.4 s.",
+   "The body was clearly visible only 0% of the time.",
+   "The body was clearly visible only 48% of the time.",
+   "The body was not seen for 0.7 s in the middle.",
+   "The person did not move."
+  ]
  }
 }

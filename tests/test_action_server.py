@@ -41,7 +41,7 @@ def test_off_by_default_and_turned_on_from_the_page(preview_server):
     assert httpd.preview.action_tracker is None and person(httpd)["action"] is None
     assert call(httpd, "/actions/record", {"segment": person(httpd)["segment"]})[0] == 400
     assert call(httpd, "/actions/settings", {"enabled": True})[0] == 200
-    assert call(httpd, "/actions")[1]["encoder"] == "motion-features/1"
+    assert call(httpd, "/actions")[1]["encoder"] == "motion-features/2"
     assert call(httpd, "/actions/settings", {"enabled": False})[1]["enabled"] is False
     assert httpd.preview.action_tracker is None and httpd.preview.action_library is None
 
@@ -120,6 +120,32 @@ def test_bad_recordings_are_refused(learning):
     status, reply = call(httpd, "/actions/record/stop", {})
     assert status == 400 and "record again" in reply["error"]
     assert call(httpd, "/actions/record", {"segment": segment})[0] == 400  # that segment ended
+
+
+def test_low_frame_rate_recording_is_accepted_and_its_quality_shown(learning):
+    httpd, show = learning
+    show(httpd, [(1, BOX)], 2.0, joints=moving(wave), step=.4)  # the server processes 2.5 frames a second
+    assert call(httpd, "/actions")[1]["frame_rate"] == pytest.approx(2.5)
+    assert call(httpd, "/actions")[1]["in_view"] == [{"segment": person(httpd)["segment"], "profile": None}]
+    assert call(httpd, "/actions/record", {"segment": person(httpd)["segment"]})[0] == 200
+    show(httpd, [(1, BOX)], 3.0, joints=moving(squat), step=.4)
+    status, summary = call(httpd, "/actions/record/stop", {})
+    assert status == 200 and summary["problems"] == [], summary  # refused before stage 13.3: gaps over 0.6 s
+    quality = summary["quality"]
+    assert quality["frame_rate"] == pytest.approx(2.5) and quality["poses"] >= 7 and quality["visible"] >= .7
+    assert quality["movement"] is not None and quality["movements"] >= 1
+    assert 0 < quality["kept_seconds"] <= summary["seconds"]  # taught: the movement, cut from the recording
+    assert call(httpd, "/actions/teach", {"name": "squat", "approved": True})[0] == 200
+
+
+def test_a_person_who_leaves_before_stop_is_refused(learning):
+    httpd, show = learning
+    show(httpd, [(1, BOX)], 1.0, joints=moving(wave), step=.1)
+    assert call(httpd, "/actions/record", {"segment": person(httpd)["segment"]})[0] == 200
+    show(httpd, [(1, BOX)], 1.5, joints=moving(squat), step=.1)
+    show(httpd, [], 1.5, step=.1)  # out of view, though the segment has not ended yet
+    status, summary = call(httpd, "/actions/record/stop", {})
+    assert status == 400 or any("not seen" in problem for problem in summary["problems"]), summary
 
 
 @pytest.mark.parametrize("path, body", [

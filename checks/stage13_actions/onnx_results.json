@@ -1,0 +1,57 @@
+{
+  "onnx": "1.23.2",
+  "onnxruntime": "1.23.2",
+  "torch": "2.14.1+cpu",
+  "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
+  "segments_embedded": 413,
+  "file_megabytes": 5.65,
+  "embeddings": {
+    "largest_absolute_difference": 1.1444091796875e-05,
+    "lowest_cosine_similarity": 0.9999999999963776,
+    "typical_magnitude": 0.5561
+  },
+  "latency_ms_one_thread": {
+    "one_window": {
+      "torch": {
+        "median": 203.91,
+        "p90": 275.29
+      },
+      "onnx": {
+        "median": 108.52,
+        "p90": 137.23
+      }
+    },
+    "three_windows": {
+      "torch": {
+        "median": 491.01,
+        "p90": 637.77
+      },
+      "onnx": {
+        "median": 295.0,
+        "p90": 368.13
+      }
+    }
+  },
+  "held_out_person": {
+    "torch": {
+      "known_recognized_correctly": 0.526,
+      "known_recognized_wrongly": 0.079,
+      "closed_set_accuracy": 0.763,
+      "unknown_auroc_other": 0.885,
+      "unknown_auroc_static": 0.903,
+      "false_acceptance_other": 0.143,
+      "false_acceptance_static": 0.1
+    },
+    "onnx": {
+      "known_recognized_correctly": 0.526,
+      "known_recognized_wrongly": 0.079,
+      "closed_set_accuracy": 0.763,
+      "unknown_auroc_other": 0.885,
+      "unknown_auroc_static": 0.903,
+      "false_acceptance_other": 0.143,
+      "false_acceptance_static": 0.1
+    },
+    "segments": 92,
+    "readings_that_differ": 0
+  }
+}

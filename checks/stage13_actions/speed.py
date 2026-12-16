@@ -1,11 +1,14 @@
 """Processing speed and memory of the real pipeline with and without action learning, one configuration per process.
 
     .venv/bin/python checks/stage13_actions/speed.py VIDEO --actions none|features|stgcnpp --mode replay|live
+    .venv/bin/python checks/stage13_actions/speed.py VIDEO --actions features|stgcnpp --mode paired
 
 replay runs compare_video's single-view pipeline over the whole video (decoding, both models, every stage, writing the
 annotated video). live feeds the video's frames, as fast as they are processed, to the live server's CameraPreview,
 which reads actions on its worker thread. With actions on, the library holds every action demonstration of GMDCSA24
-development subjects 1-3, stored through the history file as the page would. Prints one JSON line.
+development subjects 1-3, stored through the history file as the page would. paired is live with action learning
+turned on and off in alternating blocks of frames within one process, for a machine whose speed changes from one
+minute to the next: separate runs then differ by more than action learning costs. Prints one JSON line.
 Run one at a time: the models use every core.
 """
 
@@ -13,6 +16,7 @@ import argparse
 import json
 from pathlib import Path
 import resource
+import statistics
 import sys
 import tempfile
 import time
@@ -90,18 +94,68 @@ def live(source, folder, choice, limit):
     return result
 
 
+def paired(source, folder, choice, limit, block=60, settle=5):
+    """Live, with action learning on in every other block of frames. The video plays over and over at its own speed,
+    as a camera would show it: each frame sent is the one due by the clock, so people move at their real speed
+    however slowly the frames are processed. The first settle frames of a block (a new tracker, an empty buffer) are
+    not timed, and neither is turning action learning on or off."""
+    capture = cv2.VideoCapture(str(source))
+    video_fps, frames = capture.get(cv2.CAP_PROP_FPS), []
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        height, width = frame.shape[:2]
+        frame = cv2.resize(frame, (640, max(2, 2 * round(height * 640 / width / 2))), interpolation=cv2.INTER_AREA)
+        frames.append(cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 90])[1])
+    history = presence.PresenceHistory(folder / "history.sqlite3")
+    preview = camera_server.CameraPreview(video.POSE_GATE_MODEL, history, presence.DEFAULT_GRACE,
+                                          action_encoder=choice)
+    session = str(uuid.uuid4())
+    preview.annotate(session, cv2.imdecode(frames[0], cv2.IMREAD_COLOR))  # the first frame starts the session
+    seconds, readings, on, clock = {True: [], False: []}, 0, True, time.perf_counter()
+    for index in range(limit):
+        if index % block == 0:
+            if preview.action_tracker is not None:
+                readings += preview.action_tracker.evaluations
+            on = not on
+            preview.set_actions_enabled(on)
+        frame = cv2.imdecode(frames[int((time.perf_counter() - clock) * video_fps) % len(frames)], cv2.IMREAD_COLOR)
+        started = time.perf_counter()
+        preview.annotate(session, frame)
+        if index % block >= settle:
+            seconds[on].append(time.perf_counter() - started)
+    if preview.action_tracker is not None:
+        readings += preview.action_tracker.evaluations
+    preview.disconnect()
+    if preview.action_worker is not None:
+        preview.action_worker.stop()
+    history.db.close()
+    rate = {state: len(times) / sum(times) for state, times in seconds.items()}
+    return {"frames_with_actions": len(seconds[True]), "frames_without": len(seconds[False]),
+            "fps_with_actions": round(rate[True], 2), "fps_without": round(rate[False], 2),
+            "fps_change": round(rate[True] / rate[False] - 1, 3),
+            "median_frame_ms_with_actions": round(1000 * statistics.median(seconds[True]), 1),
+            "median_frame_ms_without": round(1000 * statistics.median(seconds[False]), 1),
+            "action_readings": readings,
+            "action_readings_per_second": round(readings / max(1e-9, sum(seconds[True])), 2)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("video", type=Path)
     parser.add_argument("--actions", choices=("none", "features", "stgcnpp"), required=True)
-    parser.add_argument("--mode", choices=("replay", "live"), required=True)
-    parser.add_argument("--frames", type=int, default=300, help="frames to time in live mode")
+    parser.add_argument("--mode", choices=("replay", "live", "paired"), required=True)
+    parser.add_argument("--frames", type=int, default=300, help="frames to send in live and paired mode")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         demonstrations = teach(folder / "history.sqlite3") if args.actions != "none" else 0
-        result = replay(args.video, folder, args.actions) if args.mode == "replay" else \
-            live(args.video, folder, args.actions, args.frames)
+        if args.mode == "paired" and args.actions == "none":
+            parser.error("--mode paired compares action learning with none: choose features or stgcnpp")
+        result = {"replay": lambda: replay(args.video, folder, args.actions),
+                  "live": lambda: live(args.video, folder, args.actions, args.frames),
+                  "paired": lambda: paired(args.video, folder, args.actions, args.frames)}[args.mode]()
     print(json.dumps({"video": args.video.name, "mode": args.mode, "actions": args.actions,
                       "demonstrations": demonstrations, **result,
                       "max_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)}))

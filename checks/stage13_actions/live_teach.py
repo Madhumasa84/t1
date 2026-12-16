@@ -23,8 +23,10 @@ interval counts as wrong when it overlaps no labelled segment of its action.
 The timing differs a little on every run, so there is no --check; the results file records one run.
 """
 
+import argparse
 from datetime import datetime, timedelta, timezone
 import json
+import shutil
 from pathlib import Path
 import signal
 import subprocess
@@ -123,13 +125,20 @@ def choose(segments, label, mixed):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--results", type=Path, default=RESULTS, help="where to write the results")
+    parser.add_argument("--keep-history", type=Path, metavar="FOLDER",
+                        help="copy each run's history file here (outside Git: it holds derived pose sequences), so "
+                             "the demonstrations the server stored can be read again offline")
+    args = parser.parse_args()
     segments, _, _ = dataset.load(labels=dataset.ACTIONS + dataset.STATIC + dataset.OTHER)
-    RESULTS.write_text(json.dumps({mode: rehearse(segments, mode == "each_subject_in_turn")
-                                   for mode in ("clip_order", "each_subject_in_turn")}, indent=1) + "\n")
-    print(RESULTS.read_text())
+    args.results.write_text(json.dumps({mode: rehearse(segments, mode == "each_subject_in_turn", args.keep_history
+                                                       and args.keep_history / f"live_history_{mode}.sqlite3")
+                                        for mode in ("clip_order", "each_subject_in_turn")}, indent=1) + "\n")
+    print(args.results.read_text())
 
 
-def rehearse(segments, mixed):
+def rehearse(segments, mixed, keep=None):
     teach = [segment for label in TAUGHT for segment in choose(segments, label, mixed)]
     test_clips = sorted({s.clip for s in segments if s.subject in dataset.TEST_SUBJECTS and s.label in TAUGHT})
     neither = sorted({s.clip for s in segments if s.subject in dataset.TEST_SUBJECTS} - set(test_clips))[:NEITHER_CLIPS]
@@ -190,6 +199,9 @@ def rehearse(segments, mixed):
         finally:
             server.send_signal(signal.SIGINT)
             server.wait(30)
+        if keep:
+            keep.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(Path(folder) / "history.sqlite3", keep)
 
     def clip_seconds(entry, clip):
         start = datetime.fromisoformat(entry["started_at_utc"].replace("Z", "+00:00"))
@@ -239,6 +251,9 @@ def rehearse(segments, mixed):
         "problems_of_refused_recordings": sorted({problem for item in taught if isinstance(item.get("stop"), dict)
                                                   for problem in item["stop"].get("problems", [])}),
     }
+    if keep:
+        summary["history_kept"] = str(keep)
+        summary["test_clips"] = test_clips + neither
     print(json.dumps(summary), flush=True)
     return summary
 

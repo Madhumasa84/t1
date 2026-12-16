@@ -1,0 +1,371 @@
+{
+ "completeness": {
+  "Record 0.4 s late, 4 Hz": {
+   "recordings": 93,
+   "no movement found": 5,
+   "movement began before Record, s (10/25/50/75/90th percentile)": [
+    0.06,
+    0.48,
+    0.86,
+    1.52,
+    1.83
+   ],
+   "movement ended before Stop, s (same)": [
+    0.1,
+    0.1,
+    0.25,
+    0.4,
+    1.03
+   ],
+   "began over 0.3 s before Record": 72,
+   "ended within 0.3 s of Stop": 58,
+   "more than one movement": 9
+  },
+  "Record 0.4 s late, full rate": {
+   "recordings": 93,
+   "no movement found": 3,
+   "movement began before Record, s (10/25/50/75/90th percentile)": [
+    0.01,
+    0.48,
+    0.82,
+    1.57,
+    1.82
+   ],
+   "movement ended before Stop, s (same)": [
+    0.1,
+    0.1,
+    0.1,
+    0.5,
+    1.21
+   ],
+   "began over 0.3 s before Record": 77,
+   "ended within 0.3 s of Stop": 59,
+   "more than one movement": 12
+  },
+  "Stop 0.4 s early, 4 Hz": {
+   "recordings": 54,
+   "no movement found": 3,
+   "movement began before Record, s (10/25/50/75/90th percentile)": [
+    -0.3,
+    -0.14,
+    0.18,
+    0.97,
+    1.77
+   ],
+   "movement ended before Stop, s (same)": [
+    0.1,
+    0.15,
+    0.2,
+    0.75,
+    1.2
+   ],
+   "began over 0.3 s before Record": 22,
+   "ended within 0.3 s of Stop": 33,
+   "more than one movement": 7
+  },
+  "Stop 0.4 s early, full rate": {
+   "recordings": 54,
+   "no movement found": 2,
+   "movement began before Record, s (10/25/50/75/90th percentile)": [
+    -0.4,
+    -0.1,
+    0.18,
+    1.05,
+    1.77
+   ],
+   "movement ended before Stop, s (same)": [
+    0.1,
+    0.1,
+    0.1,
+    0.23,
+    1.19
+   ],
+   "began over 0.3 s before Record": 22,
+   "ended within 0.3 s of Stop": 40,
+   "more than one movement": 8
+  },
+  "whole (0.3 s margins), 4 Hz": {
+   "recordings": 54,
+   "no movement found": 2,
+   "movement began before Record, s (10/25/50/75/90th percentile)": [
+    -0.52,
+    -0.17,
+    0.13,
+    0.76,
+    1.77
+   ],
+   "movement ended before Stop, s (same)": [
+    0.1,
+    0.1,
+    0.3,
+    0.73,
+    1.39
+   ],
+   "began over 0.3 s before Record": 19,
+   "ended within 0.3 s of Stop": 30,
+   "more than one movement": 11
+  },
+  "whole (0.3 s margins), full rate": {
+   "recordings": 54,
+   "no movement found": 0,
+   "movement began before Record, s (10/25/50/75/90th percentile)": [
+    -0.76,
+    -0.19,
+    0.1,
+    0.9,
+    1.77
+   ],
+   "movement ended before Stop, s (same)": [
+    0.1,
+    0.1,
+    0.1,
+    0.6,
+    1.24
+   ],
+   "began over 0.3 s before Record": 20,
+   "ended within 0.3 s of Stop": 34,
+   "more than one movement": 13
+  }
+ },
+ "trim": {
+  "label-cut": {
+   "event_recall": 0.593,
+   "interval_precision": 0.7,
+   "event_f1": 0.642,
+   "wrong_per_minute": 2.456,
+   "short_recall": 0.529,
+   "sit_stand_found": "26/37",
+   "recall_by_action": {
+    "walk": "19/62",
+    "sit_down": "13/21",
+    "stand_up": "13/16",
+    "lie_down": "3/13",
+    "fall": "64/77"
+   },
+   "sit_stand_outcomes": {
+    "found": 26,
+    "read unknown": 7,
+    "read as fall": 2,
+    "read as stand_up": 1,
+    "recognized by a reading, no interval": 1
+   },
+   "median_demonstration_seconds": 1.68
+  },
+  "recorded +1 s": {
+   "event_recall": 0.524,
+   "interval_precision": 0.628,
+   "event_f1": 0.571,
+   "wrong_per_minute": 3.121,
+   "short_recall": 0.49,
+   "sit_stand_found": "19/37",
+   "recall_by_action": {
+    "walk": "22/62",
+    "sit_down": "7/21",
+    "stand_up": "12/16",
+    "lie_down": "1/13",
+    "fall": "57/77"
+   },
+   "sit_stand_outcomes": {
+    "found": 19,
+    "read as walk": 8,
+    "read unknown": 6,
+    "recognized by a reading, no interval": 2,
+    "read as fall": 2
+   },
+   "median_demonstration_seconds": 3.62
+  },
+  "recorded +1 s, trimmed": {
+   "event_recall": 0.487,
+   "interval_precision": 0.667,
+   "event_f1": 0.563,
+   "wrong_per_minute": 2.456,
+   "short_recall": 0.412,
+   "sit_stand_found": "18/37",
+   "recall_by_action": {
+    "walk": "24/62",
+    "sit_down": "9/21",
+    "stand_up": "9/16",
+    "lie_down": "3/13",
+    "fall": "47/77"
+   },
+   "sit_stand_outcomes": {
+    "found": 18,
+    "read unknown": 9,
+    "read as walk": 4,
+    "read as fall": 3,
+    "recognized by a reading, no interval": 2,
+    "read as lie_down": 1
+   },
+   "median_demonstration_seconds": 2.2
+  },
+  "recorded +1 s, trimmed with context": {
+   "event_recall": 0.561,
+   "interval_precision": 0.712,
+   "event_f1": 0.628,
+   "wrong_per_minute": 2.251,
+   "short_recall": 0.51,
+   "sit_stand_found": "19/37",
+   "recall_by_action": {
+    "walk": "26/62",
+    "sit_down": "11/21",
+    "stand_up": "8/16",
+    "lie_down": "2/13",
+    "fall": "59/77"
+   },
+   "sit_stand_outcomes": {
+    "found": 19,
+    "read unknown": 7,
+    "recognized by a reading, no interval": 4,
+    "read as walk": 3,
+    "read as fall": 2,
+    "read as lie_down": 2
+   },
+   "median_demonstration_seconds": 1.62
+  },
+  "recorded +2 s": {
+   "event_recall": 0.307,
+   "interval_precision": 0.448,
+   "event_f1": 0.364,
+   "wrong_per_minute": 3.53,
+   "short_recall": 0.324,
+   "sit_stand_found": "8/37",
+   "recall_by_action": {
+    "walk": "24/62",
+    "sit_down": "0/21",
+    "stand_up": "8/16",
+    "lie_down": "0/13",
+    "fall": "26/77"
+   },
+   "sit_stand_outcomes": {
+    "read unknown": 12,
+    "read as walk": 10,
+    "found": 8,
+    "recognized by a reading, no interval": 4,
+    "read as lie_down": 2,
+    "read as fall": 1
+   },
+   "median_demonstration_seconds": 4.72
+  },
+  "recorded +2 s, trimmed": {
+   "event_recall": 0.418,
+   "interval_precision": 0.615,
+   "event_f1": 0.498,
+   "wrong_per_minute": 2.661,
+   "short_recall": 0.382,
+   "sit_stand_found": "14/37",
+   "recall_by_action": {
+    "walk": "22/62",
+    "sit_down": "3/21",
+    "stand_up": "11/16",
+    "lie_down": "3/13",
+    "fall": "40/77"
+   },
+   "sit_stand_outcomes": {
+    "found": 14,
+    "read unknown": 10,
+    "read as walk": 9,
+    "read as fall": 3,
+    "recognized by a reading, no interval": 1
+   },
+   "median_demonstration_seconds": 2.5
+  },
+  "recorded +2 s, trimmed with context": {
+   "event_recall": 0.55,
+   "interval_precision": 0.745,
+   "event_f1": 0.633,
+   "wrong_per_minute": 1.893,
+   "short_recall": 0.51,
+   "sit_stand_found": "15/37",
+   "recall_by_action": {
+    "walk": "28/62",
+    "sit_down": "12/21",
+    "stand_up": "3/16",
+    "lie_down": "2/13",
+    "fall": "59/77"
+   },
+   "sit_stand_outcomes": {
+    "found": 15,
+    "read unknown": 10,
+    "read as walk": 5,
+    "recognized by a reading, no interval": 4,
+    "read as lie_down": 2,
+    "read as fall": 1
+   },
+   "median_demonstration_seconds": 1.66
+  }
+ },
+ "diversity": {
+  "2 per action, one other person": {
+   "sit_stand_found_mean": 9.4,
+   "sit_stand_found_range": [
+    4,
+    14
+   ],
+   "of": "37",
+   "event_recall_mean": 0.29,
+   "event_f1_mean": 0.403,
+   "wrong_per_minute_mean": 1.33,
+   "people_per_action_mean": 1.0
+  },
+  "2 per action, different people in turn": {
+   "sit_stand_found_mean": 9.4,
+   "sit_stand_found_range": [
+    4,
+    13
+   ],
+   "of": "37",
+   "event_recall_mean": 0.234,
+   "event_f1_mean": 0.337,
+   "wrong_per_minute_mean": 1.4,
+   "people_per_action_mean": 2.0
+  },
+  "2 per action, random": {
+   "sit_stand_found_mean": 9.6,
+   "sit_stand_found_range": [
+    6,
+    14
+   ],
+   "of": "37",
+   "event_recall_mean": 0.259,
+   "event_f1_mean": 0.372,
+   "wrong_per_minute_mean": 1.32,
+   "people_per_action_mean": 1.72
+  },
+  "4 per action, one other person": {
+   "sit_stand_found_mean": 17.4,
+   "sit_stand_found_range": [
+    13,
+    21
+   ],
+   "of": "37",
+   "event_recall_mean": 0.319,
+   "event_f1_mean": 0.419,
+   "wrong_per_minute_mean": 2.03,
+   "people_per_action_mean": 1.0
+  },
+  "4 per action, different people in turn": {
+   "sit_stand_found_mean": 14.4,
+   "sit_stand_found_range": [
+    11,
+    17
+   ],
+   "of": "37",
+   "event_recall_mean": 0.336,
+   "event_f1_mean": 0.45,
+   "wrong_per_minute_mean": 1.47,
+   "people_per_action_mean": 3.0
+  },
+  "4 per action, random": {
+   "sit_stand_found_mean": 14.0,
+   "sit_stand_found_range": [
+    10,
+    18
+   ],
+   "of": "37",
+   "event_recall_mean": 0.34,
+   "event_f1_mean": 0.458,
+   "wrong_per_minute_mean": 1.41,
+   "people_per_action_mean": 2.39
+  }
+ }
+}

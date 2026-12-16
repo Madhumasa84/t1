@@ -1,16 +1,24 @@
-"""Stage 13 action-learning evaluation on real pipeline poses of GMDCSA24 (4 people, 160 separate recordings).
+"""Stage 13 action-learning evaluation on real pipeline poses: GMDCSA24 (4 people, 160 separate recordings) and
+CAUCAFall (10 other people, 100 recordings).
 
     .venv/bin/python checks/stage13_actions/action_eval.py --calibrate   choose thresholds on subjects 1-3 only
+    .venv/bin/python checks/stage13_actions/action_eval.py --ablate      one setting at a time, subjects 1-3 only;
+                                                                         writes ablation_results.json
     .venv/bin/python checks/stage13_actions/action_eval.py --run         every protocol; writes results.json
     .venv/bin/python checks/stage13_actions/action_eval.py --check       rerun and compare with results.json
     .venv/bin/python checks/stage13_actions/action_eval.py --timing      measure the timing keys again, alone
+    .venv/bin/python checks/stage13_actions/action_eval.py --fresh       CAUCAFall, settings frozen; writes
+                                                                         fresh_results.json
 
 Timings depend on what else the machine runs: --timing remeasures them (nothing else changes) and writes them into
 results.json. Run it with nothing else busy.
 
-Subjects 1-3 are development data: every threshold and setting was chosen on them by --calibrate. Subject 4 is the
-held-out person, never used to choose anything. A recording (clip) is never split across training and test.
-Approach C needs the ST-GCN++ checkpoint (see stgcn.py); without it, C and the protocols built on it are skipped.
+GMDCSA24's subjects 1-3 are development data: every threshold and setting was chosen on them, by --calibrate and
+--ablate. Subject 4 was the held-out person of the first round; the second round's settings were chosen after its
+first-round results were known, so its numbers are a comparison with that round, not a clean test. CAUCAFall is the
+clean test of the second round: no setting was chosen on it (--fresh needs fetch_caucafall.py and its pose cache).
+A recording (clip) is never split across training and test. Approach C needs the ST-GCN++ checkpoint (see
+stgcn.py); without it, C and the protocols built on it are skipped.
 """
 
 import argparse
@@ -22,6 +30,7 @@ import resource
 import sys
 import tempfile
 import time
+import warnings
 
 import numpy as np
 
@@ -32,6 +41,8 @@ from home_tower import actions, motion  # noqa: E402
 from home_tower.household import TrackSegments  # noqa: E402
 
 RESULTS = HERE / "results.json"
+ABLATIONS = HERE / "ablation_results.json"
+FRESH = HERE / "fresh_results.json"
 FAR_TARGET = .05
 FEW_SHOT = (1, 5, 10)
 EPISODES = 20
@@ -68,7 +79,7 @@ class Cached:
     def __init__(self, encoder):
         self.encoder = encoder
         self.memo = {}
-        for name in ("name", "threshold", "gate", "spread", "rounding", "key"):
+        for name in ("name", "threshold", "gate", "spread", "rounding", "key", "nearest"):
             setattr(self, name, getattr(encoder, name))
 
     def encode_many(self, items):
@@ -101,7 +112,7 @@ def library(encoder, codes, items):
 
 
 def nearest_relative(lib, code):
-    relative = lib.distances({seconds: code for seconds in lib.window_lengths()})
+    relative = lib.distances({actions.WHOLE: code})
     return min(relative.values()) if relative else math.inf
 
 
@@ -158,15 +169,19 @@ def _round(value, digits=3):
 
 def evaluate(encoder, codes, train, test, segments):
     """Readings of the test segment indices with a library of the train (index, label) items."""
-    lib = library(encoder, codes, train)
+    return evaluate_with(library(encoder, codes, train), codes, test, segments)
+
+
+def evaluate_with(lib, codes, test, segments):
+    """Readings of the test segment indices, encoded as codes, with a library taught from anywhere."""
     test_segments = [segments[i] for i in test]
     readings, nearest, closed = [], [], []
     for i in test:
         code = codes[i]
         readings.append(lib.classify(code))
-        relative = lib.distances({seconds: code for seconds in lib.window_lengths()})
+        relative = lib.distances({actions.WHOLE: code})
         nearest.append(min(relative.values()) if relative else math.inf)
-        raw = {action: min(encoder.distance(code.embedding, item.embedding) for item in items)
+        raw = {action: lib.distance(code.embedding, items)
                for action, items in lib.examples.items()} if code.embedding is not None else {}
         closed.append(dataset.ACTIONS[min(raw, key=raw.get)] if raw else None)
     return score(test_segments, readings, nearest, closed)
@@ -193,7 +208,7 @@ def calibrate(segments, found):
                     train = actions_of(segments, [i for i in dev if segments[i].subject != held])
                     test = [i for i in dev if segments[i].subject == held]
                     lib = library(cached, codes, train)
-                    raw = [(i, {a: min(cached.distance(codes[i].embedding, item.embedding) for item in items)
+                    raw = [(i, {a: lib.distance(codes[i].embedding, items)
                                 if codes[i].embedding is not None else math.inf for a, items in lib.examples.items()})
                            for i in test]
                     folds.append((lib, test, raw))
@@ -273,36 +288,36 @@ PERTURBATIONS = {"live_4hz": live_rate, "lower_body_hidden": occlude_lower, "joi
 
 
 # ---------------------------------------------------------------------------------------------------- streaming
-def stream(encoder, lib, window, live=False, rng=None):
+SHORT_ACTION = 2.0  # seconds: labelled actions shorter than this are the short ones
+
+
+def stream(lib, window, movements=True, step=actions.EVAL_STEP):
     """Run one clip's observations through TrackSegments and ActionTracker as the pipeline does."""
-    if live:
-        window = live_rate(window, rng)
     segments = TrackSegments()
-    tracker = actions.ActionTracker(segments, lib)
+    tracker = actions.ActionTracker(segments, lib, step=step, movements=movements)
     for t, box, joints in zip(window.times, window.boxes, window.joints):
         ids = segments.observe([(1, box.tolist())], float(t))
         tracker.observe([(1, box.tolist(), None if np.isnan(joints).all() else joints)], ids, float(t),
                         window.frame_size)
     segments.close(float(window.times[-1]))
     tracker.close()
-    return tracker.intervals.closed, tracker.evaluations
+    return tracker
 
 
-def streaming(encoder, codes, segments, windows, train, test_clips, live, rng):
-    lib = library(encoder, codes, train)
-    truth = defaultdict(list)
-    for segment in segments:
-        if segment.clip in test_clips:
-            truth[segment.clip].append(segment)
-    found = missed = correct = wrong = 0
-    wrong_by_truth = Counter()
-    seconds = 0.0
-    evaluations = 0
-    for clip in sorted(test_clips):
-        intervals, count = stream(encoder, lib, windows[clip], live, rng)
-        evaluations += count
-        seconds += windows[clip].duration
-        recognized = [item for item in intervals if item.state == actions.RECOGNIZED]
+def streaming(lib, truth, windows, live, rng, movements=True, step=actions.EVAL_STEP):
+    """Event measures of a library (or of the library a function gives for each clip) on whole clips. truth is
+    {clip: [Segment]}. A labelled action is found when a recognized interval of its name overlaps it within half a
+    second; a recognized interval is right when it overlaps a labelled action of its name."""
+    found = missed = correct = wrong = short = short_found = 0
+    wrong_by_truth, by_action = Counter(), {label: [0, 0] for label in dataset.ACTIONS}
+    seconds, evaluations, encoded = 0.0, 0, 0
+    for clip in sorted(truth):
+        window = live_rate(windows[clip], rng) if live else windows[clip]
+        tracker = stream(lib(clip) if callable(lib) else lib, window, movements, step)
+        seconds += window.duration
+        evaluations += tracker.evaluations
+        encoded += tracker.encoded
+        recognized = [item for item in tracker.intervals.closed if item.state == actions.RECOGNIZED]
         for segment in truth[clip]:
             if segment.label not in dataset.ACTIONS:
                 continue
@@ -310,19 +325,149 @@ def streaming(encoder, codes, segments, windows, train, test_clips, live, rng):
                       for item in recognized)
             found += hit
             missed += not hit
+            by_action[segment.label][0] += hit
+            by_action[segment.label][1] += 1
+            if segment.end - segment.start < SHORT_ACTION:
+                short += 1
+                short_found += hit
         for item in recognized:
-            overlapping = [segment for segment in truth[clip] if segment.start < item.end and segment.end > item.start]
-            if any(segment.label == item.name for segment in overlapping):
+            overlapping = [s for s in truth[clip] if s.start < item.end and s.end > item.start]
+            if any(s.label == item.name for s in overlapping):
                 correct += 1
             else:
                 wrong += 1
                 wrong_by_truth[max(overlapping, key=lambda s: min(s.end, item.end) - max(s.start, item.start)).label
                                if overlapping else "unlabelled"] += 1
-    return {"labelled_actions": found + missed, "event_recall": _round(found / max(1, found + missed)),
-            "recognized_intervals": correct + wrong, "interval_precision": _round(correct / max(1, correct + wrong)),
+    recall, precision = found / max(1, found + missed), correct / max(1, correct + wrong)
+    return {"labelled_actions": found + missed, "event_recall": _round(recall),
+            "recognized_intervals": correct + wrong, "interval_precision": _round(precision),
+            "event_f1": _round(2 * recall * precision / max(1e-9, recall + precision)),
+            "short_actions": short, "short_action_recall": _round(short_found / max(1, short)),
+            "recall_by_action": {label: f"{hit}/{total}" for label, (hit, total) in by_action.items() if total},
             "wrong_intervals_by_true_label": dict(sorted(wrong_by_truth.items())),
             "wrong_intervals_per_minute": _round(wrong / seconds * 60), "seconds": round(seconds, 1),
-            "readings": evaluations}
+            "readings": evaluations, "windows_encoded_per_minute": _round(encoded / seconds * 60, 1)}
+
+
+def truth_of(segments, clips):
+    truth = defaultdict(list)
+    for segment in segments:
+        if segment.clip in clips:
+            truth[segment.clip].append(segment)
+    return truth
+
+
+def streaming_both(lib, truth, windows, rng):
+    """Whole clips at the videos' own rate and at the live preview's, read on movements and on fixed windows. Both
+    ways of reading see the same frames at the live rate."""
+    start = rng.bit_generator.state
+    again = np.random.default_rng()
+    again.bit_generator.state = start
+    return {"full_rate": {"movements": streaming(lib, truth, windows, False, rng, True),
+                          "fixed_windows": streaming(lib, truth, windows, False, rng, False)},
+            "live_4hz": {"movements": streaming(lib, truth, windows, True, rng, True),
+                         "fixed_windows": streaming(lib, truth, windows, True, again, False)}}
+
+
+# ---------------------------------------------------------------------------------------------------- ablations
+class Remembered:
+    """An encoder that remembers every window it encoded, so settings that read the same windows don't encode them
+    again. For the ablations only: what is varied there never changes a window's embedding."""
+
+    def __init__(self, encoder):
+        self.encoder, self.memo = encoder, {}
+        for name in ("name", "threshold", "gate", "spread", "rounding", "key", "nearest", "distance"):
+            setattr(self, name, getattr(encoder, name))
+
+    def encode_many(self, items):
+        keys = []
+        for window, start, end in items:
+            first = window.times[0] if start is None else start
+            last = window.times[-1] if end is None else end
+            seen = window.between(first - motion.MAX_FILL_GAP - .05, last + motion.MAX_FILL_GAP + .05)
+            keys.append((round(float(first), 4), round(float(last), 4), seen.times.tobytes(), seen.joints.tobytes()))
+        fresh = [index for index, key in enumerate(keys) if key not in self.memo]
+        for index, encoding in zip(fresh, self.encoder.encode_many([items[index] for index in fresh])):
+            self.memo[keys[index]] = encoding
+        return [self.memo[key] for key in keys]
+
+
+class changed:
+    """with changed(module, NAME=value): the module's constant has another value inside the block."""
+
+    def __init__(self, module, **values):
+        self.module, self.values = module, values
+
+    def __enter__(self):
+        self.saved = {name: getattr(self.module, name) for name in self.values}
+        for name, value in self.values.items():
+            setattr(self.module, name, value)
+
+    def __exit__(self, *error):
+        for name, value in self.saved.items():
+            setattr(self.module, name, value)
+
+
+def ablate(segments, windows, encoder):
+    """One setting changed at a time, on the development people only, each held out in turn while the other two
+    teach. Every row is the same clips, scored the same way, at the videos' rate and at the live preview's."""
+    dev = [i for i, segment in enumerate(segments) if segment.subject in dataset.DEV_SUBJECTS]
+    remembered = Remembered(encoder)
+    codes = encode(remembered, [segment.window for segment in segments])
+    truth = truth_of(segments, {segments[i].clip for i in dev})
+    person = {segment.clip: segment.subject for segment in segments}
+    base = encoder.threshold
+
+    def measure(movements=True, step=actions.EVAL_STEP, threshold=1.0, nearest=None, length=None):
+        remembered.threshold = base * threshold
+        remembered.nearest = encoder.nearest if nearest is None else nearest
+        libraries = {}
+        for held in dataset.DEV_SUBJECTS:
+            lib = library(remembered, codes, actions_of(segments, [i for i in dev if segments[i].subject != held]))
+            if length is not None:
+                lib.durations = {action: length for action in lib.durations}
+            libraries[held] = lib
+        row = {}
+        for rate in ("full_rate", "live_4hz"):
+            result = streaming(lambda clip: libraries[person[clip]], truth, windows, rate == "live_4hz",
+                               np.random.default_rng(SEED), movements, step)
+            row[rate] = {key: result[key] for key in (
+                "event_f1", "event_recall", "interval_precision", "short_action_recall", "recall_by_action",
+                "wrong_intervals_per_minute", "windows_encoded_per_minute")}
+        remembered.threshold, remembered.nearest = base, encoder.nearest
+        return row
+
+    rows = {}
+
+    def add(name, **settings):
+        rows[name] = measure(**settings)
+        print(json.dumps({name: {rate: (r["event_f1"], r["short_action_recall"]) for rate, r in rows[name].items()}}),
+              flush=True)
+
+    add("movements")
+    add("fixed_windows", movements=False)
+    for threshold in (.8, 1.2):
+        add(f"movements, threshold x{threshold:g}", threshold=threshold)
+        add(f"fixed_windows, threshold x{threshold:g}", movements=False, threshold=threshold)
+    for agreeing in (1, 3):
+        with changed(actions, AGREEING_READINGS=agreeing):
+            add(f"fixed_windows, {agreeing} agreeing", movements=False)
+            add(f"movements, {agreeing} agreeing while it goes on")
+    for step in (.25, 1.0):
+        add(f"fixed_windows, a reading every {step:g} s", movements=False, step=step)
+    for length in (1.0, 1.5, 2.0, 3.0):
+        add(f"fixed_windows, every window {length:g} s", movements=False, length=length)
+    for nearest, name in ((1, "the nearest demonstration"), (10 ** 6, "all demonstrations")):
+        add(f"movements, distance to {name}", nearest=nearest)
+    with changed(actions, ONGOING_STEP=actions.EVAL_STEP):
+        add(f"movements, read every {actions.EVAL_STEP:g} s while it goes on")
+    with changed(motion, MIN_MOVEMENT=1.5):
+        add("movements, none shorter than 1.5 s")
+    with changed(motion, MAX_MOVEMENT=2.0):
+        add("movements, none longer than 2 s")
+    return {"encoder": encoder.key, "threshold": base, "subjects": dataset.DEV_SUBJECTS,
+            "labelled_actions": sum(segment.label in dataset.ACTIONS for clip in truth.values() for segment in clip),
+            "rows": rows}
 
 
 # ---------------------------------------------------------------------------------------------------- style
@@ -378,7 +523,59 @@ def style_protocol(segments, codes_c):
                                      if key in ("duration_seconds", "mean_speed", "forward_lean_degrees", "smoothness")}
                             | {"n": len(values)} for person, values in sorted(rows.items())}
     out["median_style_by_subject"] = profiles
+    out["across_occasions"] = style_sessions(segments, styles)
     return out
+
+
+def style_sessions(segments, styles):
+    """Whether a person does an action the same way on another occasion. Style vectors are z-scored within each
+    action; the distance of two performances is the root mean square difference over the fields both have. Pairs of
+    performances of one action are sorted into: the same person on the same occasion (in another clip), the same
+    person on another occasion, and two different people. Reports each kind's count and median distance, the
+    chance that a same-person pair from different occasions is closer than a different-person pair (.5: style says
+    nothing about who it was), and the same chance for each field alone."""
+    sessions = dataset.recording_sessions()
+    pairs = {"same_person_same_occasion": [], "same_person_other_occasion": [], "different_people": []}
+    by_field = {key: {"same": [], "different": []} for key in motion.STYLE_FIELDS}
+    for action in dataset.ACTIONS:
+        members = [i for i in styles if segments[i].label == action]
+        if len(members) < 3:
+            continue
+        matrix = np.array([styles[i] for i in members])
+        with np.errstate(invalid="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            z = (matrix - np.nanmean(matrix, axis=0)) / (np.nanstd(matrix, axis=0) + 1e-6)
+        for a in range(len(members)):
+            for b in range(a + 1, len(members)):
+                first, second = segments[members[a]], segments[members[b]]
+                if first.clip == second.clip:
+                    continue
+                difference = z[a] - z[b]
+                if not np.isfinite(difference).any():
+                    continue
+                distance = float(np.sqrt(np.nanmean(difference ** 2)))
+                if first.subject != second.subject:
+                    kind = "different_people"
+                elif sessions[first.clip] == sessions[second.clip]:
+                    kind = "same_person_same_occasion"
+                else:
+                    kind = "same_person_other_occasion"
+                pairs[kind].append(distance)
+                if kind != "same_person_same_occasion":
+                    side = "same" if kind == "same_person_other_occasion" else "different"
+                    for k, key in enumerate(motion.STYLE_FIELDS):
+                        if np.isfinite(difference[k]):
+                            by_field[key][side].append(abs(float(difference[k])))
+    occasions = {person: len({sessions[segment.clip] for segment in segments if segment.subject == person})
+                 for person in sorted({segment.subject for segment in segments})}
+    return {"occasions_by_subject": occasions,
+            "pairs": {kind: {"n": len(values), "median_distance": _round(float(np.median(values))) if values else None}
+                      for kind, values in pairs.items()},
+            "same_person_other_occasion_closer_than_different_people":
+                auroc(pairs["same_person_other_occasion"], pairs["different_people"]),
+            "same_occasion_closer_than_other_occasion":
+                auroc(pairs["same_person_same_occasion"], pairs["same_person_other_occasion"]),
+            "by_field": {key: auroc(values["same"], values["different"]) for key, values in by_field.items()}}
 
 
 # ---------------------------------------------------------------------------------------------------- other checks
@@ -550,10 +747,9 @@ def run(segments, windows, found, missing):
                                                                        segments).items()
                                if key in PERTURBED_KEYS}
         result["held_out_person_perturbed"] = perturbed
-        test_clips = {segments[i].clip for i in test}
-        result["streaming_held_out_person"] = {
-            "full_rate": streaming(cached, codes, segments, windows, actions_of(segments, dev), test_clips, False, rng),
-            "live_4hz": streaming(cached, codes, segments, windows, actions_of(segments, dev), test_clips, True, rng)}
+        result["streaming_held_out_person"] = streaming_both(
+            library(cached, codes, actions_of(segments, dev)),
+            truth_of(segments, {segments[i].clip for i in test}), windows, rng)
         result["mislabelled_demonstrations"] = mislabel_protocol(cached, codes, segments, dev, test, rng)
         lib = library(cached, codes, actions_of(segments, dev))
         result["latency"] = latency(encoder, lib, segments, test)
@@ -568,6 +764,43 @@ def run(segments, windows, found, missing):
         from home_tower import projection
         out["projection_heads"] = projection.evaluate(segments, codes_by["C"], dataset, SEED)
     out["memory_max_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- fresh people
+def fresh(found):
+    """Every setting as chosen on GMDCSA24's development people, on CAUCAFall: ten other people in another home,
+    whose results chose nothing. Two questions, both fixed before any CAUCAFall result was seen. cross_dataset: taught
+    by the three development people, does it recognize these ten? within_dataset: taught by CAUCAFall's people 1 to
+    5 (their own labelled actions), does it recognize people 6 to 10?"""
+    home, _, _ = dataset.load()
+    segments, windows, skipped = dataset.load(source=dataset.CAUCAFALL)
+    if skipped.get("poses not cached"):
+        raise SystemExit("CAUCAFall's poses are not all cached yet: this test is run once, on all of it")
+    dev = [i for i, segment in enumerate(home) if segment.subject in dataset.DEV_SUBJECTS]
+    teachers = [i for i, segment in enumerate(segments) if int(segment.subject) <= 5]
+    learners = [i for i, segment in enumerate(segments) if int(segment.subject) > 5]
+    everyone = list(range(len(segments)))
+    out = {"data": {"clips": len(windows), "subjects": sorted({segment.subject for segment in segments}, key=int),
+                    "segments_by_label": dict(sorted(Counter(segment.label for segment in segments).items())),
+                    "skipped": dict(sorted(skipped.items()))}, "approaches": {}}
+    for approach, encoder in found.items():
+        cached = Cached(encoder)
+        home_codes = encode(encoder, [segment.window for segment in home])
+        codes = encode(encoder, [segment.window for segment in segments])
+        result = {"encoder": encoder.key, "threshold": encoder.threshold}
+        for name, lib, test in (
+                ("cross_dataset", library(cached, home_codes, actions_of(home, dev)), everyone),
+                ("within_dataset", library(cached, codes, actions_of(segments, teachers)), learners)):
+            result[name] = {
+                "demonstrations_by_action": {dataset.ACTIONS[action]: len(items)
+                                             for action, items in sorted(lib.examples.items())},
+                "segments": evaluate_with(lib, codes, test, segments),
+                "streaming": streaming_both(lib, truth_of(segments, {segments[i].clip for i in test}), windows,
+                                            np.random.default_rng(SEED))}
+        out["approaches"][approach] = result
+        print(json.dumps({approach: {name: result[name]["streaming"]["full_rate"]["movements"]
+                                     for name in ("cross_dataset", "within_dataset")}}), flush=True)
     return out
 
 
@@ -604,12 +837,24 @@ def main():
     mode.add_argument("--run", action="store_true")
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--timing", action="store_true")
+    mode.add_argument("--ablate", action="store_true")
+    mode.add_argument("--fresh", action="store_true")
+    parser.add_argument("--only", choices=("A", "B", "C"), help="with --calibrate: this approach alone")
     args = parser.parse_args()
     segments, windows, skipped = dataset.load()
     found, missing = encoders()
+    if args.ablate:
+        dev_only = [segment for segment in segments if segment.subject in dataset.DEV_SUBJECTS]
+        best = found.get("C", found["A"])
+        ABLATIONS.write_text(json.dumps(ablate(dev_only, windows, best), indent=2) + "\n")
+        return
+    if args.fresh:
+        FRESH.write_text(json.dumps(fresh(found), indent=2) + "\n")
+        return
     if args.calibrate:
         dev_only = [segment for segment in segments if segment.subject in dataset.DEV_SUBJECTS]
-        print(json.dumps(calibrate(dev_only, found), indent=2))
+        chosen = {args.only: found[args.only]} if args.only else found
+        print(json.dumps(calibrate(dev_only, chosen), indent=2))
         return
     if args.timing:
         saved = json.loads(RESULTS.read_text())

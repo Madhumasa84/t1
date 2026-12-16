@@ -1,0 +1,684 @@
+{
+  "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
+  "threshold": 0.138,
+  "subjects": [
+    "1",
+    "2",
+    "3"
+  ],
+  "labelled_actions": 151,
+  "rows": {
+    "movements": {
+      "full_rate": {
+        "event_f1": 0.676,
+        "event_recall": 0.609,
+        "interval_precision": 0.758,
+        "short_action_recall": 0.575,
+        "recall_by_action": {
+          "walk": "18/50",
+          "sit_down": "11/17",
+          "stand_up": "11/14",
+          "lie_down": "1/10",
+          "fall": "51/60"
+        },
+        "wrong_intervals_per_minute": 1.957,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.636,
+        "event_recall": 0.556,
+        "interval_precision": 0.743,
+        "short_action_recall": 0.493,
+        "recall_by_action": {
+          "walk": "16/50",
+          "sit_down": "10/17",
+          "stand_up": "10/14",
+          "lie_down": "0/10",
+          "fall": "48/60"
+        },
+        "wrong_intervals_per_minute": 1.928,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "fixed_windows": {
+      "full_rate": {
+        "event_f1": 0.594,
+        "event_recall": 0.517,
+        "interval_precision": 0.699,
+        "short_action_recall": 0.438,
+        "recall_by_action": {
+          "walk": "12/50",
+          "sit_down": "10/17",
+          "stand_up": "12/14",
+          "lie_down": "2/10",
+          "fall": "42/60"
+        },
+        "wrong_intervals_per_minute": 2.218,
+        "windows_encoded_per_minute": 128.9
+      },
+      "live_4hz": {
+        "event_f1": 0.598,
+        "event_recall": 0.51,
+        "interval_precision": 0.724,
+        "short_action_recall": 0.438,
+        "recall_by_action": {
+          "walk": "13/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "0/10",
+          "fall": "41/60"
+        },
+        "wrong_intervals_per_minute": 1.928,
+        "windows_encoded_per_minute": 110.1
+      }
+    },
+    "movements, threshold x0.8": {
+      "full_rate": {
+        "event_f1": 0.639,
+        "event_recall": 0.536,
+        "interval_precision": 0.79,
+        "short_action_recall": 0.466,
+        "recall_by_action": {
+          "walk": "10/50",
+          "sit_down": "10/17",
+          "stand_up": "10/14",
+          "lie_down": "1/10",
+          "fall": "50/60"
+        },
+        "wrong_intervals_per_minute": 1.435,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.603,
+        "event_recall": 0.483,
+        "interval_precision": 0.802,
+        "short_action_recall": 0.425,
+        "recall_by_action": {
+          "walk": "12/50",
+          "sit_down": "8/17",
+          "stand_up": "8/14",
+          "lie_down": "0/10",
+          "fall": "45/60"
+        },
+        "wrong_intervals_per_minute": 1.197,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "fixed_windows, threshold x0.8": {
+      "full_rate": {
+        "event_f1": 0.598,
+        "event_recall": 0.49,
+        "interval_precision": 0.768,
+        "short_action_recall": 0.411,
+        "recall_by_action": {
+          "walk": "11/50",
+          "sit_down": "10/17",
+          "stand_up": "11/14",
+          "lie_down": "1/10",
+          "fall": "41/60"
+        },
+        "wrong_intervals_per_minute": 1.435,
+        "windows_encoded_per_minute": 128.9
+      },
+      "live_4hz": {
+        "event_f1": 0.577,
+        "event_recall": 0.457,
+        "interval_precision": 0.782,
+        "short_action_recall": 0.37,
+        "recall_by_action": {
+          "walk": "10/50",
+          "sit_down": "10/17",
+          "stand_up": "8/14",
+          "lie_down": "0/10",
+          "fall": "41/60"
+        },
+        "wrong_intervals_per_minute": 1.263,
+        "windows_encoded_per_minute": 110.1
+      }
+    },
+    "movements, threshold x1.2": {
+      "full_rate": {
+        "event_f1": 0.685,
+        "event_recall": 0.662,
+        "interval_precision": 0.71,
+        "short_action_recall": 0.644,
+        "recall_by_action": {
+          "walk": "25/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "1/10",
+          "fall": "51/60"
+        },
+        "wrong_intervals_per_minute": 2.74,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.659,
+        "event_recall": 0.616,
+        "interval_precision": 0.708,
+        "short_action_recall": 0.575,
+        "recall_by_action": {
+          "walk": "21/50",
+          "sit_down": "12/17",
+          "stand_up": "12/14",
+          "lie_down": "0/10",
+          "fall": "48/60"
+        },
+        "wrong_intervals_per_minute": 2.527,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "fixed_windows, threshold x1.2": {
+      "full_rate": {
+        "event_f1": 0.598,
+        "event_recall": 0.57,
+        "interval_precision": 0.63,
+        "short_action_recall": 0.521,
+        "recall_by_action": {
+          "walk": "20/50",
+          "sit_down": "10/17",
+          "stand_up": "12/14",
+          "lie_down": "2/10",
+          "fall": "42/60"
+        },
+        "wrong_intervals_per_minute": 3.327,
+        "windows_encoded_per_minute": 128.9
+      },
+      "live_4hz": {
+        "event_f1": 0.586,
+        "event_recall": 0.536,
+        "interval_precision": 0.646,
+        "short_action_recall": 0.452,
+        "recall_by_action": {
+          "walk": "16/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "1/10",
+          "fall": "41/60"
+        },
+        "wrong_intervals_per_minute": 2.992,
+        "windows_encoded_per_minute": 110.1
+      }
+    },
+    "fixed_windows, 1 agreeing": {
+      "full_rate": {
+        "event_f1": 0.607,
+        "event_recall": 0.675,
+        "interval_precision": 0.551,
+        "short_action_recall": 0.616,
+        "recall_by_action": {
+          "walk": "23/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "5/10",
+          "fall": "51/60"
+        },
+        "wrong_intervals_per_minute": 5.742,
+        "windows_encoded_per_minute": 128.9
+      },
+      "live_4hz": {
+        "event_f1": 0.588,
+        "event_recall": 0.636,
+        "interval_precision": 0.547,
+        "short_action_recall": 0.589,
+        "recall_by_action": {
+          "walk": "20/50",
+          "sit_down": "14/17",
+          "stand_up": "12/14",
+          "lie_down": "1/10",
+          "fall": "49/60"
+        },
+        "wrong_intervals_per_minute": 5.452,
+        "windows_encoded_per_minute": 110.1
+      }
+    },
+    "movements, 1 agreeing while it goes on": {
+      "full_rate": {
+        "event_f1": 0.673,
+        "event_recall": 0.689,
+        "interval_precision": 0.659,
+        "short_action_recall": 0.712,
+        "recall_by_action": {
+          "walk": "28/50",
+          "sit_down": "11/17",
+          "stand_up": "11/14",
+          "lie_down": "2/10",
+          "fall": "52/60"
+        },
+        "wrong_intervals_per_minute": 3.654,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.659,
+        "event_recall": 0.642,
+        "interval_precision": 0.676,
+        "short_action_recall": 0.63,
+        "recall_by_action": {
+          "walk": "26/50",
+          "sit_down": "10/17",
+          "stand_up": "10/14",
+          "lie_down": "1/10",
+          "fall": "50/60"
+        },
+        "wrong_intervals_per_minute": 3.125,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "fixed_windows, 3 agreeing": {
+      "full_rate": {
+        "event_f1": 0.542,
+        "event_recall": 0.404,
+        "interval_precision": 0.824,
+        "short_action_recall": 0.356,
+        "recall_by_action": {
+          "walk": "10/50",
+          "sit_down": "7/17",
+          "stand_up": "10/14",
+          "lie_down": "1/10",
+          "fall": "33/60"
+        },
+        "wrong_intervals_per_minute": 0.848,
+        "windows_encoded_per_minute": 128.9
+      },
+      "live_4hz": {
+        "event_f1": 0.465,
+        "event_recall": 0.311,
+        "interval_precision": 0.92,
+        "short_action_recall": 0.247,
+        "recall_by_action": {
+          "walk": "9/50",
+          "sit_down": "3/17",
+          "stand_up": "9/14",
+          "lie_down": "0/10",
+          "fall": "26/60"
+        },
+        "wrong_intervals_per_minute": 0.266,
+        "windows_encoded_per_minute": 110.1
+      }
+    },
+    "movements, 3 agreeing while it goes on": {
+      "full_rate": {
+        "event_f1": 0.659,
+        "event_recall": 0.583,
+        "interval_precision": 0.759,
+        "short_action_recall": 0.575,
+        "recall_by_action": {
+          "walk": "16/50",
+          "sit_down": "10/17",
+          "stand_up": "11/14",
+          "lie_down": "1/10",
+          "fall": "50/60"
+        },
+        "wrong_intervals_per_minute": 1.827,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.633,
+        "event_recall": 0.536,
+        "interval_precision": 0.771,
+        "short_action_recall": 0.493,
+        "recall_by_action": {
+          "walk": "15/50",
+          "sit_down": "10/17",
+          "stand_up": "9/14",
+          "lie_down": "0/10",
+          "fall": "47/60"
+        },
+        "wrong_intervals_per_minute": 1.596,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "fixed_windows, a reading every 0.25 s": {
+      "full_rate": {
+        "event_f1": 0.567,
+        "event_recall": 0.57,
+        "interval_precision": 0.565,
+        "short_action_recall": 0.521,
+        "recall_by_action": {
+          "walk": "19/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "2/10",
+          "fall": "42/60"
+        },
+        "wrong_intervals_per_minute": 4.371,
+        "windows_encoded_per_minute": 257.7
+      },
+      "live_4hz": {
+        "event_f1": 0.588,
+        "event_recall": 0.563,
+        "interval_precision": 0.615,
+        "short_action_recall": 0.507,
+        "recall_by_action": {
+          "walk": "17/50",
+          "sit_down": "12/17",
+          "stand_up": "12/14",
+          "lie_down": "1/10",
+          "fall": "43/60"
+        },
+        "wrong_intervals_per_minute": 3.458,
+        "windows_encoded_per_minute": 189.5
+      }
+    },
+    "fixed_windows, a reading every 1 s": {
+      "full_rate": {
+        "event_f1": 0.478,
+        "event_recall": 0.331,
+        "interval_precision": 0.86,
+        "short_action_recall": 0.26,
+        "recall_by_action": {
+          "walk": "10/50",
+          "sit_down": "5/17",
+          "stand_up": "6/14",
+          "lie_down": "2/10",
+          "fall": "27/60"
+        },
+        "wrong_intervals_per_minute": 0.522,
+        "windows_encoded_per_minute": 65.7
+      },
+      "live_4hz": {
+        "event_f1": 0.423,
+        "event_recall": 0.272,
+        "interval_precision": 0.952,
+        "short_action_recall": 0.233,
+        "recall_by_action": {
+          "walk": "6/50",
+          "sit_down": "2/17",
+          "stand_up": "7/14",
+          "lie_down": "0/10",
+          "fall": "26/60"
+        },
+        "wrong_intervals_per_minute": 0.133,
+        "windows_encoded_per_minute": 60.4
+      }
+    },
+    "fixed_windows, every window 1 s": {
+      "full_rate": {
+        "event_f1": 0.619,
+        "event_recall": 0.536,
+        "interval_precision": 0.732,
+        "short_action_recall": 0.507,
+        "recall_by_action": {
+          "walk": "22/50",
+          "sit_down": "6/17",
+          "stand_up": "10/14",
+          "lie_down": "2/10",
+          "fall": "41/60"
+        },
+        "wrong_intervals_per_minute": 1.957,
+        "windows_encoded_per_minute": 107.1
+      },
+      "live_4hz": {
+        "event_f1": 0.597,
+        "event_recall": 0.47,
+        "interval_precision": 0.816,
+        "short_action_recall": 0.425,
+        "recall_by_action": {
+          "walk": "17/50",
+          "sit_down": "8/17",
+          "stand_up": "7/14",
+          "lie_down": "0/10",
+          "fall": "39/60"
+        },
+        "wrong_intervals_per_minute": 1.064,
+        "windows_encoded_per_minute": 91.6
+      }
+    },
+    "fixed_windows, every window 1.5 s": {
+      "full_rate": {
+        "event_f1": 0.584,
+        "event_recall": 0.503,
+        "interval_precision": 0.696,
+        "short_action_recall": 0.438,
+        "recall_by_action": {
+          "walk": "14/50",
+          "sit_down": "9/17",
+          "stand_up": "12/14",
+          "lie_down": "1/10",
+          "fall": "40/60"
+        },
+        "wrong_intervals_per_minute": 2.218,
+        "windows_encoded_per_minute": 107.1
+      },
+      "live_4hz": {
+        "event_f1": 0.607,
+        "event_recall": 0.497,
+        "interval_precision": 0.781,
+        "short_action_recall": 0.466,
+        "recall_by_action": {
+          "walk": "15/50",
+          "sit_down": "9/17",
+          "stand_up": "11/14",
+          "lie_down": "0/10",
+          "fall": "40/60"
+        },
+        "wrong_intervals_per_minute": 1.396,
+        "windows_encoded_per_minute": 91.6
+      }
+    },
+    "fixed_windows, every window 2 s": {
+      "full_rate": {
+        "event_f1": 0.599,
+        "event_recall": 0.517,
+        "interval_precision": 0.712,
+        "short_action_recall": 0.438,
+        "recall_by_action": {
+          "walk": "12/50",
+          "sit_down": "10/17",
+          "stand_up": "12/14",
+          "lie_down": "2/10",
+          "fall": "42/60"
+        },
+        "wrong_intervals_per_minute": 2.088,
+        "windows_encoded_per_minute": 107.1
+      },
+      "live_4hz": {
+        "event_f1": 0.601,
+        "event_recall": 0.51,
+        "interval_precision": 0.731,
+        "short_action_recall": 0.438,
+        "recall_by_action": {
+          "walk": "13/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "0/10",
+          "fall": "41/60"
+        },
+        "wrong_intervals_per_minute": 1.862,
+        "windows_encoded_per_minute": 91.6
+      }
+    },
+    "fixed_windows, every window 3 s": {
+      "full_rate": {
+        "event_f1": 0.582,
+        "event_recall": 0.483,
+        "interval_precision": 0.732,
+        "short_action_recall": 0.384,
+        "recall_by_action": {
+          "walk": "10/50",
+          "sit_down": "9/17",
+          "stand_up": "11/14",
+          "lie_down": "1/10",
+          "fall": "42/60"
+        },
+        "wrong_intervals_per_minute": 1.696,
+        "windows_encoded_per_minute": 107.1
+      },
+      "live_4hz": {
+        "event_f1": 0.596,
+        "event_recall": 0.49,
+        "interval_precision": 0.76,
+        "short_action_recall": 0.411,
+        "recall_by_action": {
+          "walk": "8/50",
+          "sit_down": "10/17",
+          "stand_up": "11/14",
+          "lie_down": "1/10",
+          "fall": "44/60"
+        },
+        "wrong_intervals_per_minute": 1.529,
+        "windows_encoded_per_minute": 91.6
+      }
+    },
+    "movements, distance to the nearest demonstration": {
+      "full_rate": {
+        "event_f1": 0.643,
+        "event_recall": 0.642,
+        "interval_precision": 0.643,
+        "short_action_recall": 0.616,
+        "recall_by_action": {
+          "walk": "23/50",
+          "sit_down": "10/17",
+          "stand_up": "12/14",
+          "lie_down": "4/10",
+          "fall": "48/60"
+        },
+        "wrong_intervals_per_minute": 3.588,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.637,
+        "event_recall": 0.596,
+        "interval_precision": 0.684,
+        "short_action_recall": 0.534,
+        "recall_by_action": {
+          "walk": "20/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "2/10",
+          "fall": "45/60"
+        },
+        "wrong_intervals_per_minute": 2.793,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "movements, distance to all demonstrations": {
+      "full_rate": {
+        "event_f1": 0.479,
+        "event_recall": 0.344,
+        "interval_precision": 0.788,
+        "short_action_recall": 0.288,
+        "recall_by_action": {
+          "walk": "0/50",
+          "sit_down": "4/17",
+          "stand_up": "2/14",
+          "lie_down": "4/10",
+          "fall": "42/60"
+        },
+        "wrong_intervals_per_minute": 0.913,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.455,
+        "event_recall": 0.318,
+        "interval_precision": 0.8,
+        "short_action_recall": 0.247,
+        "recall_by_action": {
+          "walk": "0/50",
+          "sit_down": "1/17",
+          "stand_up": "5/14",
+          "lie_down": "4/10",
+          "fall": "38/60"
+        },
+        "wrong_intervals_per_minute": 0.798,
+        "windows_encoded_per_minute": 43.8
+      }
+    },
+    "movements, read every 0.5 s while it goes on": {
+      "full_rate": {
+        "event_f1": 0.676,
+        "event_recall": 0.629,
+        "interval_precision": 0.731,
+        "short_action_recall": 0.616,
+        "recall_by_action": {
+          "walk": "21/50",
+          "sit_down": "10/17",
+          "stand_up": "11/14",
+          "lie_down": "1/10",
+          "fall": "52/60"
+        },
+        "wrong_intervals_per_minute": 2.349,
+        "windows_encoded_per_minute": 70.3
+      },
+      "live_4hz": {
+        "event_f1": 0.637,
+        "event_recall": 0.57,
+        "interval_precision": 0.723,
+        "short_action_recall": 0.507,
+        "recall_by_action": {
+          "walk": "17/50",
+          "sit_down": "10/17",
+          "stand_up": "10/14",
+          "lie_down": "0/10",
+          "fall": "49/60"
+        },
+        "wrong_intervals_per_minute": 2.194,
+        "windows_encoded_per_minute": 59.2
+      }
+    },
+    "movements, none shorter than 1.5 s": {
+      "full_rate": {
+        "event_f1": 0.628,
+        "event_recall": 0.53,
+        "interval_precision": 0.772,
+        "short_action_recall": 0.466,
+        "recall_by_action": {
+          "walk": "13/50",
+          "sit_down": "10/17",
+          "stand_up": "9/14",
+          "lie_down": "0/10",
+          "fall": "48/60"
+        },
+        "wrong_intervals_per_minute": 1.501,
+        "windows_encoded_per_minute": 34.9
+      },
+      "live_4hz": {
+        "event_f1": 0.61,
+        "event_recall": 0.503,
+        "interval_precision": 0.776,
+        "short_action_recall": 0.425,
+        "recall_by_action": {
+          "walk": "7/50",
+          "sit_down": "11/17",
+          "stand_up": "11/14",
+          "lie_down": "0/10",
+          "fall": "47/60"
+        },
+        "wrong_intervals_per_minute": 1.463,
+        "windows_encoded_per_minute": 31.1
+      }
+    },
+    "movements, none longer than 2 s": {
+      "full_rate": {
+        "event_f1": 0.684,
+        "event_recall": 0.636,
+        "interval_precision": 0.74,
+        "short_action_recall": 0.575,
+        "recall_by_action": {
+          "walk": "18/50",
+          "sit_down": "11/17",
+          "stand_up": "12/14",
+          "lie_down": "2/10",
+          "fall": "53/60"
+        },
+        "wrong_intervals_per_minute": 2.218,
+        "windows_encoded_per_minute": 50.4
+      },
+      "live_4hz": {
+        "event_f1": 0.634,
+        "event_recall": 0.55,
+        "interval_precision": 0.748,
+        "short_action_recall": 0.493,
+        "recall_by_action": {
+          "walk": "19/50",
+          "sit_down": "8/17",
+          "stand_up": "8/14",
+          "lie_down": "0/10",
+          "fall": "48/60"
+        },
+        "wrong_intervals_per_minute": 1.862,
+        "windows_encoded_per_minute": 43.8
+      }
+    }
+  }
+}

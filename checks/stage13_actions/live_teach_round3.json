@@ -1,0 +1,97 @@
+{
+ "clip_order": {
+  "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
+  "teaching_recordings": 10,
+  "taught": 3,
+  "refused_as_unusable": 4,
+  "not_recorded": 0,
+  "warned_looks_like_another_action": 0,
+  "demonstrations_by_action": {
+   "sit down": 1,
+   "stand up": 2
+  },
+  "taught_from_subjects": [
+   "1",
+   "2"
+  ],
+  "teaching_frames_per_second": 2.04,
+  "held_out_clips": 6,
+  "held_out_clips_with_neither_action": 3,
+  "test_frames_per_second": 3.36,
+  "labelled_actions_found": {
+   "sit down": "0 of 4",
+   "stand up": "0 of 2"
+  },
+  "recognized_intervals": 1,
+  "recognized_intervals_wrong": 1,
+  "unfamiliar_movement_intervals": 6,
+  "problems_of_refused_recordings": [
+   "The body was clearly visible only 44% of the time.",
+   "The body was clearly visible only 46% of the time.",
+   "The body was clearly visible only 59% of the time.",
+   "The body was not seen for 0.7 s in the middle.",
+   "The body was not seen for 0.8 s in the middle.",
+   "The body was not seen for 1.1 s in the middle.",
+   "The person did not move."
+  ],
+  "history_kept": "pipeline_results/stage13_round3/live_history_clip_order.sqlite3",
+  "test_clips": [
+   "Subject_4/ADL/03",
+   "Subject_4/ADL/08",
+   "Subject_4/ADL/14",
+   "Subject_4/ADL/16",
+   "Subject_4/ADL/18",
+   "Subject_4/ADL/20",
+   "Subject_4/ADL/01",
+   "Subject_4/ADL/02",
+   "Subject_4/ADL/04"
+  ]
+ },
+ "each_subject_in_turn": {
+  "encoder": "stgcnpp-ntu60-2d/2+86e1e77a",
+  "teaching_recordings": 10,
+  "taught": 4,
+  "refused_as_unusable": 2,
+  "not_recorded": 1,
+  "warned_looks_like_another_action": 0,
+  "demonstrations_by_action": {
+   "sit down": 3,
+   "stand up": 1
+  },
+  "taught_from_subjects": [
+   "1",
+   "2",
+   "3"
+  ],
+  "teaching_frames_per_second": 2.55,
+  "held_out_clips": 6,
+  "held_out_clips_with_neither_action": 3,
+  "test_frames_per_second": 2.77,
+  "labelled_actions_found": {
+   "sit down": "0 of 4",
+   "stand up": "0 of 2"
+  },
+  "recognized_intervals": 1,
+  "recognized_intervals_wrong": 1,
+  "unfamiliar_movement_intervals": 4,
+  "problems_of_refused_recordings": [
+   "It lasted 0.0 s; record at least 0.4 s.",
+   "The body was clearly visible only 0% of the time.",
+   "The body was clearly visible only 14% of the time.",
+   "The body was not seen for 2.3 s in the middle.",
+   "The person did not move."
+  ],
+  "history_kept": "pipeline_results/stage13_round3/live_history_each_subject_in_turn.sqlite3",
+  "test_clips": [
+   "Subject_4/ADL/03",
+   "Subject_4/ADL/08",
+   "Subject_4/ADL/14",
+   "Subject_4/ADL/16",
+   "Subject_4/ADL/18",
+   "Subject_4/ADL/20",
+   "Subject_4/ADL/01",
+   "Subject_4/ADL/02",
+   "Subject_4/ADL/04"
+  ]
+ }
+}
